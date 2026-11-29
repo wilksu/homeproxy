@@ -125,7 +125,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Download and verify pinned sing-box source
+      - id: source
+        name: Download and verify pinned sing-box source
         env:
           SOURCE_VERSION: ${{ needs.prepare.outputs.source_version }}
         run: |
@@ -136,10 +137,11 @@ jobs:
           echo "$source_hash  /tmp/sing-box.tar.gz" | sha256sum -c -
           mkdir sing-box
           tar -xzf /tmp/sing-box.tar.gz -C sing-box --strip-components=1
+          echo "go_version=$(python3 scripts/pairing.py core_go_version)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v7
         with:
-          go-version-file: sing-box/go.mod
+          go-version: ${{ steps.source.outputs.go_version }}
           cache-dependency-path: sing-box/go.sum
 
       - name: Build static sing-box binary
@@ -159,7 +161,7 @@ jobs:
           tags=$(jq -r '.core_build_tags | join(",")' ../root/usr/share/homeproxy/compat.json)
           shared_ldflags=$(cat release/LDFLAGS)
           mkdir -p /tmp/core-root/usr/bin
-          go build -trimpath \
+          go build -trimpath -buildvcs=false \
             -tags "$tags" \
             -ldflags "-X github.com/sagernet/sing-box/constant.Version=$SOURCE_VERSION $shared_ldflags -s -w -buildid=" \
             -o /tmp/core-root/usr/bin/sing-box ./cmd/sing-box
@@ -212,6 +214,8 @@ jobs:
           grep -q "  arch: ${TARGET}$" <<<"$metadata"
           expected_tags=$(jq -r '.core_build_tags | join(",")' root/usr/share/homeproxy/compat.json)
           grep -q "build[[:space:]]*-tags=${expected_tags}" /tmp/core-build-info.txt
+          go_version=$(python3 scripts/pairing.py core_go_version)
+          grep -q ": go${go_version}$" /tmp/core-build-info.txt
 
           if [[ "$TARGET" == x86_64 ]]; then
             /tmp/core-root/usr/bin/sing-box version | grep -Fx "sing-box version $SOURCE_VERSION"
@@ -229,9 +233,10 @@ jobs:
             --arg source_version "$SOURCE_VERSION" \
             --arg tags "$expected_tags" \
             --arg source_sha256 "$(python3 scripts/pairing.py core_source_sha256)" \
+            --arg go_version "$go_version" \
             --arg package_sha256 "$(sha256sum "$package" | cut -d' ' -f1)" \
             --argjson core_binary_bytes "$(wc -c < /tmp/core-root/usr/bin/sing-box)" \
-            '{target:$target,package_version:$package_version,source_version:$source_version,build_tags:($tags|split(",")),source_sha256:$source_sha256,package_sha256:$package_sha256,core_binary_bytes:$core_binary_bytes,cgo_enabled:false}' \
+            '{target:$target,package_version:$package_version,source_version:$source_version,build_tags:($tags|split(",")),source_sha256:$source_sha256,go_version:$go_version,package_sha256:$package_sha256,core_binary_bytes:$core_binary_bytes,cgo_enabled:false}' \
             > "$output/sing-box-${PACKAGE_VERSION}-${TARGET}.json"
 
       - uses: actions/upload-artifact@v7
