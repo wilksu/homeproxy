@@ -3,6 +3,7 @@
   "core_version": "1.14.6",
   "core_package_version": "1.14.6-r1",
   "core_source_sha256": "46ba93259c6e3301f85a7b492aa9c061157ed215da52f1b7d73b0f4cdf9c809d",
+  "core_go_version": "1.26.11",
   "api_version": 4,
   "dashboard_commit": "c285014d351a685d8a100db0d5bf47ad9bdad76f",
   "dashboard_sha256": "8de8de232f7e5073bfdd93a859c75691966fa6aef20c01c38aeb61da1791b0bd",
