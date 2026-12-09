@@ -57,12 +57,6 @@ const subscription_urls = requested_hash ? filter(configured_subscription_urls, 
 	return md5(replace(candidate, /#.*$/, '')) === requested_hash;
 }) : configured_subscription_urls;
 
-const routing_mode = uci.get(uciconfig, ucimain, 'routing_mode') || 'bypass_mainland_china';
-let main_node, main_udp_node;
-if (routing_mode !== 'custom') {
-	main_node = uci.get(uciconfig, ucimain, 'main_node') || 'nil';
-	main_udp_node = uci.get(uciconfig, ucimain, 'main_udp_node') || 'nil';
-}
 /* UCI config end */
 
 /* String helper start */
@@ -142,15 +136,24 @@ function externalReferences(ids, groupHash) {
 	const removing = {};
 	for (let id in ids) removing[id] = true;
 	const fields = {
-		homeproxy: ['main_node','main_udp_node','main_urltest_nodes','main_udp_urltest_nodes','default_outbound'],
-		node: ['group_nodes','group_default','node_detour'],
-		routing_node: ['node','outbound','urltest_nodes'],
-		routing_rule: ['outbound'], dns_server: ['outbound'], dns_rule: ['outbound'], ruleset: ['outbound']
+		homeproxy: ['main_node'],
+		node: ['group_nodes','group_default','node_detour']
 	};
 	const references = [];
 	for (let sectionType in keys(fields)) uci.foreach(uciconfig, sectionType, cfg => {
 		if (removing[cfg['.name']]) return;
 		if (cfg['.type'] === 'node' && cfg.grouphash === groupHash) return;
+		if (cfg['.name'] === 'policy' && cfg.native) {
+			const native = json(cfg.native);
+			function visit(value, key, parent) {
+				if (type(value) === 'string' && (key in ['outbound', 'detour'] || key === 'final' && parent === 'route')) {
+					const id = match(value, /^cfg-(.+)-out$/)?.[1];
+					if (removing[id]) push(references, 'policy.native -> ' + id);
+				} else if (type(value) === 'array') { for (let item in value) visit(item, key, parent); }
+				else if (type(value) === 'object') { for (let child in keys(value)) visit(value[child], child, key); }
+			}
+			visit(native);
+		}
 		for (let field in fields[sectionType]) {
 			const value = cfg[field];
 			for (let id in type(value) === 'array' ? value : [value])
@@ -312,61 +315,6 @@ function main() {
 			log(sprintf('Adding node: %s.', node.label));
 		});
 
-	if (!isEmpty(main_node) && main_node !== 'nil') {
-		const first_server = uci.get_first(uciconfig, ucinode);
-		if (first_server) {
-			let main_urltest_nodes;
-			if (main_node === 'urltest') {
-				const prev = uci.get(uciconfig, ucimain, 'main_urltest_nodes') || [];
-				main_urltest_nodes = filter(prev, (v) => {
-					if (!uci.get(uciconfig, v)) {
-						log(sprintf('Node %s is gone, removing from urltest list.', v));
-						return false;
-					}
-					return true;
-				});
-				if (length(main_urltest_nodes) !== length(prev)) {
-					uci.set(uciconfig, ucimain, 'main_urltest_nodes', main_urltest_nodes);
-					changed = true;
-				}
-			}
-
-			if ((main_node === 'urltest') ? !length(main_urltest_nodes) : !uci.get(uciconfig, main_node)) {
-				uci.set(uciconfig, ucimain, 'main_node', first_server);
-				changed = true;
-				log('Main node is gone, switching to the first node.');
-			}
-
-			if (!isEmpty(main_udp_node) && main_udp_node !== 'same' && main_udp_node !== 'nil') {
-				let main_udp_urltest_nodes;
-				if (main_udp_node === 'urltest') {
-					const prev = uci.get(uciconfig, ucimain, 'main_udp_urltest_nodes') || [];
-					main_udp_urltest_nodes = filter(prev, (v) => {
-						if (!uci.get(uciconfig, v)) {
-							log(sprintf('Node %s is gone, removing from urltest list.', v));
-							return false;
-						}
-						return true;
-					});
-					if (length(main_udp_urltest_nodes) !== length(prev)) {
-						uci.set(uciconfig, ucimain, 'main_udp_urltest_nodes', main_udp_urltest_nodes);
-						changed = true;
-					}
-				}
-
-				if ((main_udp_node === 'urltest') ? !length(main_udp_urltest_nodes) : !uci.get(uciconfig, main_udp_node)) {
-					uci.set(uciconfig, ucimain, 'main_udp_node', first_server);
-					changed = true;
-					log('Main UDP node is gone, switching to the first node.');
-				}
-			}
-		} else {
-			uci.set(uciconfig, ucimain, 'main_node', 'nil');
-			uci.set(uciconfig, ucimain, 'main_udp_node', 'nil');
-			changed = true;
-			log('No available node, disable tproxy.');
-		}
-	}
 
 	if (changed) {
 		const model = nodeModel(uci);

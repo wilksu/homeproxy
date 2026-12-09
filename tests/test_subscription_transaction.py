@@ -28,6 +28,7 @@ case "$*" in
  *subscription_url*) [ "$SCENARIO" = no-subscriptions ] || echo 'https://fixture.invalid/subscription';;
  *routing_mode*) echo custom;;
  *default_outbound*) if [ "$SCENARIO" = disabled ]; then echo nil; else echo node; fi;;
+ *config.enabled*) if [ "$SCENARIO" = disabled ]; then echo 0; else echo 1; fi;;
  *enabled*) echo 0;;
 esac
 ''');(p/'bin/uci').chmod(0o755)

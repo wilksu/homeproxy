@@ -4479,3 +4479,696 @@ msgstr ""
 #: node.js
 msgid "Used for a direct connection to the proxy server. Dial fields such as interface binding are ignored when an upstream is set."
 msgstr ""
+
+msgid "All source devices"
+msgstr ""
+
+msgid "Available node tags"
+msgstr ""
+
+msgid "Bind core-created outbound connections to this device. Empty enables automatic detection."
+msgstr ""
+
+msgid "Both route and dns require an object and an explicit final target."
+msgstr ""
+
+msgid "Bypass China IP ranges before core routing"
+msgstr ""
+
+msgid "Connection settings"
+msgstr ""
+
+msgid "Custom policy"
+msgstr ""
+
+msgid "DNS server tags come from the native policy. An unavailable resolver prevents applying the configuration."
+msgstr ""
+
+msgid "Default egress interface"
+msgstr ""
+
+msgid "Destination bypass"
+msgstr ""
+
+msgid "Direct DNS address"
+msgstr ""
+
+msgid "Domain rule sets"
+msgstr ""
+
+msgid "Enable client"
+msgstr ""
+
+msgid "Exclude listed source devices"
+msgstr ""
+
+msgid "Excluded traffic is forwarded by the operating system and never evaluated by sing-box rules. These settings apply to every policy."
+msgstr ""
+
+msgid "Expected an object."
+msgstr ""
+
+msgid "GFW domain list"
+msgstr ""
+
+msgid "Global proxy"
+msgstr ""
+
+msgid "Intercept router traffic"
+msgstr ""
+
+msgid "Interception"
+msgstr ""
+
+msgid "Interception backend"
+msgstr ""
+
+msgid "Interception scope"
+msgstr ""
+
+msgid "Managed by sing-box. See the active native policy for sources and update intervals."
+msgstr ""
+
+msgid "Native policy"
+msgstr ""
+
+msgid "Native sing-box routing policies. Interception exclusions are applied before core rules."
+msgstr ""
+
+msgid "Not selected"
+msgstr ""
+
+msgid "Only listed source devices"
+msgstr ""
+
+msgid "Only route, dns and http_clients belong to a policy."
+msgstr ""
+
+msgid "Optional performance optimization. Uses the shared binary China IP resource. Domain proxy or reject rules cannot override this exclusion."
+msgstr ""
+
+msgid "Policy"
+msgstr ""
+
+msgid "Policy JSON"
+msgstr ""
+
+msgid "Preset parameter. The resolver connects through main-out. Custom policies define their own DNS servers."
+msgstr ""
+
+msgid "Presets and custom routing use the same native structure. Built-in rules are read only. Router DNS ingress and optional sniffing are added before these rules."
+msgstr ""
+
+msgid "Process forwarded traffic arriving through these devices. Empty means no interface restriction."
+msgstr ""
+
+msgid "Protocol sniffing"
+msgstr ""
+
+msgid "Proxy DNS address"
+msgstr ""
+
+msgid "Proxy node or group"
+msgstr ""
+
+msgid "Read only"
+msgstr ""
+
+msgid "Recover domain information from supported protocols. DNS reverse mapping also supplies domains; encrypted or IP-only traffic may require IP rules."
+msgstr ""
+
+msgid "Repair the custom policy JSON before deleting nodes."
+msgstr ""
+
+msgid "Routing policy"
+msgstr ""
+
+msgid "Rules must be arrays."
+msgstr ""
+
+msgid "Shared China IP resource (IPv4/IPv6)"
+msgstr ""
+
+msgid "Single IP addresses or CIDR networks. These destinations bypass all core rules."
+msgstr ""
+
+msgid "Source MAC addresses"
+msgstr ""
+
+msgid "Source addresses"
+msgstr ""
+
+msgid "Source device selection"
+msgstr ""
+
+msgid "The selected node is available in native rules as main-out. Use a Selector or URLTest node for a proxy group."
+msgstr ""
+
+msgid "Transport settings"
+msgstr ""
+
+msgid "Unable to load policy. Reload the page."
+msgstr ""
+
+msgid "Use direct-out for direct connections, main-out for the selected proxy, or cfg-NODE_ID-out for a library node. Native nested logical rules and fields are preserved."
+msgstr ""
+
+msgid "Preview uses saved DNS parameters. Save and reload after changing them."
+msgstr ""
+
+msgid "Rules overview"
+msgstr ""
+
+msgid "Route rules"
+msgstr ""
+
+msgid "All traffic"
+msgstr ""
+
+msgid "Match"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "Show node tags"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Status unavailable"
+msgstr ""
+
+msgid "Google DoH"
+msgstr ""
+
+msgid "Cloudflare DNS (1.1.1.1)"
+msgstr ""
+
+msgid "Google DNS (8.8.8.8)"
+msgstr ""
+
+msgid "AliDNS (223.5.5.5)"
+msgstr ""
+
+msgid "Tencent DNS (119.29.29.29)"
+msgstr ""
+
+msgid "Choose a routing policy, then set which traffic HomeProxy intercepts."
+msgstr ""
+
+msgid "Routing & Policy"
+msgstr ""
+
+msgid "Interception & Scope"
+msgstr ""
+
+msgid "Connection & Transport"
+msgstr ""
+
+msgid "Use a Selector or URLTest group for automatic or manual proxy selection."
+msgstr ""
+
+msgid "Connects through the selected proxy. Choose a suggestion or enter an address."
+msgstr ""
+
+msgid "Connects directly. Choose a suggestion or enter an IP address or DNS URL."
+msgstr ""
+
+msgid "View policy details"
+msgstr ""
+
+msgid "Built-in rules are read only. This preview uses saved DNS parameters."
+msgstr ""
+
+msgid "Native JSON"
+msgstr ""
+
+msgid "Preset policy JSON"
+msgstr ""
+
+msgid "Custom policy JSON"
+msgstr ""
+
+msgid "Saved policy overview"
+msgstr ""
+
+msgid "Interfaces & interception"
+msgstr ""
+
+msgid "Only intercepted traffic reaches sing-box. Exclusions apply before every routing policy."
+msgstr ""
+
+msgid "Source devices"
+msgstr ""
+
+msgid "Select devices by name, or enter IP addresses, CIDR networks or MAC addresses."
+msgstr ""
+
+msgid "Destination bypass & performance"
+msgstr ""
+
+msgid "Excluded traffic is forwarded by the operating system and never evaluated by sing-box rules."
+msgstr ""
+
+msgid "Warning"
+msgstr ""
+
+msgid "Controls whether UDP mappings are shared across destinations."
+msgstr ""
+
+msgid "Controls which remote addresses may send replies through a UDP mapping."
+msgstr ""
+
+msgid "Idle timeout in seconds. Empty uses 300 seconds."
+msgstr ""
+
+msgid "Empty or 0 lets the core choose a session limit."
+msgstr ""
+
+msgid "HomeProxy client"
+msgstr ""
+
+msgid "Expected an array."
+msgstr ""
+
+msgid "Array entries must be objects."
+msgstr ""
+
+msgid "Each rule must be an object."
+msgstr ""
+
+msgid "Domain"
+msgstr ""
+
+msgid "Domain regular expression"
+msgstr ""
+
+msgid "Destination IP / CIDR"
+msgstr ""
+
+msgid "Source IP / CIDR"
+msgstr ""
+
+msgid "Private destination IP"
+msgstr ""
+
+msgid "Private source IP"
+msgstr ""
+
+msgid "Transport protocol"
+msgstr ""
+
+msgid "Application protocol"
+msgstr ""
+
+msgid "Destination port"
+msgstr ""
+
+msgid "Destination port range"
+msgstr ""
+
+msgid "Inbound tag"
+msgstr ""
+
+msgid "DNS query type"
+msgstr ""
+
+msgid "Native condition (see JSON)"
+msgstr ""
+
+msgid "All of"
+msgstr ""
+
+msgid "Any of"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Other native conditions (see JSON)"
+msgstr ""
+
+msgid "Does not match"
+msgstr ""
+
+msgid "No valid policy preview."
+msgstr ""
+
+msgid "Sniff"
+msgstr ""
+
+msgid "Hijack DNS"
+msgstr ""
+
+msgid "View condition JSON"
+msgstr ""
+
+msgid "Rule overview"
+msgstr ""
+
+msgid "Expand to preview current DNS parameters."
+msgstr ""
+
+msgid "Policy details"
+msgstr ""
+
+msgid "Updating preview…"
+msgstr ""
+
+msgid "Preview unavailable"
+msgstr ""
+
+msgid "Preview uses the current unsaved DNS parameters."
+msgstr ""
+
+msgid "JSON structure check passed. sing-box performs final validation when applying."
+msgstr ""
+
+msgid "JSON structure check failed"
+msgstr ""
+
+msgid "Fix the JSON to update the overview."
+msgstr ""
+
+msgid "Replace custom policy?"
+msgstr ""
+
+msgid "Replace"
+msgstr ""
+
+msgid "Preset template"
+msgstr ""
+
+msgid "DNS parameters changed. Import the template again."
+msgstr ""
+
+msgid "Import this preset using the current DNS parameters? This replaces the custom draft; you can undo the import."
+msgstr ""
+
+msgid "Template import failed"
+msgstr ""
+
+msgid "Import preset"
+msgstr ""
+
+msgid "The imported draft has changed. Undoing will replace these edits with the draft from before import."
+msgstr ""
+
+msgid "Undo import"
+msgstr ""
+
+msgid "Format JSON"
+msgstr ""
+
+msgid "Live rule overview"
+msgstr ""
+
+msgid "Enter the native policy JSON."
+msgstr ""
+
+msgid "Edit route, DNS and rule sets in the Native policy tab."
+msgstr ""
+
+msgid "Edit custom policy"
+msgstr ""
+
+msgid "Loading policy preview\u2026"
+msgstr ""
+
+msgid "Configure custom DNS in DNS Settings and DNS Servers."
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Read-only preview"
+msgstr ""
+
+msgid "View native policy"
+msgstr ""
+
+msgid "DNS strategy"
+msgstr ""
+
+msgid "DNS reverse mapping"
+msgstr ""
+
+msgid "Disable cache expiry"
+msgstr ""
+
+msgid "DNS cache capacity"
+msgstr ""
+
+msgid "Independent DNS cache"
+msgstr ""
+
+msgid "DNS timeout"
+msgstr ""
+
+msgid "Server address"
+msgstr ""
+
+msgid "Node domain resolver"
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Source URL"
+msgstr ""
+
+msgid "HTTP client"
+msgstr ""
+
+msgid "IPv4 range"
+msgstr ""
+
+msgid "IPv6 range"
+msgstr ""
+
+msgid "Invert match"
+msgstr ""
+
+msgid "Inline"
+msgstr ""
+
+msgid "Selected proxy"
+msgstr ""
+
+msgid "Local resolver"
+msgstr ""
+
+msgid "No rules yet."
+msgstr ""
+
+msgid "No DNS servers yet."
+msgstr ""
+
+msgid "No rule sets yet."
+msgstr ""
+
+msgid "Inline rules"
+msgstr ""
+
+msgid "Setting"
+msgstr ""
+
+msgid "No DNS settings yet."
+msgstr ""
+
+msgid "Empty list"
+msgstr ""
+
+msgid "A local rule-set path is required."
+msgstr ""
+
+msgid "A non-empty tag is required."
+msgstr ""
+
+msgid "A server address is required."
+msgstr ""
+
+msgid "A valid HTTP or HTTPS rule-set URL is required."
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Advanced conditions and fields are preserved."
+msgstr ""
+
+msgid "Cannot delete an item that is still referenced"
+msgstr ""
+
+msgid "Cannot safely change a tag used by advanced fields or nodes"
+msgstr ""
+
+msgid "Clear the routing target before selecting reject."
+msgstr ""
+
+msgid "Configure custom DNS in"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Confirm updates this draft only. Use the page Save button to persist changes."
+msgstr ""
+
+msgid "DNS resolver cycle"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete policy item?"
+msgstr ""
+
+msgid "Duplicate tag"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit DNS Settings"
+msgstr ""
+
+msgid "Enable TLS"
+msgstr ""
+
+msgid "Existing native value"
+msgstr ""
+
+msgid "HTTP clients"
+msgstr ""
+
+msgid "Invalid field path."
+msgstr ""
+
+msgid "Invalid or duplicate HTTP client tag."
+msgstr ""
+
+msgid "Invalid server port."
+msgstr ""
+
+msgid "Missing HTTP client"
+msgstr ""
+
+msgid "Missing outbound"
+msgstr ""
+
+msgid "Missing reference"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Not set"
+msgstr ""
+
+msgid "Original native fields"
+msgstr ""
+
+msgid "Required for routing actions. Leave empty for reject actions."
+msgstr ""
+
+msgid "Select a target for the routing action."
+msgstr ""
+
+msgid "TLS server name"
+msgstr ""
+
+msgid "The policy changed. Reopen this editor."
+msgstr ""
+
+msgid "The row no longer exists."
+msgstr ""
+
+msgid "This changes the draft only. Referenced items cannot be deleted."
+msgstr ""
+
+msgid "This policy is read only."
+msgstr ""
+
+msgid "Unknown policy table."
+msgstr ""
+
+msgid "Unsaved policy changes"
+msgstr ""
+
+msgid "Checking JSON\u2026"
+msgstr ""
+
+msgid "Confirm preset import"
+msgstr ""
+
+msgid "Edit native content"
+msgstr ""
+
+msgid "Edit native policy"
+msgstr ""
+
+msgid "Global DNS settings"
+msgstr ""
+
+msgid "Global routing settings"
+msgstr ""
+
+msgid "JSON check failed"
+msgstr ""
+
+msgid "JSON structure and references checked. sing-box validates the complete configuration when applied."
+msgstr ""
+
+msgid "Logical rules are nested too deeply."
+msgstr ""
+
+msgid "Logical rules require and/or mode and a rules array."
+msgstr ""
+
+msgid "Missing node DNS resolver"
+msgstr ""
+
+msgid "Native content"
+msgstr ""
+
+msgid "Policy operations"
+msgstr ""
+
+msgid "Policy operations change the draft only. Save the page to persist changes."
+msgstr ""
+
+msgid "Replace draft"
+msgstr ""
+
+msgid "Restore the draft from before the latest preset import?"
+msgstr ""
+
+msgid "Switch to Custom policy to edit or import a preset."
+msgstr ""
+
+msgid "The preview uses the current unsaved proxy and direct DNS addresses."
+msgstr ""
+
+msgid "There is no preset import to undo."
+msgstr ""
+
+msgid "This also discards edits made after the import and restores the draft from before it."
+msgstr ""
+
+msgid "This replaces the entire custom draft, including DNS and HTTP clients. You can undo the latest import before saving."
+msgstr ""
+
+msgid "Undo preset import"
+msgstr ""
+
+msgid "View / edit native JSON"
+msgstr ""

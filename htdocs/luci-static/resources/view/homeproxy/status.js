@@ -195,46 +195,15 @@ return view.extend({
 		s = m.section(form.NamedSection, 'config', 'homeproxy', _('Resources management'));
 		s.anonymous = true;
 
-		o = s.option(form.DummyValue, '_china_ip4_version', _('China IPv4 list version'));
-		o.cfgvalue = L.bind(getResVersion, this, o, 'china_ip4');
+		o = s.option(form.DummyValue, '_cn_ip_version', _('Shared China IP resource (IPv4/IPv6)'));
+		o.cfgvalue = L.bind(getResVersion, this, o, 'cn_ip');
 		o.rawhtml = true;
-
-		o = s.option(form.DummyValue, '_china_ip6_version', _('China IPv6 list version'));
-		o.cfgvalue = L.bind(getResVersion, this, o, 'china_ip6');
-		o.rawhtml = true;
-
-		o = s.option(form.DummyValue, '_china_list_version', _('China list version'));
-		o.cfgvalue = L.bind(getResVersion, this, o, 'china_list');
-		o.rawhtml = true;
-
-		o = s.option(form.DummyValue, '_gfw_list_version', _('GFW list version'));
-		o.cfgvalue = L.bind(getResVersion, this, o, 'gfw_list');
-		o.rawhtml = true;
-
-		o = s.option(form.Value, 'github_token', _('GitHub token'));
-		o.password = true;
-		o.renderWidget = function() {
-			let node = form.Value.prototype.renderWidget.apply(this, arguments);
-
-			(node.querySelector('.control-group') || node).appendChild(E('button', {
-				'class': 'cbi-button cbi-button-apply',
-				'title': _('Save'),
-				'click': ui.createHandlerFn(this, () => {
-					return this.map.save(null, true).then(() => {
-						ui.changes.apply(true);
-					});
-				}, this.option)
-			}, [ _('Save') ]));
-
-			return node;
-		}
+		o = s.option(form.DummyValue, '_domain_rules', _('Domain rule sets'));
+		o.default = _('Managed by sing-box. See the active native policy for sources and update intervals.');
 
 		s = m.section(form.NamedSection, 'config', 'homeproxy');
-		s.anonymous = true;
-
 		o = s.option(form.DummyValue, '_homeproxy_logview');
 		o.render = L.bind(getRuntimeLog, this, o, _('HomeProxy'));
-
 
 		return m.render();
 	},

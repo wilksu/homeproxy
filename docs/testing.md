@@ -20,7 +20,7 @@ UCODE=/usr/bin/ucode python3 scripts/test-python.py --suite guards
 
 `-k` 按测试名称筛选，支持子串和 `*` 通配符。依赖缺失、用例被跳过、筛选结果为空都会失败，不能把未执行误报为通过。
 
-集成测试另外需要配对的 sing-box 1.14.0、curl 和 openssl。核心不需要常驻运行；测试自行创建临时配置，网络用例只连接本机测试服务。
+集成测试另外需要配对的 sing-box 1.14.x、curl 和 openssl。核心不需要常驻运行；测试自行创建临时配置，网络用例只连接本机测试服务。
 
 ```sh
 UCODE=/usr/bin/ucode SING_BOX=/usr/bin/sing-box python3 scripts/test-python.py --suite integration
@@ -42,7 +42,7 @@ UCODE=/usr/bin/ucode SING_BOX=/usr/bin/sing-box python3 scripts/test-python.py
 | 带端口或 IPv6 的 Host 不能保存 | `node-import-fields.test.mjs`：接受、拒绝矩阵与三个字段绑定 | 原生导入/生成保留 Host 顺序及内容 |
 | 大订阅被截断后清理旧节点 | `unit/test_command_output.py`：512 KiB 前/等于/后边界，高文件描述符 | `test_subscription_integrity.py`：明文/Base64 超限、缺状态、传输失败均不提交且保留全部旧节点 |
 | 共享节点图反复递归、缓存掩盖错误 | 后端 `unit/test_node_model.py`；前端 `node-graph.test.mjs`：实际表单绑定、共享分组、循环、缺失引用、未保存修改及缓存生命周期 | 生成器和引用完整性测试 |
-| 旧引用节点和规则目标迁移后失效 | `test_node_migration.py`：保留 ID、继承和本地覆盖、订阅归属、循环拒绝、重复运行 | 使用隔离的原生 UCI 配置副本复测 |
+| 误用旧配置 | `test_node_migration.py`：只接受新配置版本，拒绝旧配置且不改写文件 | 干净安装默认配置后导入订阅 |
 | 订阅源更新拨号参数时覆盖本地修改 | `test_subscription_integrity.py`：区分来源默认值、本地覆盖和显式清空 | 订阅更新后检查有效参数和依赖 |
 | 转换成功但原始配置非法，或更新后无法启动 | 转换单元测试验证转换约定 | 原始/生成配置分别由真实核心检查；事务覆盖重载失败、进程退出、回滚冲突及原服务状态 |
 | 观测页在大连接列表、分组或日志下重复工作 | `observability.test.mjs`：分页和筛选、折叠分组、慢请求、切换实例竞态 | `test_runtime.py`：日志只返回最近约 256 KiB 的完整行 |
@@ -58,3 +58,13 @@ ucode 测试执行实际解析器和转换器。共享测试适配器只在临�
 前端图校验单独测试，不能由后端模型测试代替。`node-graph.test.mjs` 在隔离 JavaScript 环境中执行实际表单构造函数，取得分组、基节点和上游字段绑定的校验器，再断言结果和工作量。共享 DAG 同时限制配置读取和集合查询；只统计配置读取会漏掉“解析已缓存，但遍历仍重复”的情况。测试在临时源码字符串中分别去掉两种缓存，确认工作量断言均会失败。计数及运行上限都在测试环境中，不进入应用代码；每次校验均重新读取未保存的表单值和当前配置。
 
 CI 顺序执行单元、反向检查、集成，全部通过后构建 APK/IPK 并运行前端测试。不安装浏览器或新增第三方测试框架；同一 PR 的旧运行会被取消，后端任务最多运行 20 分钟。ucode 和核心仍固定版本并核对下载摘要。浏览器缓存、LuCI 检查式应用的确认请求、真实设备网络行为属于独立验收范围，不能用单元测试通过替代。
+
+## 统一原生方案的回归
+
+`unit/test_policy.py` 检查四个预置的路由/DNS 语义、只读边界、DNS 参数解析和原生嵌套字段保留；`unit/test_ip_resource.py` 拒绝含域名或逻辑条件的 IP 资源，检查两种地址族来自同一源。`native-policy.test.mjs` 检查共同编辑器、隐藏配置保留和原生引用删除保护。
+
+`test_generator.py` 用实际 1.14 核心检查五种方案、不同接管后端、复杂原生 DNS 和逻辑规则、节点及依赖。`test_dns_evaluation.py` 启动两个本地解析器和核心，验证域名、取反和原生规则集的实际查询去向。资源与订阅更新的失败恢复由事务测试覆盖。
+
+防火墙模板还需在 OpenWrt 中运行实际 utpl 和 `fw4 check`；本地容器的端到端验收另外检查 Redirect/TProxy/TUN、接口和来源 CIDR/MAC、IPv6、共享 IP 资源、FakeIP、原生远程 SRS 以及安装包重装。容器共享宿主内核，不能据此宣称实体路由器性能或长期稳定性已验收。
+
+本轮实际安装、LAN 数据面和设备权限边界见 [2026-12-07 验证记录](native-routing-validation-2026-12-07.md)。

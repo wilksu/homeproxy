@@ -66,9 +66,7 @@ if [ -z "$LANGUAGE" ]; then
 /etc/homeproxy/api.secret
 /etc/homeproxy/tailscale/
 /etc/homeproxy/certs/
-/etc/homeproxy/ruleset/
-/etc/homeproxy/resources/direct_list.txt
-/etc/homeproxy/resources/proxy_list.txt
+/etc/homeproxy/cache/
 EOF
 else
  mkdir -p "$TEMP_PKG_DIR/usr/lib/lua/luci/i18n/" "$TEMP_PKG_DIR/etc/uci-defaults"

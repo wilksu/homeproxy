@@ -69,43 +69,15 @@ const methods = {
 		call: (req) => dashboardLaunch(req.args?.instance)
 	},
 	runtime: { args: { instance: 'client' }, call: (req) => runtime(req.args.instance) },
-	acllist_read: {
-		args: { type: 'type' },
-		call: function(req) {
-			if (index(['direct_list', 'proxy_list'], req.args?.type) === -1)
-				return { content: null, error: 'illegal type' };
-
-			const filecontent = readfile(`${HP_DIR}/resources/${req.args?.type}.txt`);
-			return { content: filecontent };
+	policy_get: {
+		args: { profile: 'all', parameters: {} },
+		call: req => {
+			const pipe = popen('ucode /etc/homeproxy/scripts/policy_preview.uc ' + shellquote(req.args?.profile || 'all') + ' ' + shellquote(sprintf('%J', req.args?.parameters ?? {})));
+			if (!pipe) return { error: 'Unable to read native policy' };
+			const content = pipe.read('all');
+			pipe.close();
+			try { return json(content); } catch(e) { return { error: 'Unable to read native policy' }; }
 		}
-	},
-	acllist_write: {
-		args: { type: 'type', content: 'content' },
-		call: function(req) {
-			if (index(['direct_list', 'proxy_list'], req.args?.type) === -1)
-				return { result: false, error: 'illegal type' };
-
-			const file = `${HP_DIR}/resources/${req.args?.type}.txt`;
-			let content = req.args?.content;
-
-			/* Sanitize content */
-			if (content) {
-				content = trim(content);
-				content = replace(content, /\r\n?/g, '\n');
-				if (!match(content, /\n$/))
-					content += '\n';
-			}
-
-			system(`mkdir -p ${HP_DIR}/resources`);
-			writefile(file, content);
-
-			return { result: true };
-		}
-	},
-
-	certificate_write: {
-		args: { filename: 'filename' },
-		call: (req) => installCertificate(req.args?.filename)
 	},
 
 	connection_check: {
@@ -202,16 +174,15 @@ const methods = {
 	resources_get_version: {
 		args: { type: 'type' },
 		call: function(req) {
-			const version = trim(readfile(`${HP_DIR}/resources/${req.args?.type}.ver`));
+			const version = req.args?.type === 'cn_ip' ? trim(readfile(`${HP_DIR}/resources/cn-ip/current/version`)) : null;
 			return { version: version, error: error() };
 		}
 	},
 	resources_update: {
 		args: { type: 'type' },
 		call: function(req) {
-			if (req.args?.type) {
-				const type = shellquote(req.args?.type);
-				const exit_code = system(`${HP_DIR}/scripts/update_resources.sh ${type}`);
+			if (req.args?.type === 'cn_ip') {
+				const exit_code = system(`HP_SKIP_SUBSCRIPTIONS=1 HP_UPDATE_RESOURCES=1 HP_FORCE_RESOURCE=1 /bin/sh ${HP_DIR}/scripts/subscription-transaction.sh`);
 				return { status: exit_code };
 			} else
 				return { status: 255, error: 'illegal type' };

@@ -27,23 +27,17 @@ class DNSEvaluationTests(unittest.TestCase):
   for kind in ['domain','inverted','mixed-ruleset']:
    with self.subTest(kind=kind),tempfile.TemporaryDirectory() as tmp:
     c=copy.deepcopy(BASE);c['config']['routing_mode']='custom'
-    c['eval']={'.type':'dns_server','enabled':'1','type':'udp','server':'127.0.0.1','outbound':'direct-out'}
-    c['filter']={'.type':'dns_rule','enabled':'1','action':'route','server':'eval','domain_suffix':['corp.example'],'ip_cidr':['192.0.2.0/24'],'query_type':['A'],'source_ip_cidr':['127.0.0.0/8'],'dns_disable_cache':'1'}
-    if kind=='inverted':c['filter'].update(invert='1',ip_cidr=['198.51.100.0/24'])
+    policy=json.loads(c['policy']['native'])
+    rule={'domain_suffix':['corp.example'],'action':'route','server':'selected','disable_cache':True}
+    if kind=='inverted':rule['invert']=True
     if kind=='mixed-ruleset':
-     c['filter'].update(rule_set=['mixed'])
-     c['mixed']={'.type':'ruleset','enabled':'1','type':'remote','format':'source','url':'https://example.test/mixed.json','outbound':'direct-out'}
+     rule={'rule_set':['mixed'],'action':'route','server':'selected','disable_cache':True}
+     policy['route']['rule_set']=[{'type':'inline','tag':'mixed','rules':[{'domain_suffix':['corp.example']}]}]
+    policy['dns']['rules']=[rule]
+    policy['dns']['servers'].append({'type':'local','tag':'selected'})
+    c['policy']['native']=json.dumps(policy)
     generated=generator.GeneratorTests().generate(c)
-    evaluation=generated['dns']['rules'][0]
-    if kind=='domain':
-     self.assertEqual(evaluation['domain_suffix'],['corp.example'])
-     self.assertEqual(evaluation['source_ip_cidr'],['127.0.0.0/8'])
-     self.assertEqual(evaluation['query_type'],['A'])
-    else:
-     self.assertNotIn('domain_suffix',evaluation)
-     self.assertNotIn('invert',evaluation)
-    self.assertNotIn('ip_cidr',evaluation)
-    self.assertNotIn('rule_set',evaluation)
+    self.assertEqual(generated['dns']['rules'],[rule],'native rules must reach the core unchanged')
     selected=Resolver('192.0.2.8');fallback=Resolver('203.0.113.8')
     core=None
     try:
@@ -53,9 +47,9 @@ class DNSEvaluationTests(unittest.TestCase):
       'outbounds':[{'type':'direct','tag':'direct-out'}],
       'route':{'rules':[{'action':'hijack-dns'}],'default_domain_resolver':'default-dns'},
       'dns':{'rules':generated['dns']['rules'],'final':'default-dns','disable_cache':True,'servers':[
-       {'type':'udp','tag':'cfg-eval-dns','server':'127.0.0.1','server_port':selected.server_address[1]},
+       {'type':'udp','tag':'selected','server':'127.0.0.1','server_port':selected.server_address[1]},
        {'type':'udp','tag':'default-dns','server':'127.0.0.1','server_port':fallback.server_address[1]}]}}
-     if kind=='mixed-ruleset':cfg['route']['rule_set']=[{'type':'inline','tag':'cfg-mixed-rule','rules':[{'domain_suffix':['other.example']}]}]
+     if kind=='mixed-ruleset':cfg['route']['rule_set']=generated['route']['rule_set']
      path=pathlib.Path(tmp)/'config.json';path.write_text(json.dumps(cfg))
      core=subprocess.Popen([CORE,'run','-c',str(path)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
      def query(name):
@@ -69,14 +63,13 @@ class DNSEvaluationTests(unittest.TestCase):
         try:return socket.inet_ntoa(sock.recv(4096)[-4:])
         except socket.timeout:pass
       self.fail('DNS response timed out')
-     if kind=='domain':
+     if kind in ['domain','mixed-ruleset']:
       self.assertEqual(query('www.other.example'),'203.0.113.8')
       self.assertEqual(len(selected.queries),0,'unrelated query leaked to evaluation resolver')
       self.assertEqual(query('www.corp.example'),'192.0.2.8')
       self.assertEqual(len(selected.queries),1)
      else:
-      # Whole-rule negation and merged rule-set groups can match outside the
-      # literal domain gate: narrowing those to the domain would lose matches.
+      # Negation is evaluated by sing-box without a HomeProxy transformation.
       self.assertEqual(query('www.other.example'),'192.0.2.8')
       self.assertEqual(len(selected.queries),1)
     finally:

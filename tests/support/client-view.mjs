@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 
+import { loadPolicyUI, loadPolicyTables, loadPolicyDraft, loadPolicyEditor } from './policy-ui.mjs';
 import { createElement } from './luci-form.mjs';
 
 /* LuCI installs these on String.prototype from luci.js. */
@@ -67,8 +68,12 @@ export class Recorder {
 		return this.child(`section:${typeof args[0] === 'string' ? args[0] : (args[1] ?? 'anonymous')}`);
 	}
 
-	taboption(tab, widget, option, title) {
-		return this.option(widget, option, title);
+	taboption(tab, widget, option, title, ...args) {
+		const created = this.option(widget, option, title);
+		created.option = option;
+		if (typeof title === 'function') created.subsection.section = args[0];
+		created.tabName = tab;
+		return created;
 	}
 
 	option(widget, option, title) {
@@ -107,7 +112,10 @@ export class Recorder {
 	checkDepends() {}
 
 	/** Every element the view assigns callbacks or flags onto. */
-	depends() {}
+	depends(key, value) {
+		this.deps ??= [];
+		this.deps.push(typeof key === 'object' ? key : { [key]: value });
+	}
 	addremove() {}
 
 	find(needle) {
@@ -148,8 +156,8 @@ export function uciFixture(sections) {
 			const section = sections.find(entry => entry['.type'] === type);
 			return section ? (option == null ? section['.name'] : section[option]) : null;
 		},
-		set() {},
-		unset() {},
+		set(config, id, key, value) { byID.get(id)[key] = value; },
+		unset(config, id, key) { delete byID.get(id)[key]; },
 		add() { return 'new000000'; },
 		remove() {},
 		load: () => Promise.resolve([]),
@@ -160,10 +168,16 @@ export function uciFixture(sections) {
 	};
 }
 
-export function loadClientView({ hp, uci, features, hosts = {} } = {}) {
+export function loadClientView({ hp, uci, features, hosts = {}, service = () => Promise.resolve({}), pollCallbacks = [], editor } = {}) {
 	const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/client.js', 'utf8');
+	class RecordingMap extends Recorder {
+		constructor(...args) { super(...args); this.data = uci; }
+		parse() { return Promise.resolve(); }
+		save() { return this.parse().then(() => uci.save()); }
+		reset() { return Promise.resolve(); }
+	}
 	const classes = {
-		Map: Recorder,
+		Map: RecordingMap,
 		NamedSection: Recorder,
 		TypedSection: Recorder,
 		GridSection: Recorder,
@@ -187,8 +201,8 @@ export function loadClientView({ hp, uci, features, hosts = {} } = {}) {
 		form: new Proxy(classes, { get: (target, key) => target[key] ?? Recorder }),
 		fs: { read: () => Promise.resolve(''), list: () => Promise.resolve([]), lines: () => Promise.resolve('') },
 		network: { getHostHints: () => Promise.resolve({ hosts }), list: () => Promise.resolve([]), getCMask: () => 24 },
-		poll: { add: () => {} },
-		rpc: { declare: () => () => Promise.resolve({}) },
+		poll: { add: (callback, interval) => pollCallbacks.push({ callback, interval }) },
+		rpc: { declare: definition => definition.object === 'service' ? service : () => Promise.resolve({}) },
 		uci,
 		ui: {
 			addNotification: () => {},
@@ -207,8 +221,10 @@ export function loadClientView({ hp, uci, features, hosts = {} } = {}) {
 			renderSystemRulesHelp: () => createElement('div')
 		},
 		widgets: new Proxy({}, { get: () => Recorder }),
-		hp,
+		hp, policyUI: loadPolicyUI(), policyTables: loadPolicyTables(), policyDraft: loadPolicyDraft(), policyEditor: editor || loadPolicyEditor(),
 		L: {
+			env: {}, resource: path => '/luci-static/resources/' + path,
+			url: path => '/cgi-bin/luci/' + path,
 			toArray: value => value == null ? [] : (Array.isArray(value) ? value : [value]),
 			bind: (fn, self, ...pre) => (...args) => fn.apply(self, [...pre, ...args]),
 			error: (...args) => { throw new Error(args.join(' ')); },
@@ -224,18 +240,19 @@ export function loadClientView({ hp, uci, features, hosts = {} } = {}) {
 	const names = Object.keys(scope);
 	const definition = new Function(...names, source)(...names.map(name => scope[name]));
 
-	return { definition, features };
+	return { definition, features, pollCallbacks };
 }
 
 /** Build the client page form and return its recording root map element. */
-export async function renderClientForm({ definition, features }, config, hosts = {}) {
+export async function renderClientForm({ definition, features }, config, hosts = {}, catalog = {}, service = null) {
 	Recorder.instances.length = 0;
-	await definition.render([config, features, { hosts }]);
+	const rendered = await definition.render([config, features, { hosts }, service]);
 
 	const map = Recorder.instances.find(instance => instance.name === 'homeproxy');
 
 	if (!map)
 		throw new Error('the client view did not build a map named homeproxy');
 
+	map.rendered = rendered;
 	return map;
 }

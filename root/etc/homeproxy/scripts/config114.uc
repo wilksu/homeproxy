@@ -108,22 +108,6 @@ export function httpClients(config) {
 	}
 };
 
-/* Translate the old family restriction into an explicit empty DNS response.
- * prefer_* ordering belongs to the global/dial resolver strategy in 1.14. */
-export function dnsRule(rules, rule, strategy) {
-	if (strategy === 'ipv4_only' || strategy === 'ipv6_only') {
-		const matchRule = { ...rule };
-		for (let key in ['action', 'server', 'timeout', 'disable_cache', 'rewrite_ttl', 'client_subnet', 'disable_optimistic_cache'])
-			delete matchRule[key];
-		push(rules, {
-			type: 'logical', mode: 'and',
-			rules: [matchRule, { query_type: strategy === 'ipv4_only' ? 28 : 1 }],
-			action: 'predefined', rcode: 'NOERROR'
-		});
-	}
-	push(rules, rule);
-};
-
 export function certProviders(config) {
 	for (let inbound in config.inbounds || []) {
 		if (!inbound.tls?.acme)

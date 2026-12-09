@@ -1,87 +1,37 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-#
-# Copyright (C) 2022-2025 ImmortalWrt.org
-
-NAME="homeproxy"
-
-RESOURCES_DIR="/etc/$NAME/resources"
-mkdir -p "$RESOURCES_DIR"
-
-RUN_DIR="/var/run/$NAME"
-LOG_PATH="$RUN_DIR/$NAME.log"
-mkdir -p "$RUN_DIR"
-
-log() {
-	echo -e "$(date "+%Y-%m-%d %H:%M:%S") $*" >> "$LOG_PATH"
-}
-
-to_upper() {
-	echo -e "$1" | tr "[a-z]" "[A-Z]"
-}
-
-check_list_update() {
-	local listtype="$1"
-	local listrepo="$2"
-	local listref="$3"
-	local listname="$4"
-	local lock="$RUN_DIR/update_resources-$listtype.lock"
-	local github_token="$(uci -q get homeproxy.config.github_token)"
-	local wget="wget --timeout=10 -q"
-
-	exec 200>"$lock"
-	if ! flock -n 200 &> "/dev/null"; then
-		log "[$(to_upper "$listtype")] A task is already running."
-		return 2
-	fi
-
-	[ -z "$github_token" ] || github_token="--header=Authorization: Bearer $github_token"
-	local list_info="$($wget "${github_token:--q}" -O- "https://api.github.com/repos/$listrepo/commits?sha=$listref&path=$listname&per_page=1")"
-	local list_sha="$(echo -e "$list_info" | jsonfilter -qe "@[0].sha")"
-	local list_ver="$(echo -e "$list_info" | jsonfilter -qe "@[0].commit.message" | grep -Eo "[0-9-]+" | tr -d '-')"
-	if [ -z "$list_sha" ] || [ -z "$list_ver" ]; then
-		log "[$(to_upper "$listtype")] Failed to get the latest version, please retry later."
-		return 1
-	fi
-
-	local local_list_ver="$(cat "$RESOURCES_DIR/$listtype.ver" 2>"/dev/null" || echo "NOT FOUND")"
-	if [ "$local_list_ver" = "$list_ver" ]; then
-		log "[$(to_upper "$listtype")] Current version: $list_ver."
-		log "[$(to_upper "$listtype")] You're already at the latest version."
-		return 3
-	else
-		log "[$(to_upper "$listtype")] Local version: $local_list_ver, latest version: $list_ver."
-	fi
-
-	if ! $wget "https://fastly.jsdelivr.net/gh/$listrepo@$list_sha/$listname" -O "$RUN_DIR/$listname" || [ ! -s "$RUN_DIR/$listname" ]; then
-		rm -f "$RUN_DIR/$listname"
-		log "[$(to_upper "$listtype")] Update failed."
-		return 1
-	fi
-
-	mv -f "$RUN_DIR/$listname" "$RESOURCES_DIR/$listtype.${listname##*.}"
-	echo -e "$list_ver" > "$RESOURCES_DIR/$listtype.ver"
-	log "[$(to_upper "$listtype")] Successfully updated."
-
-	return 0
-}
-
-case "$1" in
-"china_ip4")
-	check_list_update "$1" "1715173329/IPCIDR-CHINA" "master" "ipv4.txt"
-	;;
-"china_ip6")
-	check_list_update "$1" "1715173329/IPCIDR-CHINA" "master" "ipv6.txt"
-	;;
-"gfw_list")
-	check_list_update "$1" "Loyalsoldier/v2ray-rules-dat" "release" "gfw.txt"
-	;;
-"china_list")
-	check_list_update "$1" "Loyalsoldier/v2ray-rules-dat" "release" "direct-list.txt" && \
-		sed -i -e "s/full://g" -e "/:/d" "$RESOURCES_DIR/china_list.txt"
-	;;
-*)
-	echo -e "Usage: $0 <china_ip4 / china_ip6 / gfw_list / china_list>"
-	exit 1
-	;;
+# One binary IP resource, shared by native routing and optional kernel bypass.
+set -eu
+case "${1:-}" in cn_ip) ;; *) echo 'Usage: update_resources.sh cn_ip' >&2; exit 1;; esac
+root=/etc/homeproxy/resources/cn-ip
+mkdir -p "$root" /var/run/homeproxy
+chmod 755 /etc/homeproxy/resources "$root"
+lock=/var/run/homeproxy/update-cn-ip.lock
+mkdir "$lock" 2>/dev/null || exit 2
+work=$(mktemp -d "$root/.download.XXXXXX")
+trap 'rm -rf "$work"; rm -f "$root/next"; rmdir "$lock"' EXIT HUP INT TERM
+case "${2:-}" in
+ --seed) cp /etc/homeproxy/resources/cn.srs "$work/rules.srs";;
+ '') curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 45 --max-filesize 2097152 \
+ 'https://raw.githubusercontent.com/1715173329/IPCIDR-CHINA/rule-set/cn.srs' -o "$work/rules.srs";;
+ *) echo 'Unknown resource update mode' >&2; exit 1;;
 esac
+previous=$(readlink "$root/current" 2>/dev/null || true)
+sha=$(sha256sum "$work/rules.srs" | cut -d ' ' -f 1)
+[ "$(readlink "$root/current" 2>/dev/null || true)" != "$sha" ] || exit 3
+sing-box rule-set decompile --output "$work/source.json" "$work/rules.srs"
+ucode /etc/homeproxy/scripts/ip_resource.uc "$work/source.json" "$work/addresses.json"
+rm "$work/source.json"
+printf '%s\n' "$sha" > "$work/version"
+chmod 755 "$work"
+chmod 644 "$work/rules.srs" "$work/addresses.json" "$work/version"
+if [ -d "$root/$sha" ]; then rm -rf "$work"; else mv "$work" "$root/$sha"; fi
+rm -f "$root/next"
+ln -s "$sha" "$root/next"
+ucode -e 'import {rename} from "fs"; if(!rename(ARGV[0],ARGV[1]))die("Cannot activate China IP resource");' "$root/next" "$root/current"
+for generation in "$root"/*; do
+ name=${generation##*/}
+ [ "${#name}" -eq 64 ] || continue
+ case "$name" in *[!a-f0-9]*) continue;; esac
+ [ ! -d "$generation" ] || [ "$generation" = "$root/$sha" ] || [ "$generation" = "$root/$previous" ] || rm -rf "$generation"
+done

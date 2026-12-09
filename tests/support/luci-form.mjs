@@ -53,6 +53,9 @@ export function createElement(tag, attrs, children) {
 		matches: selector => tag === selector,
 		querySelector: selector => node.all().find(child => child.matches(selector)) ?? null,
 		querySelectorAll: selector => node.all().filter(child => child.matches(selector)),
+		setAttribute(name, value) { node.attributes[name] = String(value); },
+		getAttribute(name) { return node.attributes[name] ?? null; },
+		replaceChildren(...children) { node.children = []; children.forEach(child => node.appendChild(child)); },
 		addEventListener(name, callback) { (node.listeners[name] ??= []).push(callback); },
 		all() {
 			const walk = current => current.children.flatMap(child => [child, ...walk(child)]);

@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 set -eu
 umask 077
-mkdir -p /etc/homeproxy /var/run/homeproxy
+mkdir -p /etc/homeproxy /var/run/homeproxy /etc/homeproxy/cache
+chown -R sing-box:sing-box /etc/homeproxy/cache
+chmod 700 /etc/homeproxy/cache
 if [ ! -s /etc/homeproxy/api.secret ]; then
 	secret_tmp=$(mktemp /etc/homeproxy/api.secret.XXXXXX)
 	trap 'rm -f "$secret_tmp"' EXIT HUP INT TERM

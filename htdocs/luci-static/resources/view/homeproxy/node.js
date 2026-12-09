@@ -25,14 +25,24 @@ function runSubscriptionUpdate(hash) {
 function nodeReferences(sections, deleted) {
  const removing = new Set(deleted);
  const fields = {
-  homeproxy: ['main_node','main_udp_node','main_urltest_nodes','main_udp_urltest_nodes','default_outbound'],
-  node: ['group_nodes','group_default','node_detour'],
-  routing_node: ['node','outbound','urltest_nodes'],
-  routing_rule: ['outbound'], dns_server: ['outbound'], dns_rule: ['outbound'], ruleset: ['outbound']
+  homeproxy: ['main_node'],
+  node: ['group_nodes','group_default','node_detour']
  };
  const references = [];
  for (const section of sections) {
   if (removing.has(section['.name'])) continue;
+  if (section['.name'] === 'policy' && section.native) {
+   try {
+    const visit = (value, key, parent) => {
+     if (typeof value === 'string' && (['outbound', 'detour'].includes(key) || key === 'final' && parent === 'route')) {
+      const id = value.match(/^cfg-(.+)-out$/)?.[1];
+      if (removing.has(id)) references.push('policy · native');
+     } else if (Array.isArray(value)) value.forEach(item => visit(item, key, parent));
+     else if (value && typeof value === 'object') Object.entries(value).forEach(([child, item]) => visit(item, child, key));
+    };
+    visit(JSON.parse(section.native));
+   } catch (error) { references.push(_('Repair the custom policy JSON before deleting nodes.')); }
+  }
   for (const field of fields[section['.type']] || []) {
    const value = section[field];
    for (const id of Array.isArray(value) ? value : [value]) {
@@ -170,7 +180,7 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 	s.modaltitle = L.bind(hp.loadModalTitle, this, _('Node'), _('Add a node'), data[0]);
 	s.sectiontitle = L.bind(hp.loadDefaultLabel, this, data[0]);
 
-	if (routing_mode !== 'custom') {
+	{
 		o = s.option(form.Button, '_apply', _('Apply'));
 		o.editable = true;
 		o.modalonly = false;
@@ -186,6 +196,7 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 		}
 		o.onclick = function(ev, section_id) {
 			uci.set(data[0], 'config', 'main_node', section_id);
+			uci.set(data[0], 'config', 'enabled', '1');
 
 			return this.map.save(null, true).then(() => {
 				ui.changes.apply(true);
@@ -1049,12 +1060,24 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 	o.depends({ type: /^(?!selector$|urltest$|tailscale$|wireguard$).+/, _dial_advanced: '1' });
 
 	o = s.option(form.ListValue, 'node_domain_resolver', _('Server address resolver'),
-		_('Custom DNS servers are available only in custom routing mode. An unavailable resolver prevents applying the configuration.'));
+		_('DNS server tags come from the native policy. An unavailable resolver prevents applying the configuration.'));
 	o.value('', _('Use routing default'));
-	o.value('default-dns', _('Default DNS (issued by WAN)'));
-	o.value('system-dns', _('System DNS'));
-	if (routing_mode === 'custom')
-		uci.sections(data[0], 'dns_server', n => { if (n.enabled === '1') o.value(n['.name'], n.label || n['.name']); });
+	if (routing_mode === 'custom') {
+		try {
+			const policy = JSON.parse(uci.get(data[0], 'policy', 'native') || '{}');
+			for (const server of policy.dns?.servers || [])
+				if (server.tag) o.value(server.tag);
+		} catch (_) {}
+	} else {
+		o.value('default-dns', _('Direct DNS'));
+		o.value('proxy-dns', _('Proxy DNS'));
+	}
+	o.load = function(sid) {
+		const resolver = uci.get(data[0], sid, 'node_domain_resolver');
+		if (resolver && !this.keylist.includes(resolver)) this.value(resolver, resolver);
+		return this.super('load', sid);
+	};
+
 	o.retain = true;
 	o.depends({ type: /^(?!selector$|urltest$|tailscale$|wireguard$).+/, _dial_advanced: '1' });
 

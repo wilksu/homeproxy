@@ -15,19 +15,15 @@ test('empty subscription filter keywords are removed by normal form parsing', ()
 	assert.deepEqual(parseValue(field, 'subscription'), { writes: [], removed: ['filter_keywords'] });
 });
 
-test('remove subscriptions detects defaults, policies, DNS, groups and dial dependencies', () => {
-	const { nodeReferences } = loadNodeHelpers();
-	const records = [
-		{ '.name': 'routing', '.type': 'homeproxy', default_outbound: 'sub' },
-		{ '.name': 'config', '.type': 'homeproxy', main_node: 'sub', main_udp_urltest_nodes: ['sub'] },
-		...['routing_rule', 'dns_server', 'dns_rule', 'ruleset'].map(type => ({ '.name': type, '.type': type, outbound: 'sub' })),
-		{ '.name': 'manual', '.type': 'node', group_nodes: ['sub'], group_default: 'sub', node_detour: 'sub' },
-		{ '.name': 'legacy', '.type': 'routing_node', node: 'sub', outbound: 'sub', urltest_nodes: ['sub'] }
-	];
-
-	assert.equal(nodeReferences(records, ['sub']).length, 13);
-	assert.deepEqual(nodeReferences(records, ['unreferenced']), []);
-	assert.deepEqual(nodeReferences([{ '.name': 'sub', '.type': 'node', group_nodes: ['sub2'] }], ['sub', 'sub2']), []);
+test('remove subscriptions detects selected nodes, groups and dial dependencies', () => {
+ const { nodeReferences } = loadNodeHelpers();
+ const records = [
+  { '.name': 'config', '.type': 'homeproxy', main_node: 'sub' },
+  { '.name': 'manual', '.type': 'node', group_nodes: ['sub'], group_default: 'sub', node_detour: 'sub' }
+ ];
+ assert.equal(nodeReferences(records, ['sub']).length, 4);
+ assert.deepEqual(nodeReferences(records, ['unreferenced']), []);
+ assert.deepEqual(nodeReferences([{ '.name': 'sub', '.type': 'node', group_nodes: ['sub2'] }], ['sub', 'sub2']), []);
 });
 
 test('the UI and subscription updater protect the same reference fields', () => {

@@ -25,9 +25,7 @@ define Package/luci-app-homeproxy/conffiles
 /etc/homeproxy/api.secret
 /etc/homeproxy/tailscale/
 /etc/homeproxy/certs/
-/etc/homeproxy/ruleset/
-/etc/homeproxy/resources/direct_list.txt
-/etc/homeproxy/resources/proxy_list.txt
+/etc/homeproxy/cache/
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk

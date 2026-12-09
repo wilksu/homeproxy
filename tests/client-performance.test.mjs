@@ -26,20 +26,17 @@ function configSections(routing_mode, node_count) {
 }
 
 /* Build the real client form for one page load, then render and wire the
- * default_outbound selector exactly like the routing tab does. */
+ * main_node selector exactly like the routing tab does. */
 async function outboundSelector(routing_mode, cfgvalue, node_count = 3) {
 	const uci = uciFixture(configSections(routing_mode, node_count));
 	const { hp } = loadHomeproxy({ uci, document });
 	const map = await renderClientForm(loadClientView({ hp, uci, features: FEATURES }), 'homeproxy');
-	const recorded = map.find('default_outbound');
+	const recorded = map.find('main_node');
 
 	assert.ok(recorded, 'the routing tab must keep a default outbound selector');
 
-	recorded.loaded_value = cfgvalue;
-	recorded.load('config');
-
 	const option = Object.assign(new hp.CBILazyListValue(), {
-		option: 'default_outbound',
+		option: 'main_node',
 		keylist: recorded.keylist,
 		vallist: recorded.vallist,
 		lazyChoices: recorded.lazyChoices,
@@ -80,15 +77,15 @@ test('a selector exposes a wrapper select like ui.Select does', async () => {
 test('a thousand node choices stay out of the DOM until the select is used', async () => {
 	const { option, select } = await outboundSelector('custom', 'node999', 1000);
 
-	assert.equal(select.options.length, 4, 'three fixed choices plus the selected node');
+	assert.equal(select.options.length, 2, 'one fixed choice plus the selected node');
 	assert.equal(select.value, 'node999');
 
 	select.listeners.pointerdown[0]();
 
-	assert.equal(select.options.length, 1003);
+	assert.equal(select.options.length, 1001);
 	assert.equal(select.value, 'node999');
 	assert.deepEqual(select.options.map(item => item.value),
-		['nil', 'direct-out', 'block-out', ...Array.from({ length: 1000 }, (_, i) => `node${i}`)],
+		['nil', ...Array.from({ length: 1000 }, (_, i) => `node${i}`)],
 		'opening the select must preserve the configured choice order');
 	assert.deepEqual(parseValue(option, 'config'), { writes: [], removed: [] });
 });
@@ -102,7 +99,7 @@ test('the deferred choices are restored only once per rendered select', async ()
 	select.listeners.focus[0]();
 	select.listeners.pointerdown[0]();
 
-	assert.equal(afterFirst, 53);
+	assert.equal(afterFirst, 51);
 	assert.equal(select.options.length, afterFirst);
 });
 

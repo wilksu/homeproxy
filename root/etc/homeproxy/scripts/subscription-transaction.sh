@@ -9,6 +9,9 @@ lock="$root/subscription-update.lock"
 mkdir "$lock" 2>/dev/null || { echo 'Subscription update already running' >&2; exit 1; }
 work='' install_file='' stopped=0 committed=0 activating=0 keep_recovery=0
 client_was_running=0 server_was_running=0
+resource_root=/etc/homeproxy/resources/cn-ip
+resource_rollback=0 resource_before='' resource_after=''
+resources_changed=${HP_RESOURCES_CHANGED:-0}
 service_state() {
  ucode -e 'import {connect} from "ubus"; const services=connect().call("service","list",{name:"homeproxy"}); if(type(services)!=="object")die("Unable to read service state"); const s=services.homeproxy?.instances; printf("%d %d",s?.["sing-box-c"]?.running ? 1 : 0,s?.["sing-box-s"]?.running ? 1 : 0);'
 }
@@ -45,6 +48,19 @@ finish() {
  result=$?
  trap - EXIT HUP INT TERM
  unset HP_UCI_CONF_DIR HP_UCI_SAVE_DIR HP_OUTPUT_DIR HP_SUBSCRIPTION_SOURCE
+ # Restore the shared generation before regenerating firewall/core configs.
+ if [ "$resource_rollback" = 1 ]; then
+  if [ "$(readlink "$resource_root/current" 2>/dev/null || true)" != "$resource_after" ]; then
+   echo 'IP resource changed during activation; newer generation preserved' >&2
+   keep_recovery=1; result=1
+  elif [ -n "$resource_before" ]; then
+   rm -f "$resource_root/rollback"
+   ln -s "$resource_before" "$resource_root/rollback"
+   ucode -e 'import{rename}from"fs";if(!rename(ARGV[0],ARGV[1]))die("Resource rollback failed");' "$resource_root/rollback" "$resource_root/current" || { keep_recovery=1; result=1; }
+  else
+   rm -f "$resource_root/current"
+  fi
+ fi
  if [ "$committed" = 1 ]; then
   if cmp -s /etc/config/homeproxy "$work/config/homeproxy" && no_pending_changes; then
    if ! replace_config "$work/original"; then keep_recovery=1; result=1; fi
@@ -73,32 +89,46 @@ cp "$work/original" "$work/config/homeproxy"
 state=$(service_state)
 case "$state" in '0 0'|'0 1'|'1 0'|'1 1') ;; *) echo 'Unable to determine service state' >&2; exit 1;; esac
 client_was_running=${state% *}; server_was_running=${state#* }
+if [ "${HP_UPDATE_RESOURCES:-0}" = 1 ]; then
+ needed=$(ucode -L '/etc/homeproxy/scripts/*.uc' -e 'import{cursor}from"uci";import{requiresChinaIP}from"policy";let u=cursor();print(u.get("homeproxy","config","enabled")==="1" && requiresChinaIP(u)?"1":"0");')
+ if [ "$needed" = 1 ] || [ "${HP_FORCE_RESOURCE:-0}" = 1 ]; then
+  resource_before=$(readlink "$resource_root/current" 2>/dev/null || true)
+  status=0
+  "$scripts/update_resources.sh" cn_ip || status=$?
+  case "$status" in
+   0) resources_changed=1; resource_rollback=1; resource_after=$(readlink "$resource_root/current");;
+   3) ;; # Unchanged generation.
+   *)
+    if [ "${HP_FORCE_RESOURCE:-0}" = 1 ] || [ ! -s "$resource_root/current/rules.srs" ]; then exit "$status"; fi
+    echo 'China IP update failed; retaining the current resource and continuing subscription maintenance' >&2;;
+  esac
+ fi
+fi
 export HP_UCI_CONF_DIR="$work/config" HP_UCI_SAVE_DIR="$work/save" HP_OUTPUT_DIR="$work/output"
 export HP_SUBSCRIPTION_SOURCE="${1-}"
 uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" export homeproxy > "$work/original.export"
 via_proxy=$(uci -c "$HP_UCI_CONF_DIR" -q get homeproxy.subscription.update_via_proxy || true)
 urls=$(uci -c "$HP_UCI_CONF_DIR" -q get homeproxy.subscription.subscription_url || true)
-if [ -n "$urls" ] && [ "$via_proxy" != 1 ] && [ "$client_was_running" = 1 ]; then
+if [ "${HP_SKIP_SUBSCRIPTIONS:-0}" != 1 ] && [ -n "$urls" ] && [ "$via_proxy" != 1 ] && [ "$client_was_running" = 1 ]; then
  stopped=1
  /etc/init.d/homeproxy stop
 fi
-ucode "$scripts/update_subscriptions.uc"
+[ "${HP_SKIP_SUBSCRIPTIONS:-0}" = 1 ] || ucode "$scripts/update_subscriptions.uc"
 uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" export homeproxy > "$work/candidate.export"
 if cmp -s "$work/original.export" "$work/candidate.export"; then
  echo 'Subscription configuration unchanged'
- # Resource lists feed DNS/firewall generation even when the nodes are unchanged.
- if [ "${HP_RESOURCES_CHANGED:-0}" = 1 ] && [ "$client_was_running" = 1 ]; then
+ # Both native routing and optional early bypass use the same IP generation.
+ if [ "$resources_changed" = 1 ] && [ "$client_was_running" = 1 ]; then
   unset HP_UCI_CONF_DIR HP_UCI_SAVE_DIR HP_OUTPUT_DIR HP_SUBSCRIPTION_SOURCE
   activating=1
   restart_instances
   activating=0 stopped=0
  fi
+ resource_rollback=0
  exit 0
 fi
-mode=$(uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" -q get homeproxy.config.routing_mode)
-if [ "$mode" = custom ]; then node=$(uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" -q get homeproxy.routing.default_outbound)
-else node=$(uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" -q get homeproxy.config.main_node); fi
-[ "$node" = nil ] || ucode "$scripts/generate_client.uc"
+client_enabled=$(uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" -q get homeproxy.config.enabled || true)
+[ "$client_enabled" != 1 ] || ucode "$scripts/generate_client.uc"
 enabled=$(uci -c "$HP_UCI_CONF_DIR" -P "$HP_UCI_SAVE_DIR" -q get homeproxy.server.enabled || true)
 [ "$enabled" != 1 ] || ucode "$scripts/generate_server.uc"
 set --
@@ -118,4 +148,4 @@ if [ "$client_was_running" = 1 ]; then
  activating=1
  restart_instances
 fi
-committed=0 activating=0 stopped=0
+committed=0 activating=0 stopped=0 resource_rollback=0

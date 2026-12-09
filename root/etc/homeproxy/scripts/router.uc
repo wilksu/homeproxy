@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-/* Shared router-owned ingress for custom routing. */
+/* Shared router-owned ingress for all native routing policies. */
 import { strToTime } from 'homeproxy';
 import { natOptions } from 'config114';
 export function routerInbounds(uci) {

@@ -300,7 +300,7 @@ msgstr "绕过中国流量"
 
 #: htdocs/luci-static/resources/view/homeproxy/client.js:253
 msgid "Bypass mainland China"
-msgstr "大陆白名单"
+msgstr "绕过中国大陆"
 
 #: htdocs/luci-static/resources/view/homeproxy/client.js:344
 msgid "Bypass mainland China traffic via firewall rules by default."
@@ -4639,3 +4639,696 @@ msgstr "服务器地址策略"
 #: node.js
 msgid "Used for a direct connection to the proxy server. Dial fields such as interface binding are ignored when an upstream is set."
 msgstr "用于直连代理服务器。设置上游后，接口绑定等拨号字段将被忽略。"
+
+msgid "All source devices"
+msgstr "所有来源设备"
+
+msgid "Available node tags"
+msgstr "可用节点标签"
+
+msgid "Bind core-created outbound connections to this device. Empty enables automatic detection."
+msgstr "将核心建立的出站连接绑定到此接口。留空时自动检测出口。"
+
+msgid "Both route and dns require an object and an explicit final target."
+msgstr "route 和 dns 均须为对象，并明确指定 final 目标。"
+
+msgid "Bypass China IP ranges before core routing"
+msgstr "在核心路由前绕过中国 IP"
+
+msgid "Connection settings"
+msgstr "连接设置"
+
+msgid "Custom policy"
+msgstr "自定义方案"
+
+msgid "DNS server tags come from the native policy. An unavailable resolver prevents applying the configuration."
+msgstr "DNS 服务器标签来自原生方案。引用不存在的解析器时无法应用配置。"
+
+msgid "Default egress interface"
+msgstr "默认出口接口"
+
+msgid "Destination bypass"
+msgstr "目标地址绕过"
+
+msgid "Direct DNS address"
+msgstr "直连 DNS 地址"
+
+msgid "Domain rule sets"
+msgstr "域名规则集"
+
+msgid "Enable client"
+msgstr "启用客户端"
+
+msgid "Exclude listed source devices"
+msgstr "排除指定来源设备"
+
+msgid "Excluded traffic is forwarded by the operating system and never evaluated by sing-box rules. These settings apply to every policy."
+msgstr "被排除的流量由操作系统转发，不会进入 sing-box 规则。以下设置对所有方案生效。"
+
+msgid "Expected an object."
+msgstr "请输入 JSON 对象。"
+
+msgid "GFW domain list"
+msgstr "GFW 域名列表"
+
+msgid "Global proxy"
+msgstr "全局代理"
+
+msgid "Intercept router traffic"
+msgstr "接管路由器自身流量"
+
+msgid "Interception"
+msgstr "流量接管"
+
+msgid "Interception backend"
+msgstr "接管方式"
+
+msgid "Interception scope"
+msgstr "接管范围"
+
+msgid "Managed by sing-box. See the active native policy for sources and update intervals."
+msgstr "由 sing-box 管理，来源和更新间隔见当前原生方案。"
+
+msgid "Native policy"
+msgstr "原生方案"
+
+msgid "Native sing-box routing policies. Interception exclusions are applied before core rules."
+msgstr "使用 sing-box 原生路由方案。接管排除项先于核心规则生效。"
+
+msgid "Not selected"
+msgstr "未选择"
+
+msgid "Only listed source devices"
+msgstr "仅接管指定来源设备"
+
+msgid "Only route, dns and http_clients belong to a policy."
+msgstr "方案仅可包含 route、dns 和 http_clients。"
+
+msgid "Optional performance optimization. Uses the shared binary China IP resource. Domain proxy or reject rules cannot override this exclusion."
+msgstr "可选性能优化，使用共享的中国 IP 二进制资源。域名代理或拒绝规则无法覆盖此排除项。"
+
+msgid "Policy"
+msgstr "方案"
+
+msgid "Policy JSON"
+msgstr "方案 JSON"
+
+msgid "Preset parameter. The resolver connects through main-out. Custom policies define their own DNS servers."
+msgstr "预置方案参数，此解析器经 main-out 连接。自定义方案自行定义 DNS 服务器。"
+
+msgid "Presets and custom routing use the same native structure. Built-in rules are read only. Router DNS ingress and optional sniffing are added before these rules."
+msgstr "预置和自定义方案使用相同的原生结构。预置规则只读，路由器 DNS 入口和可选嗅探规则会加在这些规则之前。"
+
+msgid "Process forwarded traffic arriving through these devices. Empty means no interface restriction."
+msgstr "接管从这些设备进入的转发流量。留空表示不限制来源接口。"
+
+msgid "Protocol sniffing"
+msgstr "协议嗅探"
+
+msgid "Proxy DNS address"
+msgstr "代理 DNS 地址"
+
+msgid "Proxy node or group"
+msgstr "代理节点或分组"
+
+msgid "Read only"
+msgstr "只读"
+
+msgid "Recover domain information from supported protocols. DNS reverse mapping also supplies domains; encrypted or IP-only traffic may require IP rules."
+msgstr "从支持的协议恢复域名信息。DNS 反向映射也会提供域名；加密或仅含 IP 的流量可能仍需 IP 规则。"
+
+msgid "Repair the custom policy JSON before deleting nodes."
+msgstr "请先修复自定义方案的 JSON，再删除节点。"
+
+msgid "Routing policy"
+msgstr "路由方案"
+
+msgid "Rules must be arrays."
+msgstr "rules 必须为数组。"
+
+msgid "Shared China IP resource (IPv4/IPv6)"
+msgstr "共享中国 IP 资源（IPv4/IPv6）"
+
+msgid "Single IP addresses or CIDR networks. These destinations bypass all core rules."
+msgstr "支持单个 IP 或 CIDR 网段。这些目标地址绕过所有核心规则。"
+
+msgid "Source MAC addresses"
+msgstr "来源 MAC 地址"
+
+msgid "Source addresses"
+msgstr "来源地址"
+
+msgid "Source device selection"
+msgstr "来源设备策略"
+
+msgid "The selected node is available in native rules as main-out. Use a Selector or URLTest node for a proxy group."
+msgstr "原生规则通过 main-out 引用选中的节点。需要分组时请选择 Selector 或 URLTest 节点。"
+
+msgid "Transport settings"
+msgstr "传输设置"
+
+msgid "Unable to load policy. Reload the page."
+msgstr "无法加载方案，请刷新页面。"
+
+msgid "Use direct-out for direct connections, main-out for the selected proxy, or cfg-NODE_ID-out for a library node. Native nested logical rules and fields are preserved."
+msgstr "使用 direct-out 直连、main-out 引用选中的代理，或 cfg-节点ID-out 引用节点库。原生嵌套逻辑规则及字段会完整保留。"
+
+msgid "Preview uses saved DNS parameters. Save and reload after changing them."
+msgstr "预览使用已保存的 DNS 参数，修改后请保存并刷新页面。"
+
+msgid "Rules overview"
+msgstr "规则概览"
+
+msgid "Route rules"
+msgstr "路由规则"
+
+msgid "All traffic"
+msgstr "所有流量"
+
+msgid "Match"
+msgstr "匹配条件"
+
+msgid "Target"
+msgstr "目标"
+
+msgid "Show node tags"
+msgstr "显示节点标签"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Status unavailable"
+msgstr "状态不可用"
+
+msgid "Google DoH"
+msgstr "Google DoH"
+
+msgid "Cloudflare DNS (1.1.1.1)"
+msgstr "Cloudflare DNS（1.1.1.1）"
+
+msgid "Google DNS (8.8.8.8)"
+msgstr "Google DNS（8.8.8.8）"
+
+msgid "AliDNS (223.5.5.5)"
+msgstr "阿里 DNS（223.5.5.5）"
+
+msgid "Tencent DNS (119.29.29.29)"
+msgstr "腾讯 DNS（119.29.29.29）"
+
+msgid "Choose a routing policy, then set which traffic HomeProxy intercepts."
+msgstr "选择路由方案，并设置 HomeProxy 接管的流量范围。"
+
+msgid "Routing & Policy"
+msgstr "路由与方案"
+
+msgid "Interception & Scope"
+msgstr "流量接管与范围"
+
+msgid "Connection & Transport"
+msgstr "连接与传输"
+
+msgid "Use a Selector or URLTest group for automatic or manual proxy selection."
+msgstr "选择 Selector 或 URLTest 分组，以便手动切换或自动选择代理。"
+
+msgid "Connects through the selected proxy. Choose a suggestion or enter an address."
+msgstr "通过选中的代理连接。可选择建议项，也可自行输入地址。"
+
+msgid "Connects directly. Choose a suggestion or enter an IP address or DNS URL."
+msgstr "直接连接。可选择建议项，也可输入 IP 地址或 DNS URL。"
+
+msgid "View policy details"
+msgstr "查看方案详情"
+
+msgid "Built-in rules are read only. This preview uses saved DNS parameters."
+msgstr "预置规则只读。此预览使用已保存的 DNS 参数。"
+
+msgid "Native JSON"
+msgstr "原生 JSON"
+
+msgid "Preset policy JSON"
+msgstr "预置方案 JSON"
+
+msgid "Custom policy JSON"
+msgstr "自定义方案 JSON"
+
+msgid "Saved policy overview"
+msgstr "已保存方案概览"
+
+msgid "Interfaces & interception"
+msgstr "接口与全局接管"
+
+msgid "Only intercepted traffic reaches sing-box. Exclusions apply before every routing policy."
+msgstr "只有被接管的流量才会进入 sing-box。接管排除项先于所有路由方案生效。"
+
+msgid "Source devices"
+msgstr "来源设备"
+
+msgid "Select devices by name, or enter IP addresses, CIDR networks or MAC addresses."
+msgstr "可按名称选择设备，也可输入 IP 地址、CIDR 网段或 MAC 地址。"
+
+msgid "Destination bypass & performance"
+msgstr "目标绕过与性能优化"
+
+msgid "Excluded traffic is forwarded by the operating system and never evaluated by sing-box rules."
+msgstr "被排除的流量由操作系统转发，不会进入 sing-box 规则。"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Controls whether UDP mappings are shared across destinations."
+msgstr "控制发往不同目标的 UDP 连接是否共用 NAT 映射。"
+
+msgid "Controls which remote addresses may send replies through a UDP mapping."
+msgstr "控制哪些远端地址可以通过 UDP 映射发送回复。"
+
+msgid "Idle timeout in seconds. Empty uses 300 seconds."
+msgstr "空闲超时时间，单位为秒。留空使用 300 秒。"
+
+msgid "Empty or 0 lets the core choose a session limit."
+msgstr "留空或填写 0 时由核心决定会话上限。"
+
+msgid "HomeProxy client"
+msgstr "HomeProxy 客户端"
+
+msgid "Expected an array."
+msgstr "此字段须为数组。"
+
+msgid "Array entries must be objects."
+msgstr "数组中的每一项须为对象。"
+
+msgid "Each rule must be an object."
+msgstr "每一条规则须为对象。"
+
+msgid "Domain"
+msgstr "域名"
+
+msgid "Domain regular expression"
+msgstr "域名正则表达式"
+
+msgid "Destination IP / CIDR"
+msgstr "目标 IP／网段"
+
+msgid "Source IP / CIDR"
+msgstr "来源 IP／网段"
+
+msgid "Private destination IP"
+msgstr "目标为私有 IP"
+
+msgid "Private source IP"
+msgstr "来源为私有 IP"
+
+msgid "Transport protocol"
+msgstr "传输协议"
+
+msgid "Application protocol"
+msgstr "应用协议"
+
+msgid "Destination port"
+msgstr "目标端口"
+
+msgid "Destination port range"
+msgstr "目标端口范围"
+
+msgid "Inbound tag"
+msgstr "入站标签"
+
+msgid "DNS query type"
+msgstr "DNS 查询类型"
+
+msgid "Native condition (see JSON)"
+msgstr "原生条件（查看 JSON）"
+
+msgid "All of"
+msgstr "同时满足"
+
+msgid "Any of"
+msgstr "满足任一"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Other native conditions (see JSON)"
+msgstr "其他原生条件（查看 JSON）"
+
+msgid "Does not match"
+msgstr "不满足"
+
+msgid "No valid policy preview."
+msgstr "暂无有效的方案预览。"
+
+msgid "Sniff"
+msgstr "嗅探"
+
+msgid "Hijack DNS"
+msgstr "接管 DNS"
+
+msgid "View condition JSON"
+msgstr "查看条件 JSON"
+
+msgid "Rule overview"
+msgstr "规则概览"
+
+msgid "Expand to preview current DNS parameters."
+msgstr "展开后使用当前 DNS 参数生成预览。"
+
+msgid "Policy details"
+msgstr "方案详情"
+
+msgid "Updating preview…"
+msgstr "正在更新预览…"
+
+msgid "Preview unavailable"
+msgstr "预览不可用"
+
+msgid "Preview uses the current unsaved DNS parameters."
+msgstr "预览使用当前表单中的 DNS 参数（包含未保存的修改）。"
+
+msgid "JSON structure check passed. sing-box performs final validation when applying."
+msgstr "JSON 结构检查通过。应用时由 sing-box 核心执行最终校验。"
+
+msgid "JSON structure check failed"
+msgstr "JSON 结构检查未通过"
+
+msgid "Fix the JSON to update the overview."
+msgstr "请修复 JSON 后查看更新的规则概览。"
+
+msgid "Replace custom policy?"
+msgstr "覆盖自定义方案？"
+
+msgid "Replace"
+msgstr "覆盖"
+
+msgid "Preset template"
+msgstr "预置模板"
+
+msgid "DNS parameters changed. Import the template again."
+msgstr "DNS 参数已变化，请重新导入模板。"
+
+msgid "Import this preset using the current DNS parameters? This replaces the custom draft; you can undo the import."
+msgstr "使用当前 DNS 参数导入此预置？这会覆盖自定义草稿，可通过“撤销导入”恢复。"
+
+msgid "Template import failed"
+msgstr "模板导入失败"
+
+msgid "Import preset"
+msgstr "从预置导入"
+
+msgid "The imported draft has changed. Undoing will replace these edits with the draft from before import."
+msgstr "导入后的草稿已有修改。撤销将覆盖这些修改，恢复导入前的草稿。"
+
+msgid "Undo import"
+msgstr "撤销导入"
+
+msgid "Format JSON"
+msgstr "格式化 JSON"
+
+msgid "Live rule overview"
+msgstr "实时规则概览"
+
+msgid "Enter the native policy JSON."
+msgstr "请输入原生方案 JSON。"
+
+msgid "Edit route, DNS and rule sets in the Native policy tab."
+msgstr "路由、DNS 与规则集请到“原生方案”页编辑。"
+
+msgid "Edit custom policy"
+msgstr "编辑自定义方案"
+
+msgid "Loading policy preview\u2026"
+msgstr "正在加载方案预览…"
+
+msgid "Configure custom DNS in DNS Settings and DNS Servers."
+msgstr "自定义 DNS 请在“DNS 设置”和“DNS 服务器”页配置。"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Read-only preview"
+msgstr "只读预览"
+
+msgid "View native policy"
+msgstr "查看原生方案"
+
+msgid "DNS strategy"
+msgstr "DNS 解析策略"
+
+msgid "DNS reverse mapping"
+msgstr "DNS 反向映射"
+
+msgid "Disable cache expiry"
+msgstr "禁用缓存过期"
+
+msgid "DNS cache capacity"
+msgstr "DNS 缓存容量"
+
+msgid "Independent DNS cache"
+msgstr "独立 DNS 缓存"
+
+msgid "DNS timeout"
+msgstr "DNS 超时"
+
+msgid "Server address"
+msgstr "服务器地址"
+
+msgid "Node domain resolver"
+msgstr "节点域名解析器"
+
+msgid "Rules"
+msgstr "规则"
+
+msgid "Source URL"
+msgstr "来源地址"
+
+msgid "HTTP client"
+msgstr "HTTP 客户端"
+
+msgid "IPv4 range"
+msgstr "IPv4 地址池"
+
+msgid "IPv6 range"
+msgstr "IPv6 地址池"
+
+msgid "Invert match"
+msgstr "反向匹配"
+
+msgid "Inline"
+msgstr "内联"
+
+msgid "Selected proxy"
+msgstr "所选代理"
+
+msgid "Local resolver"
+msgstr "本机解析器"
+
+msgid "No rules yet."
+msgstr "暂无规则"
+
+msgid "No DNS servers yet."
+msgstr "暂无 DNS 服务器"
+
+msgid "No rule sets yet."
+msgstr "暂无规则集"
+
+msgid "Inline rules"
+msgstr "内联规则"
+
+msgid "Setting"
+msgstr "设置项"
+
+msgid "No DNS settings yet."
+msgstr "暂无 DNS 设置"
+
+msgid "Empty list"
+msgstr "空列表"
+
+msgid "A local rule-set path is required."
+msgstr "请填写本地规则集路径。"
+
+msgid "A non-empty tag is required."
+msgstr "请填写非空标记。"
+
+msgid "A server address is required."
+msgstr "请填写服务器地址。"
+
+msgid "A valid HTTP or HTTPS rule-set URL is required."
+msgstr "请填写有效的 HTTP 或 HTTPS 规则集地址。"
+
+msgid "Add"
+msgstr "新增"
+
+msgid "Advanced conditions and fields are preserved."
+msgstr "高级匹配条件和原生字段将完整保留。"
+
+msgid "Cannot delete an item that is still referenced"
+msgstr "该项目仍被引用，无法删除"
+
+msgid "Cannot safely change a tag used by advanced fields or nodes"
+msgstr "该标记被高级字段或节点使用，无法安全修改"
+
+msgid "Clear the routing target before selecting reject."
+msgstr "选择拒绝操作时，请清空路由目标。"
+
+msgid "Configure custom DNS in"
+msgstr "自定义 DNS 请前往"
+
+msgid "Confirm"
+msgstr "确定"
+
+msgid "Confirm updates this draft only. Use the page Save button to persist changes."
+msgstr "确定仅更新当前草稿；请使用页面“保存”或“保存并应用”写入配置。"
+
+msgid "DNS resolver cycle"
+msgstr "DNS 解析器存在循环引用"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete policy item?"
+msgstr "删除策略项目？"
+
+msgid "Duplicate tag"
+msgstr "标记重复"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit DNS Settings"
+msgstr "编辑 DNS 设置"
+
+msgid "Enable TLS"
+msgstr "启用 TLS"
+
+msgid "Existing native value"
+msgstr "现有原生值"
+
+msgid "HTTP clients"
+msgstr "HTTP 客户端"
+
+msgid "Invalid field path."
+msgstr "字段路径无效。"
+
+msgid "Invalid or duplicate HTTP client tag."
+msgstr "HTTP 客户端标记无效或重复。"
+
+msgid "Invalid server port."
+msgstr "服务器端口无效。"
+
+msgid "Missing HTTP client"
+msgstr "HTTP 客户端不存在"
+
+msgid "Missing outbound"
+msgstr "出站不存在"
+
+msgid "Missing reference"
+msgstr "引用目标不存在"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Not set"
+msgstr "未设置"
+
+msgid "Original native fields"
+msgstr "原有原生字段"
+
+msgid "Required for routing actions. Leave empty for reject actions."
+msgstr "路由操作必须选择目标；拒绝操作请留空。"
+
+msgid "Select a target for the routing action."
+msgstr "请为路由操作选择目标。"
+
+msgid "TLS server name"
+msgstr "TLS 服务器名称"
+
+msgid "The policy changed. Reopen this editor."
+msgstr "策略已变化，请重新打开编辑窗口。"
+
+msgid "The row no longer exists."
+msgstr "该项目已不存在。"
+
+msgid "This changes the draft only. Referenced items cannot be deleted."
+msgstr "此操作仅修改草稿；仍被引用的项目无法删除。"
+
+msgid "This policy is read only."
+msgstr "此方案为只读方案。"
+
+msgid "Unknown policy table."
+msgstr "策略表类型未知。"
+
+msgid "Unsaved policy changes"
+msgstr "策略有未保存的修改"
+
+msgid "Checking JSON\u2026"
+msgstr "正在检查 JSON…"
+
+msgid "Confirm preset import"
+msgstr "确认导入预置方案"
+
+msgid "Edit native content"
+msgstr "编辑原生内容"
+
+msgid "Edit native policy"
+msgstr "编辑原生方案"
+
+msgid "Global DNS settings"
+msgstr "DNS 全局设置"
+
+msgid "Global routing settings"
+msgstr "路由全局设置"
+
+msgid "JSON check failed"
+msgstr "JSON 检查未通过"
+
+msgid "JSON structure and references checked. sing-box validates the complete configuration when applied."
+msgstr "JSON 结构和已知引用检查通过；应用时由 sing-box 核心最终校验完整配置。"
+
+msgid "Logical rules are nested too deeply."
+msgstr "逻辑规则嵌套层级过深。"
+
+msgid "Logical rules require and/or mode and a rules array."
+msgstr "逻辑规则必须指定 and/or 模式和 rules 数组。"
+
+msgid "Missing node DNS resolver"
+msgstr "节点引用的 DNS 解析器不存在"
+
+msgid "Native content"
+msgstr "原生内容"
+
+msgid "Policy operations"
+msgstr "方案操作"
+
+msgid "Policy operations change the draft only. Save the page to persist changes."
+msgstr "方案操作仅修改草稿，请使用页面“保存”或“保存并应用”写入配置。"
+
+msgid "Replace draft"
+msgstr "覆盖草稿"
+
+msgid "Restore the draft from before the latest preset import?"
+msgstr "恢复最近一次导入之前的完整草稿？"
+
+msgid "Switch to Custom policy to edit or import a preset."
+msgstr "请切换到自定义方案后编辑或导入预置。"
+
+msgid "The preview uses the current unsaved proxy and direct DNS addresses."
+msgstr "预览使用当前表单中尚未保存的代理 DNS 和直连 DNS 地址。"
+
+msgid "There is no preset import to undo."
+msgstr "没有可撤销的预置导入。"
+
+msgid "This also discards edits made after the import and restores the draft from before it."
+msgstr "此操作也会丢弃导入后的修改，并恢复导入之前的完整草稿。"
+
+msgid "This replaces the entire custom draft, including DNS and HTTP clients. You can undo the latest import before saving."
+msgstr "此操作将覆盖完整自定义草稿，包括 DNS 和 HTTP 客户端。保存前可撤销最近一次导入。"
+
+msgid "Undo preset import"
+msgstr "撤销预置导入"
+
+msgid "View / edit native JSON"
+msgstr "查看／编辑原生 JSON"

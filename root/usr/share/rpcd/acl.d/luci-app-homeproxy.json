@@ -21,7 +21,7 @@
 					"api_read",
 					"runtime",
 					"log_read",
-					"acllist_read",
+					"policy_get",
 					"singbox_get_features",
 					"resources_get_version",
 					"connection_check"
@@ -49,7 +49,6 @@
 					"dashboard_launch",
 					"share_links_parse",
 					"api_secret",
-					"acllist_write",
 					"certificate_write",
 					"log_clean",
 					"singbox_generator",

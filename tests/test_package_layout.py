@@ -30,6 +30,8 @@ shutil.copytree(src,out/src.name);(out/(src.name+'.args')).write_text(json.dumps
     main=capture/'luci-app-homeproxy';lang=capture/'luci-i18n-homeproxy-zh-cn'
     self.assertTrue(main.exists());self.assertTrue(lang.exists())
     self.assertFalse(list(main.rglob('*.lmo')))
+    resources=main/'etc/homeproxy/resources'
+    self.assertEqual([f.name for f in resources.iterdir()],['cn.srs'])
     self.assertTrue((lang/'usr/lib/lua/luci/i18n/homeproxy.zh-cn.lmo').exists())
     self.assertFalse((lang/'etc/config/homeproxy').exists())
     self.assertTrue((main/'usr/share/ucode/homeproxy_certificates.uc').is_file())
