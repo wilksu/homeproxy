@@ -171,7 +171,7 @@ export function uciFixture(sections) {
 	};
 }
 
-export function loadClientView({ hp, uci, features, hosts = {}, catalog, update, service = () => Promise.resolve({}), pollCallbacks = [], editor, preview, uiOverrides = {} } = {}) {
+export function loadClientView({ hp, uci, features, hosts = {}, catalog, update, service = () => Promise.resolve({}), pollCallbacks = [], editor, preview, uiOverrides = {}, windowEvents = {}, confirm = () => true } = {}) {
 	const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/client.js', 'utf8');
     hp.getBuiltinFeatures=()=>Promise.resolve(features);
 	class RecordingMap extends Recorder {
@@ -195,8 +195,8 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
         }
     }
     const defaultCatalog=()=>{
-        const template=uci.get('homeproxy','config','routing_mode')||'global';
-        return {profiles:[{id:'test_profile',label:'Test profile',template,main_node:uci.get('homeproxy','config','main_node')||'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',core:{proxy_mode:'redirect_tproxy',ipv6_support:'1',bind_interface:'',sniff:'1',log_level:'warn',tcpip_stack:'system',udp_mapping:'endpoint_independent',udp_filtering:'endpoint_independent',udp_timeout:'300',udp_nat_max:'0'},native:template==='custom'?(uci.get('homeproxy','policy','native')||JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns'}})):null}],active:'test_profile',enabled:true,revision:'revision',control:{},running:{client:true,server:false},runtime:{id:'test_profile',label:'Test profile'}};
+        const active=uci.get('homeproxy','config','active_policy')||'test_profile',p=uci.get('homeproxy',active)||{},template=p.template||'global';
+        return {profiles:[{id:active,label:'Test profile',template,main_node:p.main_node||'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',sniff:'1',native:template==='custom'?(p.native||JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns'}})):null}],core:{proxy_mode:'redirect_tproxy',ipv6_support:'1',bind_interface:'',log_level:'warn',tcpip_stack:'system',udp_mapping:'endpoint_independent',udp_filtering:'endpoint_independent',udp_timeout:'300',udp_nat_max:'0'},active,enabled:true,revision:'revision',control:{},running:{client:true,server:false},runtime:{id:active,label:'Test profile'}};
     };
     const classes = {
         JSONMap: RecordingJSONMap,
@@ -258,8 +258,8 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
 		_: value => value,
 		feature: () => false,
 		document: null,
-		window: { addEventListener: () => {} },
-		confirm: () => true
+		window: { addEventListener: (name, callback) => { windowEvents[name] = callback; } },
+		confirm
 	};
  scope.policyTransfer=loadPolicyTransfer({ui:scope.ui});
  if(!editor)scope.policyEditor=loadPolicyEditor({form:scope.form,ui:scope.ui,hp});
@@ -281,6 +281,7 @@ export async function renderClientForm({ definition, features }, config, hosts =
 		throw new Error('the client view did not build a map named homeproxy');
 
 	map.rendered = rendered;
+    map.core=Recorder.instances.find(instance=>instance.hpRole==='core');
     map.access=Recorder.instances.find(instance=>instance.hpRole==='access');
 	return map;
 }

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-/* Native routing policies. Presets and the single custom policy share this model. */
+/* Native routing policies. Presets and custom profiles share this model. */
 import { HP_DIR } from 'homeproxy';
 
 export const profiles = ['global', 'gfwlist', 'bypass_mainland_china', 'proxy_mainland_china', 'custom'];
@@ -33,7 +33,7 @@ function dnsServer(address, tag, detour) {
  return server;
 }
 
-export function policyFor(uci, selected, parameters) {
+export function policyFor(uci, selected, parameters, record) {
  // Preview overrides are local values only: never stage or commit UCI changes.
  parameters ??= {};
  if (type(parameters) !== 'object') die('Invalid preview parameters');
@@ -42,13 +42,14 @@ export function policyFor(uci, selected, parameters) {
   if (type(parameters[key]) !== 'string' || !length(trim(parameters[key])) || length(parameters[key]) > 2048)
    die('Invalid DNS preview parameter: ' + key);
  }
- const dnsParameter = key => parameters[key] !== null ? trim(parameters[key]) : uci.get('homeproxy', 'config', key);
-	const get = (section, key) => uci.get('homeproxy', section, key);
-	const profile = selected || get('config', 'routing_mode') || 'bypass_mainland_china';
+ record ??= uci.get_all('homeproxy',uci.get('homeproxy','config','active_policy'));
+ if(record?.['.type'] !== 'policy_profile' && !record?.template)die('Policy profile is missing');
+ const dnsParameter = key => parameters[key] !== null ? trim(parameters[key]) : record[key];
+	const profile = selected || record.template;
 	if (!(profile in profiles)) die('Unknown routing policy: ' + profile);
 	let policy;
 	if (profile === 'custom') {
-		const source = get('policy', 'native');
+		const source = record.native;
 		try { policy = source ? json(source) : emptyPolicy(); }
 		catch (e) { die('Custom policy is not valid JSON: ' + e); }
 	} else {
@@ -90,7 +91,7 @@ export function policyFor(uci, selected, parameters) {
 
 export function requiresChinaIP(uci) {
 	const id = uci.get('homeproxy', 'config', 'active_policy');
-	const profile = id ? uci.get('homeproxy',id,'template') : uci.get('homeproxy', 'config', 'routing_mode');
+	const profile = uci.get('homeproxy',id,'template');
 	if(id && profile === 'custom') {
 	 const p=json(uci.get('homeproxy',id,'native') || '{}');
 	 if(length(filter(p.route?.rule_set || [],r=>r.type === 'local' && r.path === HP_DIR + '/resources/cn-ip/current/rules.srs')))return true;

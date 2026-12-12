@@ -33,7 +33,7 @@ function harness(){
  const connect=(node,value)=>{node.isConnected=value;node.children.forEach(child=>connect(child,value));};
  const ui={showModal(title,nodes){modal=createElement('div',{},nodes);modal.title=title;connect(modal,true);},hideModal(){connect(modal,false);}};
  const editor=loadPolicyTransfer({ui});
- const defaults={core:{proxy_mode:'redirect',sniff:'0'},main_node:'nil'};
+ const defaults={sniff:'0',main_node:'nil'};
  const open=()=>editor.openImport({labels:{node1:'Local proxy'},defaults,existingNames:()=>['Existing'],isCurrent:()=>current,onImport:record=>{imports.push(record);}});
  return {editor,open,get modal(){return modal;},imports,stale(){current=false;},button:label=>modal.all().find(n=>n.tag==='button'&&n.children.some(c=>c.text===label)),field:label=>modal.all().find(n=>n.attributes['aria-label']===label)};
 }

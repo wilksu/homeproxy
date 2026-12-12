@@ -129,7 +129,7 @@ function open(context) {
    finally { confirm.disabled = false; }
   } }, _('Confirm'));
   ui.showModal((index == null && !settings ? _('Add') + ' · ' : _('Edit') + ' · ') + titles[kind], [
-   E('div', { class: 'hp-policy-editor' }, [E('p', {}, _('Confirm updates this draft only. Use Save profile to persist changes.')),
+   E('div', { class: 'hp-policy-editor' }, [E('p', {}, _('Confirm updates this draft only. Use Save current profile to persist changes.')),
     ...(original.type === 'logical' || (original.type && !['default','udp','tcp','tls','https','local','fakeip','remote'].includes(original.type)) ? [E('p', {}, _('Advanced conditions and fields are preserved.'))] : []),
     node, error, ...(!settings ? [E('button', { type: 'button', class: 'btn', click: async () => {
      try {
@@ -185,7 +185,7 @@ function openJSON(context) {
   catch (error) { status.dataset.state = 'invalid'; status.textContent = error.message; confirm.disabled = true; }
  } }, _('Format JSON'));
  ui.showModal(title, [E('div', { class: 'hp-policy-editor hp-native-editor' }, [
-  E('p', {}, readonly ? _('This policy is read only.') : _('Confirm updates this draft only. Use Save profile to persist changes.')),
+  E('p', {}, readonly ? _('This policy is read only.') : _('Confirm updates this draft only. Use Save current profile to persist changes.')),
   E('label', { for: 'hp-native-content', class: 'hp-native-label' }, _('Native JSON')), textarea,
   ...(readonly ? [] : [status, E('div', { class: 'hp-policy-tools' }, format)])
  ]), E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: close }, readonly ? _('Close') : _('Cancel')), ...(readonly ? [] : [confirm])])], 'hp-policy-modal');

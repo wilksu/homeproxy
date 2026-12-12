@@ -136,7 +136,6 @@ function externalReferences(ids, groupHash) {
 	const removing = {};
 	for (let id in ids) removing[id] = true;
 	const fields = {
-		homeproxy: ['main_node'],
   policy_profile: ['main_node'],
 		node: ['group_nodes','group_default','node_detour']
 	};
@@ -144,7 +143,7 @@ function externalReferences(ids, groupHash) {
 	for (let sectionType in keys(fields)) uci.foreach(uciconfig, sectionType, cfg => {
 		if (removing[cfg['.name']]) return;
 		if (cfg['.type'] === 'node' && cfg.grouphash === groupHash) return;
-		if ((cfg['.name'] === 'policy' || cfg['.type'] === 'policy_profile') && cfg.native) {
+		if (cfg['.type'] === 'policy_profile' && cfg.native) {
 			const native = json(cfg.native);
 			function visit(value, key, parent) {
 				if (type(value) === 'string' && (key in ['outbound', 'detour', 'download_detour'] || key === 'final' && parent === 'route')) {

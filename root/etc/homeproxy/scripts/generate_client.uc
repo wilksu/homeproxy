@@ -7,14 +7,14 @@ import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { nodeModel, nodeDependencies } from 'node_model';
 import { policyFor, outboundReferences } from 'policy';
-import { activeProfile, effectiveCursor } from 'profile_model';
+import { activeProfile, coreConfig } from 'profile_model';
 import { tailscaleEndpoint } from 'tailscale';
 import { routerInbounds, routerRules } from 'router';
 import { clashApi, nativeApi, natOptions, directOverrides } from 'config114';
 import { isEmpty, strToBool, strToInt, strToTime, removeBlankAttrs, RUN_DIR } from 'homeproxy';
-const baseUCI = cursor(getenv('HP_UCI_CONF_DIR') || '/etc/config', getenv('HP_UCI_SAVE_DIR') || '/tmp/.uci');
-const profile = activeProfile(baseUCI);
-const uci = effectiveCursor(baseUCI, profile);
+const uci = cursor(getenv('HP_UCI_CONF_DIR') || '/etc/config', getenv('HP_UCI_SAVE_DIR') || '/tmp/.uci');
+const profile = activeProfile(uci);
+coreConfig(uci);
 const uciconfig = 'homeproxy';
 uci.load(uciconfig);
 const model = nodeModel(uci);
@@ -230,13 +230,13 @@ function generate_outbound(node) {
 	return outbound;
 }
 
-const selected = policyFor(uci);
+const selected = policyFor(uci,null,null,profile);
 const config = selected.policy;
 const log_level = uci.get(uciconfig, 'config', 'log_level') || 'warn';
 config.log = { level: log_level, output: RUN_DIR + '/sing-box-c.log', timestamp: true };
 config.inbounds = routerInbounds(uci);
-config.route.rules = [...routerRules(uci.get(uciconfig, 'config', 'sniff') !== '0'), ...(config.route.rules || [])];
-const bound = uci.get(uciconfig, 'control', 'bind_interface');
+config.route.rules = [...routerRules(profile.sniff !== '0'), ...(config.route.rules || [])];
+const bound = uci.get(uciconfig, 'config', 'bind_interface');
 if (bound) {
  if (config.route.default_interface || config.route.auto_detect_interface !== null)
   die('Configure the default egress interface in interception settings only');
@@ -249,7 +249,7 @@ config.endpoints = [];
 const bindings = {}, needed = {};
 for (let tag in outboundReferences(config)) {
  if (tag === 'direct-out') continue;
- const id = tag === 'main-out' ? uci.get(uciconfig, 'config', 'main_node') : match(tag, /^cfg-(.+)-out$/)?.[1];
+ const id = tag === 'main-out' ? profile.main_node : match(tag, /^cfg-(.+)-out$/)?.[1];
  if (!id || id === 'nil') die('Select a valid proxy node for ' + tag);
  bindings[tag] = id;
  model.validate(id);

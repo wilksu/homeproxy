@@ -22,7 +22,7 @@ class SubscriptionImportTests(unittest.TestCase):
   config = copy.deepcopy(BASE); config.pop('node1')
   for node in nodes:
    config[node['node_id']] = {**node, '.type':'node', '.name':node['node_id']}
-  config['config']['main_node'] = nodes[0]['node_id']
+  config['profile_custom']['main_node'] = nodes[0]['node_id']
   generated = generator.GeneratorTests().generate(config)
   return nodes, generated['outbounds']
 

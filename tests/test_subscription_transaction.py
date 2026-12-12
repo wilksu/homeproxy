@@ -26,7 +26,6 @@ case "$*" in
  *export*) cat "$HP_UCI_CONF_DIR/homeproxy";;
  *update_via_proxy*) echo "$VIA_PROXY";;
  *subscription_url*) [ "$SCENARIO" = no-subscriptions ] || echo 'https://fixture.invalid/subscription';;
- *routing_mode*) echo custom;;
  *default_outbound*) if [ "$SCENARIO" = disabled ]; then echo nil; else echo node; fi;;
  *config.enabled*) if [ "$SCENARIO" = disabled ]; then echo 0; else echo 1; fi;;
  *enabled*) echo 0;;

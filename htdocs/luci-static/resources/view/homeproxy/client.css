@@ -161,6 +161,7 @@
 #homeproxy-client .hp-enable-control { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
 #homeproxy-client .hp-runtime-profile { margin-top: .6rem; overflow-wrap: anywhere; }
 #homeproxy-client .hp-core-version { margin-left: 0; }
+#homeproxy-client .hp-core-workspace,
 #homeproxy-client .hp-access-workspace,
 #homeproxy-client .hp-profile-workspace { border: 1px solid var(--border-color-medium, #ddd); border-radius: 4px; padding: 1rem; margin-bottom: 1.25rem; min-width: 0; }
 #homeproxy-client .hp-workspace-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
@@ -175,10 +176,11 @@
 #homeproxy-client .hp-profile-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; border-top: 1px solid var(--border-color-medium, #ddd); padding-top: 1rem; }
 #homeproxy-client .hp-workspace-message { overflow-wrap: anywhere; margin: .6rem 0 0; }
 #homeproxy-client .hp-workspace-message:empty { display: none; }
+#homeproxy-client .hp-core-workspace .cbi-map,
 #homeproxy-client .hp-access-workspace .cbi-map,
 #homeproxy-client .hp-profile-workspace .cbi-map { margin: 0; }
 @media (max-width: 767px) {
- #homeproxy-client .hp-access-workspace, #homeproxy-client .hp-profile-workspace { padding: .65rem; }
+ #homeproxy-client .hp-core-workspace, #homeproxy-client .hp-access-workspace, #homeproxy-client .hp-profile-workspace { padding: .65rem; }
  #homeproxy-client .hp-workspace-heading > .btn { width: 100%; }
  #homeproxy-client .hp-profile-toolbar select { width: 100%; }
 }
@@ -222,8 +224,9 @@
 
 #homeproxy-client .hp-readonly-field { pointer-events: none; }
 
-/* The three client blocks share the same outer box and content inset. */
+/* The status bar and three cards share the same outer box and content inset. */
 #homeproxy-client > .hp-status-bar,
+#homeproxy-client > .hp-core-workspace,
 #homeproxy-client > .hp-profile-workspace,
 #homeproxy-client > .hp-access-workspace { box-sizing: border-box; width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; padding: 1rem; }
 #homeproxy-client .hp-status-bar { justify-content: flex-start; gap: .6rem 1rem; }
@@ -235,7 +238,7 @@
 #homeproxy-client > .hp-profile-workspace > h3 { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.4; }
 #homeproxy-client .hp-workspace-heading h3 { font-size: 1.1rem; line-height: 1.4; }
 @media (max-width: 767px) {
- #homeproxy-client > .hp-status-bar, #homeproxy-client > .hp-profile-workspace, #homeproxy-client > .hp-access-workspace { padding: .65rem; }
+ #homeproxy-client > .hp-status-bar, #homeproxy-client > .hp-core-workspace, #homeproxy-client > .hp-profile-workspace, #homeproxy-client > .hp-access-workspace { padding: .65rem; }
  #homeproxy-client .hp-runtime-profile { max-width: 100%; }
 }
 /* LuCI themes style every header as navigation; keep this status block in normal flow. */
@@ -247,3 +250,6 @@
 .hp-policy-modal .hp-import-binding > span { overflow-wrap: anywhere; }
 .hp-policy-modal .hp-policy-import input[type="file"] { max-width: 100%; margin: .5rem 0; }
 .hp-policy-modal .hp-policy-import textarea { margin: .5rem 0; }
+
+#homeproxy-client .hp-dirty { display: inline-block; margin-left: .75rem; font-size: .85em; color: var(--text-color-medium, #666); }
+#homeproxy-client .hp-dirty[data-dirty="true"] { color: var(--warn-color-high, #995900); font-weight: 600; }

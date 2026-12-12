@@ -18,7 +18,7 @@ test('empty subscription filter keywords are removed by normal form parsing', ()
 test('remove subscriptions detects selected nodes, groups and dial dependencies', () => {
  const { nodeReferences } = loadNodeHelpers();
  const records = [
-  { '.name': 'config', '.type': 'homeproxy', main_node: 'sub' },
+  { '.name': 'profile_custom', '.type': 'policy_profile', main_node: 'sub' },
   { '.name': 'manual', '.type': 'node', group_nodes: ['sub'], group_default: 'sub', node_detour: 'sub' }
  ];
  assert.equal(nodeReferences(records, ['sub']).length, 4);

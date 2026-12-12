@@ -31,8 +31,8 @@ print(sprintf('%%J',externalReferences(%s,'hash-a')));
   self.assertEqual(self.check(records,['gone']),['Other.node_detour -> gone'])
 
  def test_selected_node_and_native_nested_references_block_removal(self):
-  records=[{'.name':'config','.type':'homeproxy','main_node':'gone'},
-           {'.name':'policy','.type':'homeproxy','native':json.dumps({
+  records=[{'.name':'profile_global','.type':'policy_profile','main_node':'gone'},
+           {'.name':'profile_custom','.type':'policy_profile','native':json.dumps({
             'route':{'rules':[{'type':'logical','rules':[{'outbound':'cfg-gone-out'}]}]},
             'dns':{'servers':[{'detour':'cfg-other-out'}]},
             'http_clients':[{'detour':'cfg-gone-out'}]})}]
@@ -41,5 +41,5 @@ print(sprintf('%%J',externalReferences(%s,'hash-a')));
   self.assertTrue(any('native' in r and 'gone' in r for r in refs),refs)
   self.assertTrue(any('native' in r and 'other' in r for r in refs),refs)
  def test_similar_tags_do_not_block_unrelated_nodes(self):
-  record={'.name':'policy','.type':'homeproxy','native':json.dumps({'route':{'final':'cfg-gone-extra-out','rules':[{'domain':['cfg-gone-out']} ]}})}
+  record={'.name':'profile_custom','.type':'policy_profile','native':json.dumps({'route':{'final':'cfg-gone-extra-out','rules':[{'domain':['cfg-gone-out']} ]}})}
   self.assertEqual(self.check([record],['gone']),[])

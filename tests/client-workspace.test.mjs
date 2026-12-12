@@ -11,16 +11,17 @@ async function workspace({ hosts = {}, service } = {}) {
  return { map, view };
 }
 
-test('profile core fields stay in Basic Settings while access has its own map and dependencies',async()=>{
+test('nine core fields have a global map; sniff stays in the six-tab profile editor',async()=>{
  const {map}=await workspace();
  assert.deepEqual(map.children[0].tab_names,['basic','routing_rule','dns','dns_server','dns_rule','ruleset']);
- for(const key of ['proxy_mode','ipv6_support','sniff','log_level','bind_interface','tcpip_stack','udp_timeout'])assert.equal(map.find(key).tabName,'basic',key);
+ assert.equal(map.find('sniff').tabName,'basic');
+ for(const key of ['proxy_mode','ipv6_support','log_level','bind_interface','tcpip_stack','udp_mapping','udp_filtering','udp_timeout','udp_nat_max']){assert.ok(map.core.find(key));assert.equal(map.find(key),null,key);}
  const access=map.access;
  assert.deepEqual(access.children[0].tab_names,['interface','sources','destinations']);
  assert.equal(access.find('bind_interface'),null);
  assert.equal(map.find('listen_interfaces'),null);
  assert.deepEqual(access.find('lan_proxy_ipv6_ips').deps,[{'hp_access.control.lan_proxy_mode':'listed_only'}]);
- assert.ok(map.find('udp_timeout').deps.every(dep=>Object.hasOwn(dep,'hp_profile.profile.proxy_mode')));
+ assert.ok(map.core.find('udp_timeout').deps.every(dep=>Object.hasOwn(dep,'hp_core.config.proxy_mode')));
  assert.equal(map.find('native'),null);
 });
 
@@ -37,7 +38,7 @@ test('host hints provide names for both address families and MACs without restri
  assert.equal(map.find('dns_server'),null);
  assert.equal(map.find('china_dns_server'),null);
  assert.ok(map.find('_dns_hint'));
- assert.notEqual(map.find('udp_mapping').vallist[0], 'endpoint_independent');
+ assert.notEqual(map.core.find('udp_mapping').vallist[0], 'endpoint_independent');
 });
 
 test('status follows the client instance and treats an RPC failure as unknown', async () => {
@@ -68,8 +69,8 @@ test('saving presentation fields does not rebuild preview or toolbar references'
 test('deleting the viewed inactive profile returns to the active profile and releases busy state',async()=>{
  const native=JSON.stringify({route:{final:'direct-out',rules:[],rule_set:[]},dns:{final:'dns',servers:[{type:'local',tag:'dns'}],rules:[]}});
  const core={proxy_mode:'redirect',tcpip_stack:'system'};
- const profiles=['active','other'].map(name=>({id:'profile_'+name,label:name,template:'custom',core:{...core},native}));
- const catalog={profiles,active:'profile_active',revision:'v1',control:{},running:{client:true},enabled:true};
+ const profiles=['active','other'].map(name=>({id:'profile_'+name,label:name,template:'custom',sniff:'1',native}));
+ const catalog={profiles,core,active:'profile_active',revision:'v1',control:{},running:{client:true},enabled:true};
  const uci=uciFixture([{'.name':'config','.type':'homeproxy'}]),{hp}=loadHomeproxy({uci});let modal,deleted=false;
  const view=loadClientView({uci,hp,features:{},catalog,uiOverrides:{showModal(title,nodes){modal=nodes;}},update:async request=>{assert.equal(request.operation,'delete_profile');deleted=true;return {...catalog,profiles:[profiles[0]],revision:'v2'};}});
  const map=await renderClientForm(view,'homeproxy'),root=map.rendered;
@@ -84,23 +85,23 @@ test('deleting the viewed inactive profile returns to the active profile and rel
 test('presets allow bindings and runtime fields but expose no native rule editor',async()=>{
  const {map}=await workspace();
  assert.equal(map.readonly,false);
- for(const key of ['main_node','proxy_mode','ipv6_support','bind_interface','sniff','log_level','tcpip_stack','udp_mapping','udp_timeout'])assert.equal(map.find(key).readonly,false,key);
+ for(const key of ['main_node','sniff'])assert.equal(map.find(key).readonly,false,key);
  assert.equal(map.find('label').readonly,true);
  assert.equal(map.access.readonly,false);
  const buttons=map.rendered.all().filter(n=>n.tag==='button');
- assert.equal(buttons.find(n=>n.textContent==='Save profile').hidden,false);
+ assert.equal(buttons.find(n=>n.textContent==='Save current profile').hidden,false);
  assert.equal(buttons.find(n=>n.children.some(c=>c.text==='Delete')).hidden,true);
  assert.equal(buttons.some(n=>n.children.some(c=>c.text==='Policy operations')),false);
  assert.equal(buttons.some(n=>n.children.some(c=>c.text==='Reset DNS addresses')),true);
- const input=map.find('log_level');input.formvalue=()=> 'error';
+ const input=map.find('sniff');input.formvalue=()=> '0';
  const root=map.rendered;map.root.listeners.input[0]({target:{closest:()=>null}});
- assert.equal(root.all().find(n=>n.textContent==='Save and activate').disabled,false);
+ assert.equal(root.all().find(n=>n.textContent==='Save current profile').disabled,false);
 });
 
 test('preset DNS modals change only one draft address, Cancel is inert, and reset preserves runtime and node bindings',async()=>{
  let modal,saved=[];
- const core={proxy_mode:'redirect',log_level:'error',sniff:'0'},p={id:'preset_global',label:'Global proxy',template:'global',main_node:'node1',dns_server:'8.8.8.8',china_dns_server:'119.29.29.29',core,native:null};
- const catalog={profiles:[p],active:p.id,revision:'v1',control:{proxy_self:'0'},running:{client:false},enabled:false};
+ const core={proxy_mode:'redirect',log_level:'error'},p={id:'preset_global',label:'Global proxy',template:'global',main_node:'node1',dns_server:'8.8.8.8',china_dns_server:'119.29.29.29',sniff:'0',native:null};
+ const catalog={profiles:[p],core,active:p.id,revision:'v1',control:{proxy_self:'0'},running:{client:false},enabled:false};
  const uci=uciFixture([{'.name':'node1','.type':'node',type:'socks',label:'Proxy'}]),{hp}=loadHomeproxy({uci});
  const view=loadClientView({uci,hp,features:{},catalog,preview:async(_profile,params)=>({policy:{route:{final:'main-out',rules:[],rule_set:[]},dns:{final:'default-dns',servers:[{type:'udp',tag:'default-dns',server:params.china_dns_server,detour:'direct-out'},{type:'udp',tag:'proxy-dns',server:params.dns_server,detour:'main-out'}],rules:[]}}}),
   update:async request=>{saved.push(request);return {...catalog,profiles:[request.profile],revision:'v2'};},uiOverrides:{showModal(_title,nodes){modal=nodes;}}});
@@ -110,16 +111,16 @@ test('preset DNS modals change only one draft address, Cancel is inert, and rese
  await edits[1].attributes.click({currentTarget:edits[1]});
  let dns=Recorder.instances.findLast(n=>n.values?.dns);dns.values.dns.address='1.0.0.1';buttons(modal,'Cancel')[0].attributes.click();assert.equal(saved.length,0);
  await edits[1].attributes.click({currentTarget:edits[1]});dns=Recorder.instances.findLast(n=>n.values?.dns);dns.values.dns.address='1.0.0.1';await buttons(modal,'Confirm')[0].attributes.click();assert.equal(saved.length,0);
- await buttons([map.rendered],'Save profile')[0].attributes.click();
- assert.equal(saved[0].profile.dns_server,'1.0.0.1');assert.equal(saved[0].profile.china_dns_server,p.china_dns_server);assert.equal(saved[0].profile.native,null);assert.deepEqual(saved[0].profile.core,core);
+ await buttons([map.rendered],'Save current profile')[0].attributes.click();
+ assert.equal(saved[0].profile.dns_server,'1.0.0.1');assert.equal(saved[0].profile.china_dns_server,p.china_dns_server);assert.equal(saved[0].profile.native,null);assert.equal(saved[0].profile.sniff,'0');assert.equal('core' in saved[0].profile,false);
  buttons([map.rendered],'Reset DNS addresses')[0].attributes.click();buttons(modal,'Reset draft')[0].attributes.click();assert.equal(saved.length,1);
- await buttons([map.rendered],'Save profile')[0].attributes.click();
- assert.equal(saved[1].profile.dns_server,'https://1.1.1.1/dns-query');assert.equal(saved[1].profile.china_dns_server,'223.5.5.5');assert.deepEqual(saved[1].profile.core,core);assert.equal(saved[1].profile.main_node,'node1');
+ await buttons([map.rendered],'Save current profile')[0].attributes.click();
+ assert.equal(saved[1].profile.dns_server,'https://1.1.1.1/dns-query');assert.equal(saved[1].profile.china_dns_server,'223.5.5.5');assert.equal(saved[1].profile.sniff,'0');assert.equal(saved[1].profile.main_node,'node1');
 });
 
 test('power is an immediate two-state button, and failed requests leave the confirmed state intact',async()=>{
  const native=JSON.stringify({route:{rules:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],final:'dns'}});
- let catalog={profiles:[{id:'profile_active',template:'custom',label:'active',core:{proxy_mode:'redirect',tcpip_stack:'system'},native}],active:'profile_active',revision:'v1',enabled:true,running:{client:true},control:{}};
+ let catalog={core:{proxy_mode:'redirect',tcpip_stack:'system'},profiles:[{id:'profile_active',template:'custom',label:'active',sniff:'1',native}],active:'profile_active',revision:'v1',enabled:true,running:{client:true},control:{}};
  let fail=false;const requests=[];const uci=uciFixture([]),{hp}=loadHomeproxy({uci});
  const view=loadClientView({uci,hp,features:{},catalog,update:async request=>{requests.push(request);if(fail)return {error:'start failed'};catalog={...catalog,enabled:request.enabled,running:{client:request.enabled}};return catalog;}});
  const map=await renderClientForm(view,'homeproxy'),button=map.rendered.all().find(n=>n.attributes.role==='switch');
@@ -131,8 +132,8 @@ test('power is an immediate two-state button, and failed requests leave the conf
 function creationCatalog(){
  const native=JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{tag:'dns',type:'local'}],rules:[],final:'dns',disable_cache:false,cache_capacity:0},http_clients:[{tag:'advanced',detour:'direct-out',future:0}]});
  const core={proxy_mode:'redirect',tcpip_stack:'system',log_level:'warn'};
- const defaults={core,main_node:'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',native};
- return {profiles:[{...structuredClone(defaults),id:'profile_active',template:'custom',label:'Source',core:{...core,log_level:'debug'},main_node:'node1'}],active:'profile_active',revision:'v1',running:{client:true},control:{},enabled:true,defaults};
+ const defaults={sniff:'1',main_node:'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',native};
+ return {core,profiles:[{...structuredClone(defaults),id:'profile_active',template:'custom',label:'Source',sniff:'0',main_node:'node1'}],active:'profile_active',revision:'v1',running:{client:true},control:{},enabled:true,defaults};
 }
 async function creationWorkspace(){
  let modal;const uci=uciFixture([{'.name':'node1','.type':'node',type:'socks',label:'Proxy',address:'192.0.2.1'}]),{hp}=loadHomeproxy({uci});
@@ -142,7 +143,7 @@ async function creationWorkspace(){
 }
 test('New starts with defaults and an empty starting point; Copy keeps the complete current draft',async()=>{
  for(const duplicate of [false,true]){
-  const f=await creationWorkspace();f.map.find('log_level').formvalue=()=> 'error';f.map.root.listeners.input[0]({target:{closest:()=>null}});
+  const f=await creationWorkspace();f.map.find('sniff').formvalue=()=> '1';f.map.root.listeners.input[0]({target:{closest:()=>null}});
   const action=f.button([f.map.rendered],duplicate?'Duplicate':'New profile');await action.attributes.click();
   const modal=f.modal(),form=Recorder.instances.filter(n=>n.config==='hp_create').at(-1);
   assert.ok(form);form.values.create.label=duplicate?'Copied':'Fresh';
@@ -150,7 +151,7 @@ test('New starts with defaults and an empty starting point; Copy keeps the compl
   await f.button(modal,duplicate?'Create copy':'Create and edit').attributes.click();
   const created=Recorder.instances.filter(n=>n.hpRole==='profile').at(-1);
   assert.equal(created.values.profile.label,duplicate?'Copied':'Fresh');
-  assert.equal(created.values.profile.log_level,duplicate?'error':'warn');assert.equal(created.values.profile.main_node,duplicate?'node1':'nil');
+  assert.equal(created.values.profile.sniff,'1');assert.equal('log_level' in created.values.profile,false);assert.equal(created.values.profile.main_node,duplicate?'node1':'nil');
   assert.equal(f.map.rendered.all().some(n=>n.textContent==='Current profile: Source'),false);
   if(duplicate)assert.ok(modal[0].all().some(n=>n.children.some(c=>c.text==='Includes the unsaved changes currently shown in this profile.')));
  }
@@ -159,8 +160,44 @@ test('New starts with defaults and an empty starting point; Copy keeps the compl
 
 test('status, profile and access blocks follow visual order; router traffic stays in Interface Control',async()=>{
  const {map}=await workspace(),blocks=map.rendered.children.filter(n=>['header','section'].includes(n.tag));
- assert.deepEqual(blocks.map(n=>n.attributes.class),['hp-status-bar','hp-profile-workspace','hp-access-workspace']);
+ assert.deepEqual(blocks.map(n=>n.attributes.class),['hp-status-bar','hp-core-workspace','hp-access-workspace','hp-profile-workspace']);
  assert.ok(blocks[0].children.some(n=>n.attributes.class==='hp-runtime-profile'),'running profile shares the status flex row');
  const flag=map.access.find('proxy_self');assert.equal(flag.tabName,'interface');assert.equal(flag.deps,undefined);assert.equal(flag.rmempty,false);
  assert.match(flag.description,/router itself/);
+});
+
+test('independent core save preserves profile and access edits and sends only global settings',async()=>{
+ const catalog=creationCatalog(),requests=[],events={};
+ const uci=uciFixture([]),{hp}=loadHomeproxy({uci});
+ const view=loadClientView({uci,hp,features:{},catalog,windowEvents:events,update:async request=>{
+  requests.push(request);return {...catalog,core:request.core,revision:'v2'};
+ }});
+ const map=await renderClientForm(view,'homeproxy'),root=map.rendered;
+ events.beforeunload({preventDefault(){throw new Error('clean page must not guard');}});
+ map.core.find('log_level').formvalue=()=> 'error';map.core.root.listeners.input[0]();
+ let coreGuard=false;events.beforeunload({preventDefault(){coreGuard=true;}});assert.equal(coreGuard,true);
+ map.find('sniff').formvalue=()=> '1';map.root.listeners.input[0]({target:{closest:()=>null}});
+ map.access.find('proxy_self').formvalue=()=> '0';map.access.root.listeners.input[0]();
+ map.core.find('log_level').formvalue=()=> 'error';map.core.root.listeners.input[0]();
+ const button=root.all().find(n=>n.tag==='button'&&n.children.some(c=>c.text==='Save core environment'));
+ assert.equal(button.disabled,false);await button.attributes.click();
+ assert.equal(requests.length,1);assert.equal(requests[0].operation,'save_core');assert.equal(requests[0].core.log_level,'error');
+ assert.equal('profile' in requests[0],false);assert.equal('control' in requests[0],false);assert.equal('sniff' in requests[0].core,false);
+ assert.equal(button.disabled,true);
+ const dirty=root.all().filter(n=>n.attributes.class==='hp-dirty');assert.deepEqual(dirty.map(n=>n.dataset.dirty),['false','true','true']);
+ let prevented=false;events.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,true);
+});
+
+test('switch guard can cancel navigation and preserves unsaved profile drafts on confirmation',async()=>{
+ const catalog=creationCatalog();catalog.profiles.push({...structuredClone(catalog.profiles[0]),id:'profile_other',label:'Other'});
+ const uci=uciFixture([]),{hp}=loadHomeproxy({uci});let allow=false,guards=0;
+ const view=loadClientView({uci,hp,features:{},catalog,confirm:message=>{guards++;assert.match(message,/unsaved changes/);return allow;}});
+ const map=await renderClientForm(view,'homeproxy'),root=map.rendered;
+ map.find('sniff').formvalue=()=> '1';map.root.listeners.input[0]({target:{closest:()=>null}});
+ const picker=root.all().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Profile to view or edit');
+ picker.value='profile_other';await picker.attributes.change();assert.equal(picker.value,'profile_active');assert.equal(guards,1);
+ allow=true;picker.value='profile_other';await picker.attributes.change();assert.equal(guards,2);
+ picker.value='profile_active';await picker.attributes.change();
+ assert.equal(Recorder.instances.filter(n=>n.hpRole==='profile').at(-1).values.profile.sniff,'1');
+ assert.equal(root.all().find(n=>n.textContent==='Save current profile').disabled,false);
 });

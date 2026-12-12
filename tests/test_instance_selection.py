@@ -19,7 +19,7 @@ RUN_DIR="$FIXTURE/run"
 LOG_PATH="$FIXTURE/log"
 HP_PREPARED_DIR=''
 config_load() { :; }
-config_get() { case "$3" in routing_mode) eval "$1=global";; main_node) eval "$1=node";; esac; }
+config_get() { :; }
 config_get_bool() { eval "$1=1"; }
 log() { :; }
 utpl() { :; }
@@ -50,7 +50,7 @@ ucode() {
    with self.subTest(client=client,server=server),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp)
     (p/'homeproxy.uc').write_text("export const HP_DIR='/etc/homeproxy'; export const RUN_DIR="+json.dumps(tmp)+"; export function isEmpty(v) { return !length(v); };")
-    cfg={'config':{'.type':'homeproxy','enabled':'1','routing_mode':'custom','proxy_mode':'tun'},'routing':{'.type':'homeproxy','default_outbound':'node'},'server':{'.type':'homeproxy','enabled':'1'},'listener':{'.type':'server','enabled':'1','firewall':'1','port':'16666'}}
+    cfg={'config':{'.type':'homeproxy','enabled':'1','proxy_mode':'tun'},'server':{'.type':'homeproxy','enabled':'1'},'listener':{'.type':'server','enabled':'1','firewall':'1','port':'16666'}}
     (p/'uci.json').write_text(json.dumps(cfg))
     for name in ['input','forward']:(p/f'fw4_{name}.nft').write_text('stale')
     env={**os.environ,'HP_TEST_UCI':str(p/'uci.json')}

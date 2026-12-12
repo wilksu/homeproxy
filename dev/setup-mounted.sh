@@ -11,7 +11,6 @@ if ! apk info -e curl bind-dig openssl-util >/dev/null 2>&1; then
  apk add curl bind-dig openssl-util
 fi
 /etc/homeproxy/scripts/prepare.sh
-ucode /etc/homeproxy/scripts/migrate_config.uc
 gateway="$(ip -4 route show default | awk '/^default via / { print $3; exit }')"
 if [ -n "$gateway" ]; then
  uci batch <<-EOF

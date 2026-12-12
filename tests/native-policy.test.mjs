@@ -6,7 +6,7 @@ import { loadPolicyUI } from './support/policy-ui.mjs';
 import { loadNodeHelpers } from './support/node-view.mjs';
 
 async function fields() {
- const uci = uciFixture([{ '.name': 'config', '.type': 'homeproxy', routing_mode: 'custom' }]);
+ const uci = uciFixture([{ '.name': 'config', '.type': 'homeproxy',active_policy:'profile_custom' },{'.name':'profile_custom','.type':'policy_profile',template:'custom'}]);
  const { hp } = loadHomeproxy({ uci });
  return renderClientForm(loadClientView({ hp, uci, features: {} }), 'homeproxy');
 }
@@ -29,8 +29,8 @@ test('policy pages stay resident and the native schema validator preserves custo
 test('native references are protected across nested routes, DNS and download clients', () => {
  const { nodeReferences } = loadNodeHelpers();
  const native = { route: { rules: [{ type: 'logical', rules: [{ outbound: 'cfg-used-out' }] }] }, dns: { servers: [{ detour: 'cfg-used-out' }] }, http_clients: [{ detour: 'cfg-used-out' }] };
- const record = { '.name': 'policy', '.type': 'homeproxy', native: JSON.stringify(native) };
- assert.deepEqual(nodeReferences([record], ['used']), ['policy · native']);
+ const record = { '.name': 'profile_custom', '.type': 'policy_profile', native: JSON.stringify(native) };
+ assert.deepEqual(nodeReferences([record], ['used']), ['profile_custom · native']);
  assert.deepEqual(nodeReferences([record], ['unused']), []);
  assert.ok(nodeReferences([{ ...record, native: '{' }], ['unused']).length);
 });

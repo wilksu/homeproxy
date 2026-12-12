@@ -23,7 +23,7 @@
 ## 本次修正
 
 1. UDP NAT mapping/filtering、最大映射数、超时不应仅依赖 custom 分流策略。现在五种策略中，只要对应 UDP 代理启用就可见；普通模式关闭 UDP 时隐藏。TUN 网络栈按代理方式显示。
-2. 所有策略统一读取 routing.udp_timeout；缺省回退旧 infra.udp_timeout，再回退 300 秒。保留已有设置兼容。
+2. 所有方案统一读取 config.udp_timeout，缺省为 300 秒；不读取旧 routing 或 infra 的 UDP 超时。
 3. 普通模式禁用 UDP 时，不再生成可能落到随机端口的 TProxy UDP 入口。
 4. 移除 TUN 栈说明依赖相邻 DOM 的写法，使用正常表单说明。
 5. 观测设置在未创建服务端端口字段时不再因空 lookupOption 抛异常。

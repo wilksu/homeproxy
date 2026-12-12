@@ -11,7 +11,8 @@ const FEED_HASH = crypto.createHash('md5').update('https://same.test/feed').dige
 
 function configSections(routing_mode, node_count) {
 	const sections = [
-		{ '.name': 'config', '.type': 'homeproxy', routing_mode },
+		{ '.name': 'config', '.type': 'homeproxy', active_policy:'test_profile' },
+        {'.name':'test_profile','.type':'policy_profile',template:routing_mode},
 		{ '.name': 'subscription', '.type': 'subscription', subscription_url: ['https://same.test/feed#Alpha'] }
 	];
 

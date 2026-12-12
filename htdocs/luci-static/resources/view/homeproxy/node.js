@@ -25,14 +25,13 @@ function runSubscriptionUpdate(hash) {
 function nodeReferences(sections, deleted) {
  const removing = new Set(deleted);
  const fields = {
-  homeproxy: ['main_node'],
   policy_profile: ['main_node'],
   node: ['group_nodes','group_default','node_detour']
  };
  const references = [];
  for (const section of sections) {
   if (removing.has(section['.name'])) continue;
-  if ((section['.name'] === 'policy' || section['.type'] === 'policy_profile') && section.native) {
+  if (section['.type'] === 'policy_profile' && section.native) {
    try {
     const visit = (value, key, parent) => {
      if (typeof value === 'string' && (['outbound', 'detour', 'download_detour'].includes(key) || key === 'final' && parent === 'route')) {
@@ -198,7 +197,7 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 		}
 		o.onclick = function(ev, section_id) {
 			if (this.map.readonly) return Promise.resolve();
-			uci.set(data[0], uci.get(data[0], 'config', 'active_policy') || 'config', 'main_node', section_id);
+			uci.set(data[0], uci.get(data[0], 'config', 'active_policy'), 'main_node', section_id);
 			uci.set(data[0], 'config', 'enabled', '1');
 
 			return this.map.save(null, true).then(() => {
@@ -1128,8 +1127,8 @@ return view.extend({
 	render(data) {
 		let m, s, o, ss, so;
 		let active_policy = uci.get(data[0], 'config', 'active_policy');
-		let main_node = uci.get(data[0], active_policy || 'config', 'main_node');
-		let routing_mode = uci.get(data[0], active_policy || 'config', active_policy ? 'template' : 'routing_mode');
+		let main_node = uci.get(data[0], active_policy, 'main_node');
+		let routing_mode = uci.get(data[0], active_policy, 'template');
 		let features = data[1];
 		let nodeLabels = buildNodeLabels(data[0]);
 

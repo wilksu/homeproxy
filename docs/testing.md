@@ -42,7 +42,7 @@ UCODE=/usr/bin/ucode SING_BOX=/usr/bin/sing-box python3 scripts/test-python.py
 | 带端口或 IPv6 的 Host 不能保存 | `node-import-fields.test.mjs`：接受、拒绝矩阵与三个字段绑定 | 原生导入/生成保留 Host 顺序及内容 |
 | 大订阅被截断后清理旧节点 | `unit/test_command_output.py`：512 KiB 前/等于/后边界，高文件描述符 | `test_subscription_integrity.py`：明文/Base64 超限、缺状态、传输失败均不提交且保留全部旧节点 |
 | 共享节点图反复递归、缓存掩盖错误 | 后端 `unit/test_node_model.py`；前端 `node-graph.test.mjs`：实际表单绑定、共享分组、循环、缺失引用、未保存修改及缓存生命周期 | 生成器和引用完整性测试 |
-| 误用旧配置 | `test_node_migration.py`：只接受新配置版本，拒绝旧配置且不改写文件 | 干净安装默认配置后导入订阅 |
+| 全局环境与方案串写 | `unit/test_profile_model.py`、`unit/test_profile_command.py`：工厂五方案、九个全局字段、独立嗅探及四级 apply | `test_client_transaction.py`：只重启客户端、停止状态、校验失败及回滚 |
 | 订阅源更新拨号参数时覆盖本地修改 | `test_subscription_integrity.py`：区分来源默认值、本地覆盖和显式清空 | 订阅更新后检查有效参数和依赖 |
 | 转换成功但原始配置非法，或更新后无法启动 | 转换单元测试验证转换约定 | 原始/生成配置分别由真实核心检查；事务覆盖重载失败、进程退出、回滚冲突及原服务状态 |
 | 观测页在大连接列表、分组或日志下重复工作 | `observability.test.mjs`：分页和筛选、折叠分组、慢请求、切换实例竞态 | `test_runtime.py`：日志只返回最近约 256 KiB 的完整行 |

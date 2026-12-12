@@ -5,9 +5,9 @@ from support.ucode import ROOT, UCODE
 @unittest.skipUnless(UCODE,'UCODE required')
 class PolicyTests(unittest.TestCase):
  def policy(self,profile,native=None,extra=None,parameters=None):
-  data={'config':{'routing_mode':profile},'policy':{'native':json.dumps(native) if native is not None else None},'control':{}}
-  for section,values in (extra or {}).items():data[section].update(values)
-  code='import{policyFor,requiresChinaIP}from"policy";const data='+json.dumps(data)+';const u={get:(c,s,k)=>data[s]?.[k]};try{printf("%J",{...policyFor(u,null,'+json.dumps(parameters)+'),needsIP:requiresChinaIP(u)});}catch(e){printf("%J",{error:""+e});}'
+  data={'config':{'active_policy':'profile_custom'},'profile_custom':{'.type':'policy_profile','template':profile,'native':json.dumps(native) if native is not None else None},'control':{}}
+  for section,values in (extra or {}).items():data['profile_custom' if section=='config' else section].update(values)
+  code='import{policyFor,requiresChinaIP}from"policy";const data='+json.dumps(data)+';const u={get:(c,s,k)=>data[s]?.[k],get_all:(c,s)=>data[s]};try{printf("%J",{...policyFor(u,null,'+json.dumps(parameters)+'),needsIP:requiresChinaIP(u)});}catch(e){printf("%J",{error:""+e});}'
   r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/homeproxy/scripts/*.uc'),'-e',code],capture_output=True,text=True)
   self.assertEqual(r.returncode,0,r.stderr);return json.loads(r.stdout)
  def test_presets_share_native_model_and_ignore_custom_override(self):

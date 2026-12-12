@@ -26,8 +26,8 @@ class DNSEvaluationTests(unittest.TestCase):
  def test_request_scope_with_real_core(self):
   for kind in ['domain','inverted','mixed-ruleset']:
    with self.subTest(kind=kind),tempfile.TemporaryDirectory() as tmp:
-    c=copy.deepcopy(BASE);c['config']['routing_mode']='custom'
-    policy=json.loads(c['policy']['native'])
+    c=copy.deepcopy(BASE);c['profile_custom']['template']='custom'
+    policy=json.loads(c['profile_custom']['native'])
     rule={'domain_suffix':['corp.example'],'action':'route','server':'selected','disable_cache':True}
     if kind=='inverted':rule['invert']=True
     if kind=='mixed-ruleset':
@@ -35,7 +35,7 @@ class DNSEvaluationTests(unittest.TestCase):
      policy['route']['rule_set']=[{'type':'inline','tag':'mixed','rules':[{'domain_suffix':['corp.example']}]}]
     policy['dns']['rules']=[rule]
     policy['dns']['servers'].append({'type':'local','tag':'selected'})
-    c['policy']['native']=json.dumps(policy)
+    c['profile_custom']['native']=json.dumps(policy)
     generated=generator.GeneratorTests().generate(c)
     self.assertEqual(generated['dns']['rules'],[rule],'native rules must reach the core unchanged')
     selected=Resolver('192.0.2.8');fallback=Resolver('203.0.113.8')

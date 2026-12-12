@@ -44,7 +44,6 @@ uci set uhttpd.main.max_requests=8
 uci commit system
 uci commit uhttpd
 /etc/homeproxy/scripts/prepare.sh
-ucode /etc/homeproxy/scripts/migrate_config.uc
 # Keep the environment idle; application testing is started manually.
 cp /workspace/dev/rc.local /etc/rc.local
 chmod 755 /etc/rc.local

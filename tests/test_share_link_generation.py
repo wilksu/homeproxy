@@ -23,7 +23,7 @@ class ShareLinkGenerationTests(ShareLinkProbe, unittest.TestCase):
    self.assertEqual(node['type'],protocol)
    config['fixture'+str(i)]={**node,'.type':'node'}
   config['all']={'.type':'node','type':'selector','group_nodes':['fixture'+str(i) for i in range(len(nodes))]}
-  config['config']['main_node']='all'
+  config['profile_custom']['main_node']='all'
   outbounds={n['tag']:n for n in generator.GeneratorTests().generate(config)['outbounds']}
   for i,(_,port,tls,protocol) in enumerate(cases):
    out=outbounds['cfg-fixture'+str(i)+'-out']
@@ -45,7 +45,7 @@ class ShareLinkGenerationTests(ShareLinkProbe, unittest.TestCase):
   config=copy.deepcopy(BASE);config.pop('node1')
   for i,node in enumerate(nodes):config['fixture'+str(i)]={**node,'.type':'node'}
   config['all']={'.type':'node','type':'selector','group_nodes':['fixture'+str(i) for i in range(len(nodes))]}
-  config['config']['main_node']='all'
+  config['profile_custom']['main_node']='all'
   outbounds={n['tag']:n for n in generator.GeneratorTests().generate(config)['outbounds']}
   self.assertEqual([outbounds['cfg-fixture'+str(i)+'-out']['method'] for i in range(len(nodes))],methods)
 
@@ -64,7 +64,7 @@ class ShareLinkGenerationTests(ShareLinkProbe, unittest.TestCase):
    self.assertEqual(node['ws_path'],path);self.assertEqual(node['label'],label)
    config['fixture'+str(i)]={**node,'.type':'node'}
   config['all']={'.type':'node','type':'selector','group_nodes':['fixture'+str(i) for i in range(len(nodes))]}
-  config['config']['main_node']='all'
+  config['profile_custom']['main_node']='all'
   outbounds={n['tag']:n for n in generator.GeneratorTests().generate(config)['outbounds']}
   for i in range(len(nodes)):self.assertEqual(outbounds['cfg-fixture'+str(i)+'-out']['transport']['path'],path)
 
@@ -90,6 +90,6 @@ class ShareLinkGenerationTests(ShareLinkProbe, unittest.TestCase):
    self.assertEqual(node['shadowsocks_encrypt_method'],'aes-128-gcm')
    config['fixture'+str(i)]={**node,'.type':'node'}
   config['all']={'.type':'node','type':'selector','group_nodes':['fixture'+str(i) for i in range(len(nodes))]}
-  config['config']['main_node']='all'
+  config['profile_custom']['main_node']='all'
   outbounds={n['tag']:n for n in generator.GeneratorTests().generate(config)['outbounds']}
   for i,password in enumerate(expected):self.assertEqual(outbounds['cfg-fixture'+str(i)+'-out']['password'],password)

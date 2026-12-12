@@ -52,22 +52,22 @@ test('flat form adapters generate patches only for changed fields and preserve o
 });
 test('draft model remains detached until successful profile RPC and remains editable after save failure', async()=>{
  const original=JSON.stringify(baseline());
- const uci=uciFixture([{'.name':'config','.type':'homeproxy',routing_mode:'custom'},{'.name':'policy','.type':'homeproxy',native:original}]);
+ const uci=uciFixture([{'.name':'config','.type':'homeproxy',active_policy:'profile_custom'},{'.name':'profile_custom','.type':'policy_profile',template:'custom',native:original}]);
  const {hp}=loadHomeproxy({uci});let context,saves=0;
  const view=loadClientView({uci,hp,features:{},editor:{open:async value=>{context=value;}},update:async request=>{
   saves++;if(saves===1)return {error:'save failed'};
-  return {profiles:[request.profile],active:request.profile.id,revision:'revision2',control:{},enabled:true,running:{client:true}};
+  return {profiles:[request.profile],active:request.profile.id,revision:'revision2',core:{},control:{},enabled:true,running:{client:true}};
  }});
  const map=await renderClientForm(view,'homeproxy');
  const panel=map.root;
  const button=panel.all().find(n=>n.tag==='button'&&n.children.some(t=>t.text==='Edit'));await button.attributes.click({currentTarget:button});
  context.model.edit('routing_rule',0,[{path:['outbound'],value:'direct-out'}]);context.onCommit();
- assert.equal(uci.get('homeproxy','policy','native'),original);
- const save=map.rendered.all().find(n=>n.tag==='button'&&n.textContent==='Save and activate');
+ assert.equal(uci.get('homeproxy','profile_custom','native'),original);
+ const save=map.rendered.all().find(n=>n.tag==='button'&&n.textContent==='Save current profile');
  assert.ok(save);await save.attributes.click();assert.equal(context.model.dirty(),true);
  context.model.settings([{path:['dns','cache_capacity'],value:128}]);context.onCommit();
  await save.attributes.click();assert.equal(context.model.dirty(),false);
- assert.equal(uci.get('homeproxy','policy','native'),original,'profile RPC owns persistence; generic UCI is untouched');
+ assert.equal(uci.get('homeproxy','profile_custom','native'),original,'profile RPC owns persistence; generic UCI is untouched');
  context.model.settings([{path:['dns','cache_capacity'],value:256}]);context.onCommit();await save.attributes.click();assert.equal(context.model.dirty(),false,'editing remains wired after successful save');
 });
 test('JSONMap modals render empty rule-set choices, cancel without edits and confirm into memory only', async () => {

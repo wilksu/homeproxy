@@ -1,13 +1,12 @@
 #!/usr/bin/utpl -S
 {%-
 import { readfile } from 'fs';
-import { effectiveCursor } from '/etc/homeproxy/scripts/profile_model.uc';
 import { cursor } from 'uci';
 import { policyFor } from '/etc/homeproxy/scripts/policy.uc';
 const fw4 = require('fw4');
 const running = getenv('HP_FIREWALL_RUNNING') === '1' ? json(readfile('/var/run/homeproxy/client-profile.json')) : null;
 if(getenv('HP_FIREWALL_RUNNING') === '1' && !running)die('Running profile snapshot is unavailable');
-const uci = effectiveCursor(cursor(getenv('HP_UCI_CONF_DIR'),getenv('HP_UCI_SAVE_DIR')), running);
+const uci = cursor(getenv('HP_UCI_CONF_DIR'),getenv('HP_UCI_SAVE_DIR'));
 uci.load('homeproxy');
 const get = (section, key, fallback) => uci.get('homeproxy', section, key) ?? fallback;
 const mode = get('config', 'proxy_mode', 'redirect_tproxy');
@@ -38,7 +37,7 @@ const bypass4 = values('bypass_ipv4', 'ip');
 const bypass6 = values('bypass_ipv6', 'ip');
 // A native FakeIP pool is intercepted even when it uses a reserved subnet.
 const fake4 = [], fake6 = [];
-for (let server in policyFor(uci).policy.dns.servers || []) {
+for (let server in policyFor(uci,null,null,running).policy.dns.servers || []) {
  if (server.type !== 'fakeip') continue;
  for (let entry in [[server.inet4_range, fake4], [server.inet6_range, fake6]]) {
   if (!entry[0]) continue;

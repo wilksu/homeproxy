@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadProfileStore} from './support/policy-ui.mjs';
 const native=JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns',disable_cache:false,cache_capacity:0},http_clients:[{tag:'advanced',detour:'direct-out'}]});
-function initial(){return {revision:'v1',active:'profile_a',enabled:true,control:{proxy_self:'1'},profiles:['a','b'].map(id=>({id:'profile_'+id,label:id,template:'custom',main_node:'nil',core:{proxy_mode:'redirect'},native}))};}
+function initial(){return {revision:'v1',active:'profile_a',enabled:true,core:{proxy_mode:'redirect'},control:{proxy_self:'1'},profiles:['a','b'].map(id=>({id:'profile_'+id,label:id,template:'custom',main_node:'nil',sniff:'1',native}))};}
 test('independent profile and access saves preserve every unrelated draft and source references',()=>{
  const snapshot=initial(),store=loadProfileStore().create(snapshot),a=store.entry('profile_a'),b=store.entry('profile_b');
- const source=a.record;a.record.core.proxy_mode='tun';a.model.settings([{path:['dns','cache_capacity'],value:32}]);b.record.label='edited';store.setAccess({...store.access(),proxy_self:'0'});
+ const source=a.record;a.record.sniff='0';a.model.settings([{path:['dns','cache_capacity'],value:32}]);b.record.label='edited';store.setAccess({...store.access(),proxy_self:'0'});
  const next={...snapshot,revision:'v2',profiles:[store.record('profile_a'),snapshot.profiles[1]]};store.accept(next,'profile_a');
  assert.equal(a.record,source,'mounted form closures retain their record');assert.equal(store.dirty('profile_a'),false);assert.equal(store.dirty('profile_b'),true);assert.equal(store.accessDirty(),true);assert.equal(a.model.dirty(),false);
- a.record.core.proxy_mode='redirect_tproxy';assert.equal(store.dirty('profile_a'),true,'further form changes are captured');
+ a.record.sniff='1';assert.equal(store.dirty('profile_a'),true,'further form changes are captured');
  const accessReply={...next,revision:'v3',control:store.access()};store.accept(accessReply,null,true);assert.equal(store.accessDirty(),false);assert.equal(store.dirty('profile_a'),true);assert.equal(store.dirty('profile_b'),true);
  assert.equal(JSON.parse(store.record('profile_a').native).dns.disable_cache,false);assert.equal(JSON.parse(store.record('profile_a').native).http_clients[0].tag,'advanced');
 });
@@ -19,4 +19,15 @@ test('failed server response leaves drafts and import undo intact; metadata rena
 });
 test('new profiles remain local and deletable without modifying the saved catalog',()=>{
  const snapshot=initial(),store=loadProfileStore().create(snapshot);store.add({...snapshot.profiles[0],id:'profile_new',label:'new'});assert.equal(store.anyDirty(),true);assert.equal(store.snapshot().profiles.length,2);store.removeLocal('profile_new');assert.equal(store.anyDirty(),false);assert.throws(()=>store.removeLocal('profile_a'),/server/);
+});
+
+test('core, access and profile saves clear only their own dirty state',()=>{
+ const snapshot=initial(),store=loadProfileStore().create(snapshot);
+ store.setCore({proxy_mode:'tun'});store.setAccess({...store.access(),proxy_self:'0'});store.entry('profile_b').record.sniff='0';
+ const reply={...snapshot,revision:'v2',core:store.core()};store.accept(reply,null,false,true);
+ assert.equal(store.coreDirty(),false);assert.equal(store.accessDirty(),true);assert.equal(store.dirty('profile_b'),true);
+ store.setCore({proxy_mode:'redirect_tun'});store.accept({...reply,revision:'v3',control:store.access()},null,true);
+ assert.equal(store.coreDirty(),true);assert.equal(store.accessDirty(),false);assert.equal(store.dirty('profile_b'),true);
+ assert.equal(store.snapshot().core.proxy_mode,'tun');assert.equal(store.core().proxy_mode,'redirect_tun');
+ assert.throws(()=>store.accept({error:'conflict'},null,false,true),/conflict/);assert.equal(store.coreDirty(),true);
 });

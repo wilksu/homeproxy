@@ -15,7 +15,7 @@ class SubscriptionIntegrityTests(unittest.TestCase):
    labels=['fixture-%04d-'%i+'x'*label_size for i in range(600)]
    group_hash=hashlib.md5(URL.encode()).hexdigest()
    hashes={URL:group_hash}
-   config={'config':{'.type':'homeproxy','routing_mode':'custom'},
+   config={'config':{'.type':'homeproxy','active_policy':'profile_custom'},
     'subscription':{'.type':'homeproxy','subscription_url':[URL]}}
    for label in labels:
     identity=group_hash+'\n'+label;digest=hashlib.md5(identity.encode()).hexdigest();hashes[identity]=digest

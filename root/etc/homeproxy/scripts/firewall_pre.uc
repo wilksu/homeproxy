@@ -5,10 +5,9 @@
 import { writefile, unlink } from 'fs';
 import { cursor } from 'uci';
 import { isEmpty, RUN_DIR } from 'homeproxy';
-import { effectiveCursor } from 'profile_model';
 
 const cfgname = 'homeproxy';
-const uci = effectiveCursor(cursor());
+const uci = cursor();
 uci.load(cfgname);
 
 const proxy_mode = uci.get(cfgname, 'config', 'proxy_mode') || 'redirect_tproxy';
