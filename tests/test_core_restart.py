@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 class CoreRestartTests(unittest.TestCase):
     def test_restart_updates_only_client_instance_without_touching_firewall_or_server(self):
         source = (ROOT / 'root/etc/init.d/homeproxy').read_text()
-        helpers = source[source.index('start_client_instance()'):source.index('start_service()')]
+        helpers = source[source.index('load_homeproxy_config()'):source.index("# we don't know")] + source[source.index('start_client_instance()'):source.index('start_service()')]
         for failure in ['', 'generate', 'validate']:
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as work:
                 work = pathlib.Path(work)

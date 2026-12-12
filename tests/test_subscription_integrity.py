@@ -29,7 +29,7 @@ class SubscriptionIntegrityTests(unittest.TestCase):
    output=body+ ('\n200' if trailer else '')
    feed=path/'feed';feed.write_text(output)
    curl=path/'curl';curl.write_text('#!/bin/sh\ncat '+str(feed)+'\nexit '+str(status)+'\n');curl.chmod(0o755)
-   script=path/'update.uc';script.write_text((ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text().replace('/usr/bin/curl',str(curl)))
+   script=path/'update.uc';script.write_text((ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text().replace('/usr/bin/curl',str(curl)).replace('/etc/homeproxy/scripts/direct_fetch.sh','/usr/bin/env'))
    result=subprocess.run([UCODE,'-L',str(mods/'*.uc'),'-L',str(ROOT/'tests/support/*.uc'),
     '-L',str(ROOT/'root/etc/homeproxy/scripts/*.uc'),str(script)],capture_output=True,text=True,timeout=20,
     env={**os.environ,'HP_UCI_CONF_DIR':str(path),'HP_TEST_UCI':str(original),'HP_TEST_UCI_SAVE':str(saved)})

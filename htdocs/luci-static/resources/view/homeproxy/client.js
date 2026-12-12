@@ -77,7 +77,7 @@ return view.extend({
   for(const source of hp.getSubscriptionInfo('homeproxy'))sources[source.hash]=source;
   uci.sections('homeproxy','node',node=>{let label='['+node.type+'] '+(node.label||node['.name']);if(node.address)label+=' ('+node.address+(node.port?':'+node.port:'')+')';if(sources[node.grouphash])label+=' — '+sources[node.grouphash].title;labels[node['.name']]=label;counts[label]=(counts[label]||0)+1;});
   for(const id of Object.keys(labels))if(counts[labels[id]]>1)labels[id]+=' · '+id.slice(-6);
-  const store=profileStore.create(data[3],record=>({outbounds:()=>['direct-out','main-out',...Object.keys(labels).map(id=>'cfg-'+id+'-out')],externalDNS:()=>{
+  const store=profileStore.create(data[3],record=>({allowDangling:()=>record.id!==statusSnapshot.active,outbounds:()=>['direct-out','main-out',...Object.keys(labels).map(id=>'cfg-'+id+'-out')],externalDNS:()=>{
    const used=new Set(),queue=[];if(record.main_node&&record.main_node!=='nil')queue.push(record.main_node);
    const visit=value=>{if(typeof value==='string'){const id=/^cfg-(.+)-out$/.exec(value)?.[1];if(id)queue.push(id);}else if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')Object.values(value).forEach(visit);};
    try{visit(JSON.parse(record.native));}catch(_){}
@@ -86,6 +86,7 @@ return view.extend({
   }}));
   let selected=data[3].active,busy=false,statusSnapshot=data[3],profileEditor,accessEditor,coreEditor,renderEpoch=0;
   const root=E('div',{id:'homeproxy-client'}),coreHost=E('div'),accessHost=E('div'),profileHost=E('div'),profileMessage=E('p',{class:'hp-workspace-message',role:'status','aria-live':'polite'}),accessMessage=E('p',{class:'hp-workspace-message',role:'status','aria-live':'polite'});
+  const profileWarning=E('p',{class:'hp-missing-node',role:'alert'});
   const coreMessage=E('p',{class:'hp-workspace-message',role:'status','aria-live':'polite'});
   const coreDirty=E('span',{class:'hp-dirty',role:'status'}),accessDirty=E('span',{class:'hp-dirty',role:'status'}),profileDirty=E('span',{class:'hp-dirty',role:'status'});
   const runtimeState=E('strong',{id:'service_status',role:'status','aria-live':'polite'}),runtimeName=E('strong',{class:'hp-running-profile'});
@@ -119,6 +120,13 @@ return view.extend({
   const create=E('button',{type:'button',class:'btn',click:()=>createProfile(false)},_('New profile')),copy=E('button',{type:'button',class:'btn',click:()=>createProfile(true)},_('Duplicate')),remove=E('button',{type:'button',class:'btn cbi-button-negative',click:()=>deleteProfile()},_('Delete'));
   const policyName=p=>p.template!=='custom'?profileNames[p.template]:p.id==='profile_custom'&&p.label==='Custom policy'?_('Custom policy'):p.label;
   const field=(section,tab,widget,key,title,description)=>{const option=tab?section.taboption(tab,widget,key,title,description):section.option(widget,key,title,description);option.retain=true;if(widget===form.DummyValue)option.parse=()=>Promise.resolve();return option;};
+  function acceptNodeLabels(value) {
+   if(!value)return false;
+   const changed=JSON.stringify(Object.keys(labels).sort())!==JSON.stringify(Object.keys(value).sort());
+   for(const id of Object.keys(labels))if(!Object.hasOwn(value,id))delete labels[id];
+   for(const [id,label] of Object.entries(value))if(!Object.hasOwn(labels,id))labels[id]=label;
+   return changed;
+  }
   function status() {
    const running=statusSnapshot.running?.client===true;
    runtimeState.textContent=running?_('Running'):_('Stopped');runtimeState.dataset.state=running?'running':'stopped';
@@ -130,6 +138,10 @@ return view.extend({
   function sync() {
    if(!store.profiles().some(p=>p.id===selected))selected=statusSnapshot.active||store.profiles()[0].id;
    const p=store.entry(selected).record,active=statusSnapshot.active===selected,dirty=store.dirty(selected);
+   const missing=[];if(p.main_node&&p.main_node!=='nil'&&!Object.hasOwn(labels,p.main_node))missing.push(p.main_node);
+   try{missing.push(...policyTables.missingOutbounds(JSON.parse(store.record(selected).native||'{}'),labels));}catch(_){}
+   profileWarning.textContent=missing.length?_('Node is missing — rebind required')+': '+[...new Set(missing)].join(', '):'';profileWarning.hidden=!missing.length;
+   profileEditor?.map.root?.querySelector('[data-name="main_node"]')?.classList.toggle('hp-missing-node',!!(p.main_node&&p.main_node!=='nil'&&!Object.hasOwn(labels,p.main_node)));
    save.textContent=_('Save current profile');save.disabled=busy||readonly||!dirty;save.hidden=false;
    activate.textContent=statusSnapshot.running?.client?_('Use this profile'):_('Select for next start');activate.disabled=busy||readonly||active||(p.template!=='custom'&&(!p.main_node||p.main_node==='nil'));remove.hidden=p.template!=='custom';
    copy.disabled=create.disabled=busy||readonly;remove.disabled=busy||readonly||active||p.template!=='custom';accessButton.disabled=busy||readonly||!store.accessDirty();picker.disabled=busy;
@@ -141,7 +153,7 @@ return view.extend({
   async function run(request,id,accessSaved=false,coreSaved=false) {
    if(busy||readonly)return;
    busy=true;sync();
-   try{const result=await updateClient({...request,revision:store.snapshot().revision});if(result.error)throw new Error(result.error);store.accept(result,id,accessSaved,coreSaved);statusSnapshot=result;return result;}
+   try{const result=await updateClient({...request,revisions:store.revisionsFor(request)});if(result.error)throw new Error(result.error);store.accept(result,id,accessSaved,coreSaved);statusSnapshot=result;if(acceptNodeLabels(result.node_labels))profileEditor?.refresh();return result;}
    finally{busy=false;root.inert=false;sync();}
   }
   async function saveProfile(activateAfter) {
@@ -276,7 +288,7 @@ return view.extend({
    const fields=[];
    const basic=(widget,key,title,description)=>{const o=field(s,'basic',widget,key,title,description);o.readonly=readonly;if(o.readonly){const renderFrame=o.renderFrame;o.renderFrame=function(...args){const frame=renderFrame.apply(this,args);frame.classList.add('hp-readonly-field');frame.setAttribute('aria-disabled','true');for(const control of frame.querySelectorAll('input, select, textarea, button'))control.disabled=true;for(const control of frame.querySelectorAll('[tabindex]'))control.setAttribute('tabindex','-1');return frame;};}fields.push(o);return o;};
    let o=basic(custom?form.Value:form.DummyValue,'label',_('Profile name'));o.rmempty=false;o.readonly=!custom||readonly;if(!custom)o.cfgvalue=()=>policyName(p);
-   o=basic(hp.CBILazyListValue,'main_node',_('Proxy node or group'));o.value('nil',_('Not selected'));o.lazyChoices=labels;for(const [key,label] of Object.entries(labels))o.value(key,label);o.rmempty=false;
+   o=basic(hp.CBILazyListValue,'main_node',_('Proxy node or group'));o.value('nil',_('Not selected'));o.lazyChoices=labels;for(const [key,label] of Object.entries(labels))o.value(key,label);if(p.main_node&&p.main_node!=='nil'&&!Object.hasOwn(labels,p.main_node))o.value(p.main_node,p.main_node+' · '+_('Node is missing — rebind required'));o.rmempty=false;
    o=basic(form.DummyValue,'_dns_hint',_('DNS Settings'));o.cfgvalue=()=>E('div',{},[_('Configure DNS in the DNS Servers tab.'),E('button',{type:'button',class:'btn cbi-button-link',click:()=>m.root.querySelector('[data-tab="dns_server"] > a')?.click()},_('Go to DNS Servers'))]);
    o=basic(form.Flag,'sniff',_('Protocol sniffing'));o.rmempty=false;
    let snapshot=null,previewKey=null,timer,disposed=false;const panels=new Map();
@@ -372,9 +384,9 @@ return view.extend({
   ]));
   root.appendChild(E('section',{class:'hp-core-workspace'},[E('div',{class:'hp-workspace-heading'},[E('div',{},[E('h3',{},_('Core & Interception Environment')),E('span',{class:'hp-scope-label'},_('Global · all profiles')),coreDirty]),coreButton]),coreHost,coreMessage]));
   root.appendChild(E('section',{class:'hp-access-workspace'},[E('div',{class:'hp-workspace-heading'},[E('div',{},[E('h3',{},_('Access Control')),E('span',{class:'hp-scope-label'},_('Global · firewall only')),accessDirty]),accessButton]),accessHost,E('p',{class:'hp-policy-hint'},_('Applies independently without restarting the core. The scope stays the same when switching profiles.')),accessMessage]));
-  root.appendChild(E('section',{class:'hp-profile-workspace'},[E('div',{class:'hp-workspace-heading'},[E('h3',{},_('Profiles')),profileDirty]),E('div',{class:'hp-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'hp-policy-tools'},[create,copy,remove,...(!readonly?[E('button',{type:'button',class:'btn',click:event=>importProfile(event.currentTarget)},_('Import policy'))]:[])])]),profileHost,E('footer',{class:'hp-profile-footer'},[activate,save]),profileMessage]));
+  root.appendChild(E('section',{class:'hp-profile-workspace'},[E('div',{class:'hp-workspace-heading'},[E('h3',{},_('Profiles')),profileDirty]),E('div',{class:'hp-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'hp-policy-tools'},[create,copy,remove,...(!readonly?[E('button',{type:'button',class:'btn',click:event=>importProfile(event.currentTarget)},_('Import policy'))]:[])])]),profileWarning,profileHost,E('footer',{class:'hp-profile-footer'},[activate,save]),profileMessage]));
   window.addEventListener('beforeunload',event=>{profileEditor?.capture();accessEditor?.capture();coreEditor?.capture();if(store.anyDirty()){event.preventDefault();event.returnValue='';}});
-  poll.add(()=>getClientStatus().then(value=>{if(value.error)throw new Error(value.error);if(!busy){statusSnapshot={...statusSnapshot,...value};sync();}}).catch(()=>{runtimeState.textContent=_('Status unavailable');runtimeState.dataset.state='unknown';}),5);
+  poll.add(()=>getClientStatus().then(value=>{if(value.error)throw new Error(value.error);if(!busy){statusSnapshot={...statusSnapshot,...value};if(acceptNodeLabels(value.node_labels))profileEditor?.refresh();sync();}}).catch(()=>{runtimeState.textContent=_('Status unavailable');runtimeState.dataset.state='unknown';}),5);
   await buildCore();await buildAccess();await showProfile(selected);sync();return root;
  }
 });

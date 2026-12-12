@@ -53,3 +53,28 @@ class ProfileModelTests(unittest.TestCase):
     if profile=='custom':self.assertEqual(result,custom)
     else:self.assertEqual(result['dns']['servers'][1]['server'],'1.0.0.1')
    self.assertEqual(source.read_bytes(),original)
+
+ def test_inactive_validation_allows_dangling_external_ids_but_activation_rejects_them(self):
+  result=self.probe("const p=readProfile(u,'profile_custom'),native=json(p.native);native.route.final='cfg-gone-out';p.main_node='gone';p.native=sprintf('%J',native);const saved=validateProfile(u,p,false);let strict=false;try{validateProfile(u,p,true);}catch(e){strict=true;}print(sprintf('%J',{saved,strict}));")
+  self.assertEqual(result['saved']['main_node'],'gone');self.assertIn('cfg-gone-out',result['saved']['native']);self.assertTrue(result['strict'])
+
+ def test_inactive_validation_still_rejects_internal_tag_errors_and_dns_cycles(self):
+  result=self.probe("const p=readProfile(u,'profile_custom'),failures=[];for(let value in [{route:{final:'cfg-gone-out',rules:[{rule_set:'absent'}]},dns:{servers:[{tag:'d',type:'local'}],final:'d'}},{route:{final:'cfg-gone-out'},dns:{servers:[{tag:'d',type:'local',domain_resolver:'d'}],final:'d'}},{route:{final:'cfg-gone-out'},dns:{servers:[{tag:'d',type:'local',http_client:'absent'}],final:'d'}}]){try{validateProfile(u,{...p,native:sprintf('%J',value)},false);push(failures,false);}catch(e){push(failures,true);}}print(sprintf('%J',failures));")
+  self.assertEqual(result,[True,True,True])
+
+ def test_activation_checks_node_resolvers_through_groups_and_detours(self):
+  result=self.probe("const p=readProfile(u,'profile_custom');u.set('homeproxy','node1','node_domain_resolver','missing-dns');u.set('homeproxy','group','node');u.set('homeproxy','group','type','selector');u.set('homeproxy','group','group_nodes',['node1']);p.main_node='group';const failures=[];try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}try{validateProfile(u,p,false);push(failures,false);}catch(e){push(failures,true);}print(sprintf('%J',failures));")
+  self.assertEqual(result,[True,False])
+
+ def test_activation_checks_detour_resolver_and_implicit_strategy_resolver(self):
+  c=self.config();c['node1']['node_detour']='upstream';c['upstream']={'.type':'node','type':'socks','node_domain_resolver':'gone','address':'192.0.2.2','port':'1080'}
+  result=self.probe("const p=readProfile(u,'profile_custom'),failures=[];try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}u.delete('homeproxy','node1','node_detour');u.set('homeproxy','node1','node_domain_strategy','prefer_ipv4');const native=json(p.native);native.dns={servers:[{type:'local',tag:'d'}],final:'d'};native.route.default_domain_resolver='d';p.native=sprintf('%J',native);try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}validateProfile(u,p,false);print(sprintf('%J',failures));",c)
+  self.assertEqual(result,[True,True])
+
+ def test_inactive_dns_http_client_resolver_cycle_is_rejected(self):
+  result=self.probe("const p=readProfile(u,'profile_custom');p.native=sprintf('%J',{route:{final:'cfg-gone-out'},dns:{servers:[{type:'https',tag:'d',server:'dns.test',http_client:'c'}],final:'d'},http_clients:[{tag:'c',domain_resolver:{server:'d'}}]});try{validateProfile(u,p,false);}catch(e){print(sprintf('%J',''+e));exit(0);}die('Cycle accepted');")
+  self.assertIn('DNS resolver cycle',result)
+
+ def test_inactive_validation_rejects_nonstring_outbound_references(self):
+  result=self.probe("const p=readProfile(u,'profile_custom'),native=json(p.native),failures=[];for(let n in [{...native,route:{...native.route,final:1}},{...native,http_clients:[{tag:'c',detour:['cfg-gone-out']}]},{...native,http_clients:[{tag:'c',detour:0}]}]){try{validateProfile(u,{...p,native:sprintf('%J',n)},false);push(failures,false);}catch(e){push(failures,true);}}print(sprintf('%J',failures));")
+  self.assertEqual(result,[True,True,True])

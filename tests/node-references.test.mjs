@@ -18,6 +18,7 @@ test('empty subscription filter keywords are removed by normal form parsing', ()
 test('remove subscriptions detects selected nodes, groups and dial dependencies', () => {
  const { nodeReferences } = loadNodeHelpers();
  const records = [
+  {'.name':'config',active_policy:'profile_custom'},
   { '.name': 'profile_custom', '.type': 'policy_profile', main_node: 'sub' },
   { '.name': 'manual', '.type': 'node', group_nodes: ['sub'], group_default: 'sub', node_detour: 'sub' }
  ];
@@ -90,10 +91,10 @@ test('bulk cleanup waits for other fields to validate before removing nodes', as
 		sections: () => sections,
 		remove: (_config, id) => removed.push(id)
 	};
-	const { subscriptionNodeIDs, nodeReferences } = loadNodeHelpers();
-	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'ui', 'E', '_', 'data',
+	const { subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval } = loadNodeHelpers();
+	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'confirmInactiveRemoval', 'ui', 'E', '_', 'data',
 		`const o = {}; ${nodeViewSource.slice(start, end + 4)}; return o.onclick;`)(
-		uci, subscriptionNodeIDs, nodeReferences, { addNotification: () => {} }, () => {}, value => value, ['homeproxy']);
+		uci, subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, { addNotification: () => {} }, () => {}, value => value, ['homeproxy']);
 	const map = {
 		readonly: false,
 		invalid: true,

@@ -6,7 +6,11 @@ export const profiles = ['global', 'gfwlist', 'bypass_mainland_china', 'proxy_ma
 export function outboundReferences(policy) {
 	const found = {};
 	function visit(value, key, parent) {
-		if (type(value) === 'string' && (key in ['outbound', 'detour', 'download_detour'] || key === 'final' && parent === 'route')) found[value] = true;
+		if (key in ['outbound', 'detour', 'download_detour'] || key === 'final' && parent === 'route') {
+   if(value===null)return;
+   if(type(value)!=='string' || !length(trim(value)))die('Invalid outbound reference');
+   found[value]=true;
+  }
 		else if (type(value) === 'array') for (let entry in value) visit(entry, key, parent);
 		else if (type(value) === 'object') for (let child in keys(value)) visit(value[child], child, key);
 	}
@@ -85,7 +89,7 @@ export function policyFor(uci, selected, parameters, record) {
 	for (let entry in [['route', 'rules'], ['route', 'rule_set'], ['dns', 'servers'], ['dns', 'rules']])
 		if (policy[entry[0]][entry[1]] !== null && type(policy[entry[0]][entry[1]]) !== 'array')
 			die(entry[0] + '.' + entry[1] + ' must be an array');
-	if (!policy.route.final || !policy.dns.final) die('Native policy requires route.final and dns.final');
+	if (type(policy.route.final)!=='string' || !length(trim(policy.route.final)) || type(policy.dns.final)!=='string' || !length(trim(policy.dns.final))) die('Native policy requires route.final and dns.final');
 	return { profile, readonly: profile !== 'custom', policy };
 };
 

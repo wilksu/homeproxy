@@ -4,6 +4,8 @@ import { readfile } from 'fs';
 import { cursor } from 'uci';
 import { policyFor } from '/etc/homeproxy/scripts/policy.uc';
 const fw4 = require('fw4');
+const fetch_gid=trim(readfile('/usr/share/homeproxy/fetch-gid') || '');
+if(!match(fetch_gid,/^[0-9]+$/))die('Invalid HomeProxy fetch GID');
 const running = getenv('HP_FIREWALL_RUNNING') === '1' ? json(readfile('/var/run/homeproxy/client-profile.json')) : null;
 if(getenv('HP_FIREWALL_RUNNING') === '1' && !running)die('Running profile snapshot is unavailable');
 const uci = cursor(getenv('HP_UCI_CONF_DIR'),getenv('HP_UCI_SAVE_DIR'));
@@ -196,6 +198,7 @@ chain dstnat {
 {% if (match(mode, /redirect/) && proxy_self): %}
 chain homeproxy_output_redir {
  type nat hook output priority -105; policy accept
+ meta skgid {{ fetch_gid }} return
  meta l4proto tcp jump homeproxy_tcp
 }
 {% endif %}
@@ -209,6 +212,7 @@ chain mangle_prerouting {
 {% endif %}
 }
 chain mangle_output {
+ meta skgid {{ fetch_gid }} return
 {% if (proxy_self): %}
  meta mark {{ self_mark }} return
  ip daddr @homeproxy_local_addr_v4{% if (length(fake4)): %} ip daddr != {{ arr(fake4) }}{% endif %} return

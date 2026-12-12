@@ -5,15 +5,15 @@ UCODE=os.environ.get('UCODE')
 
 @unittest.skipUnless(UCODE,'UCODE required')
 class SubscriptionReferenceTests(unittest.TestCase):
- def check(self,records,removed):
+ def check(self,records,removed,active='profile_custom'):
   source=(ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text()
   body=source[source.index('function externalReferences'):source.index('\nfunction main')]
   code='''
 const records=%s;
-const uci={foreach:function(_config,kind,callback){for(let record in records)if(record['.type']===kind)callback(record);}};
+const uci={get:()=>%s,foreach:function(_config,kind,callback){for(let record in records)if(record['.type']===kind)callback(record);}};
 %s
 print(sprintf('%%J',externalReferences(%s,'hash-a')));
-'''%(json.dumps(records),body,json.dumps(removed))
+'''%(json.dumps(records),json.dumps(active),body,json.dumps(removed))
   result=subprocess.run([UCODE,'-e',code],capture_output=True,text=True)
   self.assertEqual(result.returncode,0,result.stderr)
   return json.loads(result.stdout)
@@ -36,8 +36,7 @@ print(sprintf('%%J',externalReferences(%s,'hash-a')));
             'route':{'rules':[{'type':'logical','rules':[{'outbound':'cfg-gone-out'}]}]},
             'dns':{'servers':[{'detour':'cfg-other-out'}]},
             'http_clients':[{'detour':'cfg-gone-out'}]})}]
-  refs=self.check(records,['gone','other'])
-  self.assertTrue(any('main_node' in r for r in refs),refs)
+  refs=self.check(records,['gone','other']);self.assertTrue(any('main_node' in r for r in self.check(records,['gone'],active='profile_global')))
   self.assertTrue(any('native' in r and 'gone' in r for r in refs),refs)
   self.assertTrue(any('native' in r and 'other' in r for r in refs),refs)
  def test_similar_tags_do_not_block_unrelated_nodes(self):

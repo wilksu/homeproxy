@@ -69,13 +69,14 @@ function validate(policy, options = {}) {
   }
   for (const ref of references(policy, kind)) if (!tags.has(ref.value)) throw new Error(_('Missing reference') + ': ' + ref.value + ' (' + ref.path.join('.') + ')');
  }
- for (const node of options.externalDNS?.() || [])
+ const allowDangling=typeof options.allowDangling==='function'?options.allowDangling():!!options.allowDangling;
+ for (const node of allowDangling?[]:options.externalDNS?.() || [])
   if (!(policy.dns.servers || []).some(server => server.tag === node.resolver))
    throw new Error(_('Missing node DNS resolver') + ': ' + node.resolver + ' (' + node.name + ')');
- const clients = new Set();
+ const clients = new Map();
  for (const client of policy.http_clients || []) {
   if (typeof client.tag !== 'string' || !client.tag.trim() || clients.has(client.tag)) throw new Error(_('Invalid or duplicate HTTP client tag.'));
-  clients.add(client.tag);
+  clients.set(client.tag,client);
  }
  for (const entry of [...(policy.route.rule_set || []), ...(policy.dns.servers || [])])
   if (entry.http_client && !clients.has(entry.http_client)) throw new Error(_('Missing HTTP client') + ': ' + entry.http_client);
@@ -100,7 +101,7 @@ function validate(policy, options = {}) {
  }
  if (options.outbounds) {
   const allowed = new Set(options.outbounds());
-  const checkOutbound = value => { if (value && !allowed.has(value)) throw new Error(_('Missing outbound') + ': ' + value); };
+  const checkOutbound = value => { if (value != null && (typeof value!=='string' || !value || !allowed.has(value) && !(allowDangling && /^cfg-[a-zA-Z0-9_-]+-out$/.test(value)))) throw new Error(_('Missing outbound') + ': ' + value); };
   checkOutbound(policy.route.final);
   const rules = entries => { for (const rule of entries || []) { checkOutbound(rule.outbound); if (rule.type === 'logical') rules(rule.rules); } };
   rules(policy.route.rules);
@@ -111,13 +112,14 @@ function validate(policy, options = {}) {
  const servers = policy.dns.servers || [], graph = new Map();
  for (const server of servers) {
   const resolver = server.domain_resolver;
-  graph.set(server.tag, typeof resolver === 'string' ? resolver : resolver?.server);
+  const clientResolver=clients.get(server.http_client)?.domain_resolver;
+  graph.set(server.tag, [resolver,clientResolver].map(value=>typeof value==='string'?value:value?.server).filter(Boolean));
  }
  const visiting = new Set(), visited = new Set();
  function check(tag) {
   if (visiting.has(tag)) throw new Error(_('DNS resolver cycle') + ': ' + tag);
   if (visited.has(tag)) return;
-  visiting.add(tag); const next = graph.get(tag); if (next) check(next);
+  visiting.add(tag); for (const next of graph.get(tag) || []) check(next);
   visiting.delete(tag); visited.add(tag);
  }
  for (const tag of graph.keys()) check(tag);

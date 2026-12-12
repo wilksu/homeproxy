@@ -43,6 +43,9 @@ UCODE=/usr/bin/ucode SING_BOX=/usr/bin/sing-box python3 scripts/test-python.py
 | 大订阅被截断后清理旧节点 | `unit/test_command_output.py`：512 KiB 前/等于/后边界，高文件描述符 | `test_subscription_integrity.py`：明文/Base64 超限、缺状态、传输失败均不提交且保留全部旧节点 |
 | 共享节点图反复递归、缓存掩盖错误 | 后端 `unit/test_node_model.py`；前端 `node-graph.test.mjs`：实际表单绑定、共享分组、循环、缺失引用、未保存修改及缓存生命周期 | 生成器和引用完整性测试 |
 | 全局环境与方案串写 | `unit/test_profile_model.py`、`unit/test_profile_command.py`：工厂五方案、九个全局字段、独立嗅探及四级 apply | `test_client_transaction.py`：只重启客户端、停止状态、校验失败及回滚 |
+| 非活动方案失效节点被误替换或意外激活 | `dangling-nodes.test.mjs`、方案模型单元：红色提示、确认保留 ID、内部标签与环校验 | `test_subscription_transaction.py`、`test_client_transaction.py`：分层保护、严格激活和解析器验证 |
+| 慢订阅阻塞保存或覆盖并发修改 | `unit/test_config_state.py`、`profile-store.test.mjs`：独立版本和保留草稿基线 | `test_transaction_concurrency.py`：真实进程与 flock、阻塞抓取期间读取／三卡保存、最新活动方案、5 秒超时、进程终止释放锁 |
+| 直连订阅被透明代理重新接管 | `test_fetch_bypass.py`：组冲突、参数原样传递、两条链的 GID return 顺序与反向检查 | OpenWrt 原生 `capsh` 下 curl、本机 HTTP、Redirect 与 TUN 的 `nft -c` |
 | 订阅源更新拨号参数时覆盖本地修改 | `test_subscription_integrity.py`：区分来源默认值、本地覆盖和显式清空 | 订阅更新后检查有效参数和依赖 |
 | 转换成功但原始配置非法，或更新后无法启动 | 转换单元测试验证转换约定 | 原始/生成配置分别由真实核心检查；事务覆盖重载失败、进程退出、回滚冲突及原服务状态 |
 | 观测页在大连接列表、分组或日志下重复工作 | `observability.test.mjs`：分页和筛选、折叠分组、慢请求、切换实例竞态 | `test_runtime.py`：日志只返回最近约 256 KiB 的完整行 |
@@ -68,3 +71,5 @@ CI 顺序执行单元、反向检查、集成，全部通过后构建 APK/IPK �
 防火墙模板还需在 OpenWrt 中运行实际 utpl 和 `fw4 check`；本地容器的端到端验收另外检查 Redirect/TProxy/TUN、接口和来源 CIDR/MAC、IPv6、共享 IP 资源、FakeIP、原生远程 SRS 以及安装包重装。容器共享宿主内核，不能据此宣称实体路由器性能或长期稳定性已验收。
 
 本轮实际安装、LAN 数据面和设备权限边界见 [2026-12-07 验证记录](native-routing-validation-2026-12-07.md)。
+
+Stage 2 的事务测试执行真实 shell、ucode、独立配置和 `flock`，客户端候选由实际 sing-box 检查；UCI 用临时 JSON 适配器，网络和服务进程用可控替身。原生容器另验 UCI、GID 和 nft 语法，范围与结果见 [Gate 2 记录](stage2-gate2.md)。这些检查不替代 Stage 4 的完整构建安装与数据面验收。

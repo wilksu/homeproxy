@@ -27,6 +27,7 @@ function create(snapshot, optionsFor = () => ({})) {
  return {
   entry,record,dirty,
   snapshot:()=>clone(saved),
+  revisionsFor(request){const id=request.profile?.id||request.id,op=request.operation,keys=op==='save_core'?['core']:op==='save_access'?['control']:op==='set_enabled'?['active']:op==='activate_profile'?['profile:'+id,'active']:['profile:'+id];return Object.fromEntries(keys.map(key=>[key,saved.revisions?.[key]??'absent']));},
   profiles:()=>[...saved.profiles.map(p=>drafts.get(p.id)?.record||p),...[...drafts.values()].map(d=>d.record).filter(p=>!saved.profiles.some(old=>old.id===p.id))],
   add,
   removeLocal(id){if(saved.profiles.some(p=>p.id===id))throw new Error(_('Saved profiles must be deleted through the server.'));drafts.delete(id);},
@@ -44,7 +45,14 @@ function create(snapshot, optionsFor = () => ({})) {
     else if(!server)drafts.delete(id);
    }
    // Other profile, core and access drafts survive every independent save operation.
-   saved=clone(next);if(coreSaved)core=clone(next.core);if(accessSaved)access={...clone(accessDefaults),...clone(next.control)};
+   const previous=saved,merged=clone(next);
+   if(!coreSaved)merged.core=clone(previous.core);
+   if(!accessSaved)merged.control=clone(previous.control);
+   merged.revisions={...next.revisions};
+   for(const key of ['core','control'])if(!(key==='core'?coreSaved:accessSaved))merged.revisions[key]=previous.revisions?.[key];
+   merged.profiles=next.profiles.map(p=>drafts.has(p.id)&&p.id!==id?(previous.profiles.find(old=>old.id===p.id)||p):p);
+   for(const p of merged.profiles)if(drafts.has(p.id)&&p.id!==id)merged.revisions['profile:'+p.id]=previous.revisions?.['profile:'+p.id];
+   saved=merged;if(coreSaved)core=clone(next.core);if(accessSaved)access={...clone(accessDefaults),...clone(next.control)};
   }
  };
 }

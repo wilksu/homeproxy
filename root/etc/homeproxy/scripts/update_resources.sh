@@ -1,37 +1,36 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# One binary IP resource, shared by native routing and optional kernel bypass.
 set -eu
-case "${1:-}" in cn_ip) ;; *) echo 'Usage: update_resources.sh cn_ip' >&2; exit 1;; esac
-root=/etc/homeproxy/resources/cn-ip
-mkdir -p "$root" /var/run/homeproxy
-chmod 755 /etc/homeproxy/resources "$root"
-lock=/var/run/homeproxy/update-cn-ip.lock
-mkdir "$lock" 2>/dev/null || exit 2
-work=$(mktemp -d "$root/.download.XXXXXX")
-trap 'rm -rf "$work"; rm -f "$root/next"; rmdir "$lock"' EXIT HUP INT TERM
+umask 077
+[ "${1:-}" = cn_ip ] || { echo 'Usage: update_resources.sh cn_ip [--seed|--stage DIR]' >&2; exit 1; }
+scripts=/etc/homeproxy/scripts
+root=/var/run/homeproxy
+mkdir -p "$root"
+. "$scripts/transaction_common.sh"
 case "${2:-}" in
- --seed) cp /etc/homeproxy/resources/cn.srs "$work/rules.srs";;
- '') curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 45 --max-filesize 2097152 \
- 'https://raw.githubusercontent.com/1715173329/IPCIDR-CHINA/rule-set/cn.srs' -o "$work/rules.srs";;
- *) echo 'Unknown resource update mode' >&2; exit 1;;
+ '') exec env HP_SKIP_SUBSCRIPTIONS=1 HP_UPDATE_RESOURCES=1 HP_FORCE_RESOURCE=1 "$scripts/subscription-transaction.sh";;
+ --seed|--stage|--seed-stage) ;;
+ *) exit 1;;
 esac
-previous=$(readlink "$root/current" 2>/dev/null || true)
-sha=$(sha256sum "$work/rules.srs" | cut -d ' ' -f 1)
-[ "$(readlink "$root/current" 2>/dev/null || true)" != "$sha" ] || exit 3
-sing-box rule-set decompile --output "$work/source.json" "$work/rules.srs"
-ucode /etc/homeproxy/scripts/ip_resource.uc "$work/source.json" "$work/addresses.json"
-rm "$work/source.json"
-printf '%s\n' "$sha" > "$work/version"
-chmod 755 "$work"
-chmod 644 "$work/rules.srs" "$work/addresses.json" "$work/version"
-if [ -d "$root/$sha" ]; then rm -rf "$work"; else mv "$work" "$root/$sha"; fi
-rm -f "$root/next"
-ln -s "$sha" "$root/next"
-ucode -e 'import {rename} from "fs"; if(!rename(ARGV[0],ARGV[1]))die("Cannot activate China IP resource");' "$root/next" "$root/current"
-for generation in "$root"/*; do
- name=${generation##*/}
- [ "${#name}" -eq 64 ] || continue
- case "$name" in *[!a-f0-9]*) continue;; esac
- [ ! -d "$generation" ] || [ "$generation" = "$root/$sha" ] || [ "$generation" = "$root/$previous" ] || rm -rf "$generation"
-done
+work=$(mktemp -d "$root/resource.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+mkdir "$work/resource"
+own_fetch=0
+if [ "${HP_FETCH_LOCKED:-0}" != 1 ]; then hp_lock_fetch || exit 1;own_fetch=1; fi
+if [ "${2:-}" = --seed ] || [ "${2:-}" = --seed-stage ]; then cp /etc/homeproxy/resources/cn.srs "$work/resource/rules.srs"
+else
+ "$scripts/direct_fetch.sh" /usr/bin/curl --fail --silent --show-error --location --noproxy '*' --proto '=https' --proto-redir '=https' --max-time 45 --max-filesize 2097152 \
+  'https://raw.githubusercontent.com/1715173329/IPCIDR-CHINA/rule-set/cn.srs' -o "$work/resource/rules.srs"
+fi
+sing-box rule-set decompile --output "$work/source.json" "$work/resource/rules.srs"
+ucode "$scripts/ip_resource.uc" "$work/source.json" "$work/resource/addresses.json"
+sha256sum "$work/resource/rules.srs" | cut -d ' ' -f1 > "$work/resource/version"
+if [ "$own_fetch" = 1 ]; then hp_unlock_fetch; fi
+if [ "${2:-}" = --stage ] || [ "${2:-}" = --seed-stage ]; then mkdir -p "$3";cp "$work/resource/"* "$3/";exit 0; fi
+# Bootstrap publication has no network I/O under either lock.
+hp_lock_service || exit 1
+hp_lock_commit || exit 1
+resources_changed=0
+hp_publish_resource
+hp_unlock_commit
+[ "$resources_changed" = 1 ] || exit 3

@@ -7,7 +7,7 @@ import { cursor } from 'uci';
 import { isEmpty, RUN_DIR } from 'homeproxy';
 
 const cfgname = 'homeproxy';
-const uci = cursor();
+const uci = cursor(getenv('HP_UCI_CONF_DIR'),getenv('HP_UCI_SAVE_DIR'));
 uci.load(cfgname);
 
 const proxy_mode = uci.get(cfgname, 'config', 'proxy_mode') || 'redirect_tproxy';

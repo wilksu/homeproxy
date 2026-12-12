@@ -7,7 +7,7 @@ import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { nodeModel, nodeDependencies } from 'node_model';
 import { policyFor, outboundReferences } from 'policy';
-import { activeProfile, coreConfig } from 'profile_model';
+import { activeProfile, coreConfig, validateProfileNodes } from 'profile_model';
 import { tailscaleEndpoint } from 'tailscale';
 import { routerInbounds, routerRules } from 'router';
 import { clashApi, nativeApi, natOptions, directOverrides } from 'config114';
@@ -17,6 +17,7 @@ const profile = activeProfile(uci);
 coreConfig(uci);
 const uciconfig = 'homeproxy';
 uci.load(uciconfig);
+validateProfileNodes(uci,profile);
 const model = nodeModel(uci);
 const proxy_mode = uci.get(uciconfig, 'config', 'proxy_mode') || 'redirect_tproxy';
 // Marks protect core-created connections in every interception backend.

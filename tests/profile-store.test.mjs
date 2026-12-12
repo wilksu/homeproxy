@@ -31,3 +31,15 @@ test('core, access and profile saves clear only their own dirty state',()=>{
  assert.equal(store.snapshot().core.proxy_mode,'tun');assert.equal(store.core().proxy_mode,'redirect_tun');
  assert.throws(()=>store.accept({error:'conflict'},null,false,true),/conflict/);assert.equal(store.coreDirty(),true);
 });
+
+test('independent replies preserve each mounted draft baseline and its expected revision',()=>{
+ const snapshot={...initial(),revisions:{core:'c1',control:'a1',active:'active1',nodes:'n1','profile:profile_a':'p1','profile:profile_b':'b1'}};
+ const store=loadProfileStore().create(snapshot);store.entry('profile_b').record.sniff='0';
+ const next={...structuredClone(snapshot),core:{proxy_mode:'tun'},control:store.access(),revisions:{...snapshot.revisions,core:'c2',control:'a2',nodes:'n2','profile:profile_b':'b2'}};
+ next.profiles[1].label='Someone else edited this';store.accept(next,null,true);
+ assert.deepEqual(store.revisionsFor({operation:'save_core'}),{core:'c1'});
+ assert.deepEqual(store.revisionsFor({operation:'save_access'}),{control:'a2'});
+ assert.deepEqual(store.revisionsFor({operation:'save_profile',id:'profile_b'}),{'profile:profile_b':'b1'});
+ assert.deepEqual(store.revisionsFor({operation:'save_profile',id:'profile_new'}),{'profile:profile_new':'absent'});
+ assert.equal(store.record('profile_b').sniff,'0');assert.equal(store.record('profile_b').label,'b');assert.equal(store.coreDirty(),false);
+});

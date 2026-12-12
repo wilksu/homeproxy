@@ -4,7 +4,7 @@ from test_generator import ROOT,UCODE
 @unittest.skipUnless(UCODE,'UCODE required')
 class FetchTests(unittest.TestCase):
  def test_explicit_download_paths(self):
-  source=(ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text();a=source.index('const proxyArgs');b=source.index('\n\t\tif (isEmpty(res))',a);body=source[a:b]
+  source=(ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text().replace('/etc/homeproxy/scripts/direct_fetch.sh','/usr/bin/env');a=source.index('const proxyArgs');b=source.index('\n\t\tif (isEmpty(res))',a);body=source[a:b]
   for proxy in ['0','1']:
    with self.subTest(proxy=proxy),socket.socket() as listener:
     listener.bind(('127.0.0.1',0));listener.listen();listener.settimeout(5);port=listener.getsockname()[1];observed=[]

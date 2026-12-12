@@ -10,6 +10,8 @@ LUCI_PKGARCH:=all
 LUCI_DEPENDS:= \
 	+sing-box \
 	+curl \
+	+flock \
+	+libcap-bin \
 	+openssl-util \
 	+bind-dig \
 	+firewall4 \

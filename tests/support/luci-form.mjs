@@ -47,7 +47,11 @@ export function createElement(tag, attrs, children) {
 		attributes: {},
 		dataset: {},
 		style: {},
-        classList:{add(){},toggle(){}},
+        classList:{
+         add(...names){const classes=new Set((node.attributes.class||'').split(/\s+/).filter(Boolean));names.forEach(name=>classes.add(name));node.attributes.class=[...classes].join(' ');},
+         contains(name){return (node.attributes.class||'').split(/\s+/).includes(name);},
+         toggle(name,force){const classes=new Set((node.attributes.class||'').split(/\s+/).filter(Boolean)),on=force??!classes.has(name);if(on)classes.add(name);else classes.delete(name);node.attributes.class=[...classes].join(' ');return on;}
+        },
 		listeners: {},
 		parentNode: null,
 		isConnected: false,

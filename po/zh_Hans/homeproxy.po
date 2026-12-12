@@ -5741,3 +5741,19 @@ msgstr "全局 · 所有方案"
 #: htdocs/luci-static/resources/homeproxy/policy_editor.js:188
 msgid "Confirm updates this draft only. Use Save current profile to persist changes."
 msgstr "确定仅更新此草稿，点击“保存当前方案”才会写入配置。"
+
+#: htdocs/luci-static/resources/view/homeproxy/client.js:143
+#: htdocs/luci-static/resources/view/homeproxy/client.js:291
+#: htdocs/luci-static/resources/homeproxy/policy_tables.js:43
+#: htdocs/luci-static/resources/homeproxy/policy_editor.js:110
+#: htdocs/luci-static/resources/homeproxy/policy_editor.js:113
+msgid "Node is missing — rebind required"
+msgstr "节点已失效，请重新绑定"
+
+#: htdocs/luci-static/resources/view/homeproxy/node.js:61
+msgid "Remove nodes used by inactive profiles?"
+msgstr "删除未启用方案使用的节点？"
+
+#: htdocs/luci-static/resources/view/homeproxy/node.js:62
+msgid "These inactive profiles will keep their original node IDs and require rebinding before activation:"
+msgstr "以下未启用方案将保留原节点 ID，启用前需要重新绑定："

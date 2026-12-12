@@ -30,7 +30,15 @@ test('native references are protected across nested routes, DNS and download cli
  const { nodeReferences } = loadNodeHelpers();
  const native = { route: { rules: [{ type: 'logical', rules: [{ outbound: 'cfg-used-out' }] }] }, dns: { servers: [{ detour: 'cfg-used-out' }] }, http_clients: [{ detour: 'cfg-used-out' }] };
  const record = { '.name': 'profile_custom', '.type': 'policy_profile', native: JSON.stringify(native) };
- assert.deepEqual(nodeReferences([record], ['used']), ['profile_custom · native']);
- assert.deepEqual(nodeReferences([record], ['unused']), []);
- assert.ok(nodeReferences([{ ...record, native: '{' }], ['unused']).length);
+ assert.deepEqual(nodeReferences([{'.name':'config',active_policy:'profile_custom'},record], ['used']), ['profile_custom · native']);
+ assert.deepEqual(nodeReferences([{'.name':'config',active_policy:'profile_custom'},record], ['unused']), []);
+ assert.ok(nodeReferences([{'.name':'config',active_policy:'profile_custom'},{ ...record, native: '{' }], ['unused']).length);
+});
+
+test('inactive profile references are advisory while active profiles and surviving node dependencies block deletion',()=>{
+ const {nodeReferences}=loadNodeHelpers();
+ const records=[{'.name':'config',active_policy:'profile_active'},{'.name':'profile_active','.type':'policy_profile',main_node:'live'},{'.name':'profile_inactive','.type':'policy_profile',label:'Travel',main_node:'gone',native:JSON.stringify({route:{final:'cfg-gone-out'}})}];
+ assert.deepEqual(nodeReferences(records,['gone']),[]);assert.ok(nodeReferences(records,['gone'],true).every(name=>name.startsWith('Travel')));
+ assert.equal(nodeReferences(records,['live']).length,1);
+ records.push({'.name':'group','.type':'node',group_nodes:['gone']});assert.equal(nodeReferences(records,['gone']).length,1);
 });

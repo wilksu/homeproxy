@@ -4,20 +4,28 @@ import { readfile, writefile } from 'fs';
 import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { emptyPolicy } from 'policy';
+import { revisions, checkRevision, checkPending } from 'config_state';
 import { catalog, activeProfile, readProfile, accessConfig, accessKeys, validateProfile, writeProfile, effectiveProfile, same, coreDefaults, coreConfig, validateCore, coreApply, profileApply } from 'profile_model';
 const u=cursor(getenv('HP_UCI_CONF_DIR'),getenv('HP_UCI_SAVE_DIR'));u.load('homeproxy');
 function runningState(){const response=connect().call('service','list',{name:'homeproxy'});if(type(response)!=='object')die('Service status unavailable');const instances=response.homeproxy?.instances;return {client:!!instances?.['sing-box-c']?.running,server:!!instances?.['sing-box-s']?.running};}
-function snapshot(){const state=runningState();let runtime=null;try{runtime=json(readfile('/var/run/homeproxy/client-profile.json'));}catch(e){}return {...catalog(u),control:accessConfig(u),core:coreConfig(u),defaults:{sniff:'1',main_node:'nil',dns_server:'https://1.1.1.1/dns-query',china_dns_server:'223.5.5.5',native:sprintf('%J',emptyPolicy())},enabled:u.get('homeproxy','config','enabled')==='1',revision:getenv('HP_CONFIG_REVISION'),running:state,runtime:state.client&&runtime?{id:runtime.id,label:runtime.label}:null};}
+function nodeLabels(){const result={};u.foreach('homeproxy','node',n=>result[n['.name']]='['+n.type+'] '+(n.label||n['.name']));return result;}
+function runtimeSnapshot(){
+ const state=runningState();let runtime=null;try{runtime=json(readfile('/var/run/homeproxy/client-profile.json'));}catch(e){}
+ return {active:activeProfile(u).id,node_labels:nodeLabels(),enabled:u.get('homeproxy','config','enabled')==='1',running:state,runtime:state.client&&runtime?{id:runtime.id,label:runtime.label}:null};
+}
+function snapshot(){return {...catalog(u),...runtimeSnapshot(),control:accessConfig(u),core:coreConfig(u),defaults:{sniff:'1',main_node:'nil',dns_server:'https://1.1.1.1/dns-query',china_dns_server:'223.5.5.5',native:sprintf('%J',emptyPolicy())},revisions:revisions(u)};}
 function uciList(key,value){if(length(value))u.set('homeproxy','control',key,value);else u.delete('homeproxy','control',key);}
 try {
  if(ARGV[0]==='refresh_runtime'){let runtime;try{runtime=json(readfile('/var/run/homeproxy/client-profile.json'));}catch(e){}const current=activeProfile(u);if(runtime&&same(effectiveProfile(runtime),effectiveProfile(current)))writefile('/var/run/homeproxy/client-profile.json',sprintf('%J',current));exit(0);}
- if(ARGV[0]==='status'){const value=snapshot();delete value.profiles;delete value.control;delete value.core;delete value.defaults;delete value.revision;print(sprintf('%J',value));exit(0);}
+ if(ARGV[0]==='status'){print(sprintf('%J',runtimeSnapshot()));exit(0);}
  if(ARGV[0]==='get'){print(sprintf('%J',snapshot()));exit(0);}
  const request=json(readfile(ARGV[1]));
- if(type(request)!=='object'||request.revision !== getenv('HP_CONFIG_REVISION'))die('Configuration changed. Reload the page before saving.');
+ if(type(request)!=='object')die('Invalid client request');
+ checkRevision(u,request);
+ checkPending(cursor(),request,cursor(getenv('HP_ORIGINAL_CONF_DIR'),getenv('HP_ORIGINAL_SAVE_DIR')));
  const before=activeProfile(u);let apply='none',lifecycle='';
  if(request.operation==='save_profile'){
-  const p=validateProfile(u,request.profile);writeProfile(u,p);
+  const p=validateProfile(u,request.profile,request.profile?.id===before.id);writeProfile(u,p);
   if(p.id===before.id)apply=profileApply(u,before,p);
  } else if(request.operation==='activate_profile'){
   let p=request.profile?validateProfile(u,request.profile):validateProfile(u,readProfile(u,request.id));

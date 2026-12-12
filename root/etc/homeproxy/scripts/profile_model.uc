@@ -52,7 +52,24 @@ export function coreConfig(uci) {
  const result={};for(let key in keys(coreDefaults))result[key]=uci.get('homeproxy','config',key) ?? coreDefaults[key];
  return validateCore(result);
 };
-export function validateProfile(uci,input) {
+export function validateProfileNodes(uci,p,policy) {
+ policy ??= nativeFor(uci,p);
+ const model=nodeModel(uci),dnsTags={};for(let server in policy.dns.servers || [])dnsTags[server.tag]=true;
+ if(p.main_node && p.main_node!=='nil')model.validate(p.main_node);
+ for(let tag in outboundReferences(policy)) {
+  if(tag==='direct-out')continue;
+  const id=tag==='main-out'?p.main_node:match(tag,/^cfg-(.+)-out$/)?.[1];
+  if(!id || id==='nil')die('Select a valid proxy node for '+tag);
+  model.validate(id);
+ }
+ for(let entry in model.entries()) {
+  const resolver=entry.node.node_domain_resolver || (entry.node.node_domain_strategy?'default-dns':null);
+  if(resolver && !dnsTags[resolver])die('Node DNS resolver is missing from native policy: '+resolver+' ('+entry.id+')');
+ }
+ return model;
+};
+export function validateProfile(uci,input,strict) {
+ strict ??= true;
  if(!object(input) || !match(input.id || '',/^(preset_[a-z_]+|profile_[a-zA-Z0-9_]{1,64})$/))die('Invalid profile ID');
  if(type(input.label) !== 'string' || !length(trim(input.label)) || length(input.label)>160)die('A profile name is required');
  if(!(input.template in templates))die('Unknown profile template');
@@ -66,7 +83,7 @@ export function validateProfile(uci,input) {
  const p={id:input.id,label:trim(input.label),template:input.template,sniff:input.sniff,main_node:input.main_node || 'nil',dns_server:input.dns_server || 'https://1.1.1.1/dns-query',china_dns_server:input.china_dns_server || '223.5.5.5',native:input.template === 'custom' ? input.native : null};
  if(type(p.sniff)!=='string' || !(p.sniff in ['0','1']))die('Invalid protocol sniffing flag');
  if(type(p.main_node)!=='string' || type(p.native)!=='string' && p.template === 'custom')die('Invalid profile content');
- const policy=nativeFor(uci,p),model=nodeModel(uci),dnsTags={},setTags={},httpTags={};
+ const policy=nativeFor(uci,p),dnsTags={},setTags={},httpTags={};
  function tagList(entries,tags){if(type(entries)!=='array' && entries !== null)die('Expected an array');for(let e in entries || []){if(!object(e)||type(e.tag)!=='string'||!length(e.tag)||tags[e.tag])die('Missing or duplicate tag');tags[e.tag]=true;}}
  tagList(policy.dns.servers,dnsTags);tagList(policy.route.rule_set,setTags);tagList(policy.http_clients,httpTags);
  function reference(value,tags,label){for(let tag in type(value)==='array'?value:[value])if(tag !== null && (type(tag)!=='string'||!tags[tag]))die('Missing '+label+': '+tag);}
@@ -76,10 +93,11 @@ export function validateProfile(uci,input) {
  for(let server in policy.dns.servers || []){resolver(server.domain_resolver);reference(server.http_client,httpTags,'HTTP client');}
  for(let client in policy.http_clients || [])resolver(client.domain_resolver);
  for(let set in policy.route.rule_set || [])reference(set.http_client,httpTags,'HTTP client');
- if(p.main_node !== 'nil')model.validate(p.main_node);
- for(let tag in outboundReferences(policy)){if(tag==='direct-out')continue;const id=tag==='main-out'?p.main_node:match(tag,/^cfg-(.+)-out$/)?.[1];if(!id||id==='nil')die('Select a valid proxy node for '+tag);model.validate(id);}
- const resolving={},resolved={},servers={};for(let server in policy.dns.servers || [])servers[server.tag]=server;
- function cycle(tag){if(resolving[tag])die('DNS resolver cycle: '+tag);if(resolved[tag])return;resolving[tag]=true;const server=servers[tag];const next=object(server?.domain_resolver)?server.domain_resolver.server:server?.domain_resolver;if(next)cycle(next);delete resolving[tag];resolved[tag]=true;}
+ // External IDs retain their spelling in inactive drafts; internal tags remain strict.
+ for(let tag in outboundReferences(policy))if(tag!=='direct-out' && tag!=='main-out' && !match(tag,/^cfg-[a-zA-Z0-9_-]+-out$/))die('Invalid outbound tag: '+tag);
+ if(strict)validateProfileNodes(uci,p,policy);
+ const resolving={},resolved={},servers={},clients={};for(let server in policy.dns.servers || [])servers[server.tag]=server;for(let client in policy.http_clients || [])clients[client.tag]=client;
+ function cycle(tag){if(resolving[tag])die('DNS resolver cycle: '+tag);if(resolved[tag])return;resolving[tag]=true;const server=servers[tag];for(let resolver in [server?.domain_resolver,clients[server?.http_client]?.domain_resolver]){const next=object(resolver)?resolver.server:resolver;if(next)cycle(next);}delete resolving[tag];resolved[tag]=true;}
  for(let tag in keys(dnsTags))cycle(tag);
  return p;
 };

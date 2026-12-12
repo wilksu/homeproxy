@@ -58,6 +58,11 @@ class GeneratorTests(unittest.TestCase):
   self.assertFalse(any(rule.get('action')=='sniff' for rule in r['route']['rules']))
   self.assertFalse(any(i['type']=='tun' for i in r['inbounds']))
   self.assertEqual(r['route']['final'],'cfg-node1-out')
+ def test_unreferenced_main_group_is_validated_without_emitting_unused_dependencies(self):
+  c=copy.deepcopy(BASE);c['profile_custom'].update(template='custom',main_node='group')
+  native=json.loads(c['profile_custom']['native']);native['route']['final']='direct-out';c['profile_custom']['native']=json.dumps(native)
+  c['group']={'.type':'node','type':'selector','group_nodes':['node1']}
+  result=self.generate(c);self.assertEqual([n['tag'] for n in result['outbounds']],['direct-out'])
  def test_proxy_and_routing_modes(self):
   for routing in ['global','gfwlist','bypass_mainland_china','proxy_mainland_china','custom']:
    for proxy in ['redirect_tproxy','redirect_tun','tun']:

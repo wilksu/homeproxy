@@ -22,7 +22,8 @@ function runSubscriptionUpdate(hash) {
 }
 
 // Shared by individual deletion and subscription bulk removal.
-function nodeReferences(sections, deleted) {
+function nodeReferences(sections, deleted, inactiveOnly = false) {
+ const active=sections.find(s=>s['.name']==='config')?.active_policy;
  const removing = new Set(deleted);
  const fields = {
   policy_profile: ['main_node'],
@@ -31,6 +32,7 @@ function nodeReferences(sections, deleted) {
  const references = [];
  for (const section of sections) {
   if (removing.has(section['.name'])) continue;
+  if(section['.type']==='policy_profile'){if((section['.name']===active)===inactiveOnly)continue;}else if(inactiveOnly)continue;
   if (section['.type'] === 'policy_profile' && section.native) {
    try {
     const visit = (value, key, parent) => {
@@ -51,6 +53,16 @@ function nodeReferences(sections, deleted) {
   }
  }
  return [...new Set(references)];
+}
+
+function confirmInactiveRemoval(sections,ids,remove) {
+ const affected=nodeReferences(sections,ids,true);
+ if(!affected.length)return remove();
+ return ui.showModal(_('Remove nodes used by inactive profiles?'),[
+  E('p',{},_('These inactive profiles will keep their original node IDs and require rebinding before activation:')),
+  E('ul',{},affected.map(label=>E('li',{},label))),
+  E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),
+   E('button',{type:'button',class:'btn cbi-button-negative',click:()=>{ui.hideModal();return remove();}},_('Delete'))])]);
 }
 
 function subscriptionMatchesNode(uciConfig, section_id, info) {
@@ -97,6 +109,8 @@ function removeNode(section_id, ev) {
 		return;
 	}
 
+	return confirmInactiveRemoval(uci.sections(config),[section_id],()=>{
+	 if(nodeReferences(uci.sections(config),[section_id]).length){ui.addNotification(null,E('p',{},_('These nodes are still referenced. Update these settings before removing them:')),'error');return;}
 	const row = ev?.currentTarget?.closest('.tr');
 	const buttons = row?.parentElement ? Array.from(row.parentElement.querySelectorAll('.cbi-button-remove')) : [];
 	const buttonIndex = buttons.indexOf(ev?.currentTarget);
@@ -117,6 +131,7 @@ function removeNode(section_id, ev) {
 			.then(() => ui.addNotification(null,
 				E('p', {}, _('Removing the node failed. The node is still present in the configuration.')),
 				'error'));
+	});
 	});
 }
 
@@ -1380,9 +1395,9 @@ return view.extend({
 				ui.addNotification(null, E('p', {}, _('These nodes are still referenced. Update these settings before removing them:') + ' ' + references.join('; ')), 'error');
 				return;
 			}
-			return this.map.save(() => {
+			return confirmInactiveRemoval(uci.sections(data[0]),subnodes,()=>this.map.save(() => {
 				for (const id of subnodes) uci.remove(data[0], id);
-			});
+			}));
 		}
 		/* Subscriptions settings end */
 

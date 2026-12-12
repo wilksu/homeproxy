@@ -6,7 +6,7 @@ from test_generator import ROOT, UCODE
 class InstanceSelectionTests(unittest.TestCase):
  def test_prepare_skips_dormant_invalid_instance(self):
   source=(ROOT/'root/etc/init.d/homeproxy').read_text()
-  prepare=source[source.index('prepare_configs_inner()'):source.index('install_configs()')]
+  prepare=source[source.index('load_homeproxy_config()'):source.index("# we don't know")]+source[source.index('prepare_configs_inner()'):source.index('install_configs()')]
   for client,server,bad,success in [('1','0','server',True),('0','1','client',True),('1','1','server',False),('1','1','client',False),('1','1','firewall',False),('unset','unset','server',False)]:
    with self.subTest(client=client,server=server,bad=bad),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp);(p/'scripts').mkdir();(p/'run').mkdir()

@@ -15,9 +15,11 @@ if [ ! -s /etc/homeproxy/api.secret ]; then
 fi
 chmod 600 /etc/homeproxy/api.secret
 
-if [ "$(uci -q get homeproxy.observability.native_api)" = 1 ] &&
-   [ "$(uci -q get homeproxy.observability.external)" = 1 ] &&
-   [ "$(uci -q get homeproxy.observability.native_dashboard)" = 1 ]; then
+runtime_uci() { uci -c "${HP_UCI_CONF_DIR:-/etc/config}" -t "${HP_UCI_SAVE_DIR:-/tmp/.uci}" "$@"; }
+
+if [ "$(runtime_uci -q get homeproxy.observability.native_api)" = 1 ] &&
+   [ "$(runtime_uci -q get homeproxy.observability.external)" = 1 ] &&
+   [ "$(runtime_uci -q get homeproxy.observability.native_dashboard)" = 1 ]; then
 	mkdir -p /etc/homeproxy/dashboard
 	chmod 755 /etc/homeproxy/dashboard
 	chown sing-box:sing-box /etc/homeproxy/dashboard

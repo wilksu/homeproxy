@@ -107,7 +107,12 @@ function open(context) {
    if (!field.required && field.type === 'choice') option.value('', _('Not set'));
    for (const [value, label] of field.choices) option.value(value, label);
    for (const value of (Array.isArray(data['f' + i]) ? data['f' + i] : [data['f' + i]]))
-    if (value && !option.keylist.includes(value)) option.value(value, value + ' · ' + _('Existing native value'));
+    if (value && !option.keylist.includes(value)) option.value(value, value + ' · ' + (policyTables.missingTag(value,labels)?_('Node is missing — rebind required'):_('Existing native value')));
+  }
+  if(policyTables.missingTag(data['f'+i],labels)) {
+   option.description=_('Node is missing — rebind required');
+   const renderFrame=option.renderFrame;
+   option.renderFrame=function(...args){const frame=renderFrame.apply(this,args);frame.classList.add('hp-missing-node');return frame;};
   }
   field.option = option;
  });

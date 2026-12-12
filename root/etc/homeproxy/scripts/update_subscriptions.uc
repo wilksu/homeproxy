@@ -142,6 +142,7 @@ function externalReferences(ids, groupHash) {
 	const references = [];
 	for (let sectionType in keys(fields)) uci.foreach(uciconfig, sectionType, cfg => {
 		if (removing[cfg['.name']]) return;
+  if (cfg['.type'] === 'policy_profile' && cfg['.name'] !== uci.get(uciconfig,'config','active_policy')) return;
 		if (cfg['.type'] === 'node' && cfg.grouphash === groupHash) return;
 		if (cfg['.type'] === 'policy_profile' && cfg.native) {
 			const native = json(cfg.native);
@@ -178,7 +179,8 @@ function main() {
 		node_cache[groupHash] = {};
 
 		const proxyArgs = via_proxy === '1' ? ['--noproxy', '', '--socks5-hostname', '127.0.0.1:' + (uci.get(uciconfig, 'infra', 'mixed_port') || '5330')] : ['--noproxy', '*'];
-		const fetched = executeCommand(join(' ', map(['/usr/bin/curl', '--fail', '--silent', '--show-error', '--location', '--proto', '=http,https', '--proto-redir', '=http,https', '--max-time', '30', '--write-out', '\n%{http_code}', '--user-agent', user_agent || 'HomeProxy', ...proxyArgs, url], shellQuote)));
+		const launcher = via_proxy === '1' ? [] : ['/etc/homeproxy/scripts/direct_fetch.sh'];
+		const fetched = executeCommand(join(' ', map([...launcher, '/usr/bin/curl', '--fail', '--silent', '--show-error', '--location', '--proto', '=http,https', '--proto-redir', '=http,https', '--max-time', '30', '--write-out', '\n%{http_code}', '--user-agent', user_agent || 'HomeProxy', ...proxyArgs, url], shellQuote)));
 		const status = match(fetched.stdout || '', /\n([0-9]{3})$/)?.[1] || '000';
 		if (fetched.truncated) {
 			log(sprintf('Subscription %s rejected: download exceeds the 512 KiB output limit; existing nodes are unchanged.', groupHash));
@@ -249,7 +251,7 @@ function main() {
 				removingSet[cfg['.name']] = true;
 			}
 		}
-		const references = length(removing) ? externalReferences(removing, groupHash) : [];
+		const references = getenv('HP_SUBSCRIPTION_PHASE') !== 'fetch' && length(removing) ? externalReferences(removing, groupHash) : [];
 		if (length(references)) {
 			node_cache[groupHash] = {};
 			log(sprintf('Subscription %s rejected: removed nodes are still referenced: %s', groupHash, join('; ', references)));

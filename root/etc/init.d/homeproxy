@@ -16,6 +16,22 @@ HP_DIR="/etc/homeproxy"
 RUN_DIR="/var/run/homeproxy"
 LOG_PATH="$RUN_DIR/homeproxy.log"
 
+# rc.common calls are serialized too; transaction callers already own this lock.
+case "${action:-}" in
+ start|stop|restart|reload|boot|shutdown|restart_core|apply_access)
+  if [ "${HP_SERVICE_LOCKED:-0}" != 1 ]; then
+   case "$action" in start|restart|reload|boot|restart_core) "$HP_DIR/scripts/ensure_resources.sh" || exit 1;; esac
+   mkdir -p "$RUN_DIR"
+   exec flock -w 5 "$RUN_DIR/service.lock" env HP_SERVICE_LOCKED=1 /etc/rc.common "$initscript" "$action" "$@"
+  fi;;
+esac
+
+# Scope the alternate directory to this load so dnsmasq/cron retain their own config.
+load_homeproxy_config() {
+ local UCI_CONFIG_DIR="${HP_UCI_CONF_DIR:-${UCI_CONFIG_DIR:-}}"
+ config_load "${HP_SHELL_CONFIG:-$CONF}"
+}
+
 # we don't know which is the default server, just take the first one
 DNSMASQ_UCI_CONFIG="$(uci -q show "dhcp.@dnsmasq[0]" | awk 'NR==1 {split($0, conf, /[.=]/); print conf[2]}')"
 if [ -f "/tmp/etc/dnsmasq.conf.$DNSMASQ_UCI_CONFIG" ]; then
@@ -30,7 +46,7 @@ log() {
 
 # Build and check candidates before touching a running service or its firewall.
 prepare_configs_inner() {
-	config_load "$CONF"
+	load_homeproxy_config
 	mkdir -p "$RUN_DIR"
 	"$HP_DIR/scripts/prepare.sh" || return 1
 	local node enabled
@@ -159,7 +175,7 @@ restart_core() (
  "$HP_DIR/scripts/ensure_resources.sh" || return 1
  HP_OUTPUT_DIR="$candidate" ucode "$HP_DIR/scripts/generate_client.uc" &&
  ucode "$HP_DIR/scripts/validate.uc" "$candidate/sing-box-c.json" || return 1
- config_load "$CONF"
+ load_homeproxy_config
  procd_kill "$CONF" sing-box-c || return 1
  attempts=0
  while procd_running "$CONF" sing-box-c; do
@@ -177,7 +193,7 @@ restart_core() (
 start_service() {
 	[ -n "$HP_PREPARED_DIR" ] || prepare_configs || return 1
 	install_configs
-	config_load "$CONF"
+	load_homeproxy_config
 
 	local proxy_mode
 	proxy_mode=$(ucode "$HP_DIR/scripts/profile_value.uc" proxy_mode) || return 1
@@ -328,7 +344,7 @@ stop_service() {
 
 	# Setup firewall
 	# Load config
-	config_load "$CONF"
+	load_homeproxy_config
 	local table_mark tproxy_mark tun_mark tun_name
 	config_get table_mark "infra" "table_mark" "100"
 	config_get tproxy_mark "infra" "tproxy_mark" "101"
@@ -366,7 +382,7 @@ stop_service() {
 
 service_stopped() {
 	# Load config
-	config_load "$CONF"
+	load_homeproxy_config
 	local tun_name
 	config_get tun_name "infra" "tun_name" "singtun0"
 

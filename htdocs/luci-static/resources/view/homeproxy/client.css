@@ -253,3 +253,7 @@
 
 #homeproxy-client .hp-dirty { display: inline-block; margin-left: .75rem; font-size: .85em; color: var(--text-color-medium, #666); }
 #homeproxy-client .hp-dirty[data-dirty="true"] { color: var(--warn-color-high, #995900); font-weight: 600; }
+
+#homeproxy-client .hp-missing-node, .hp-policy-modal .hp-missing-node { color: var(--error-color-high, #b52222); }
+#homeproxy-client .hp-missing-node .cbi-input-select, .hp-policy-modal .hp-missing-node .cbi-input-select { border-color: var(--error-color-high, #b52222); }
+#homeproxy-client .hp-missing-node[hidden] { display: none; }

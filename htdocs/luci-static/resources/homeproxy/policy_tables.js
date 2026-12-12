@@ -23,11 +23,24 @@ function valueText(value) {
  if (typeof value === 'object') return JSON.stringify(value);
  return String(value);
 }
+function missingTag(tag,labels={}) {
+ const match=typeof tag==='string' && /^cfg-(.+)-out$/.exec(tag);
+ return !!match && !Object.hasOwn(labels,match[1]);
+}
+function missingOutbounds(native,labels={}) {
+ const missing=new Set();
+ function visit(value,key,parent) {
+  if(typeof value==='string' && (['outbound','detour','download_detour'].includes(key)||key==='final'&&parent==='route')){if(missingTag(value,labels))missing.add(value);}
+  else if(Array.isArray(value))value.forEach(v=>visit(v,key,parent));
+  else if(value&&typeof value==='object')Object.entries(value).forEach(([k,v])=>visit(v,k,key));
+ }
+ visit(native);return [...missing];
+}
 function outboundName(tag, labels = {}) {
  if (tag === 'direct-out') return _('Direct') + ' · ' + tag;
  if (tag === 'main-out') return _('Selected proxy') + ' · ' + tag;
  const id = typeof tag === 'string' && /^cfg-(.+)-out$/.exec(tag);
- return id && labels[id[1]] ? labels[id[1]] + ' · ' + tag : valueText(tag);
+ return id && labels[id[1]] ? labels[id[1]] + ' · ' + tag : valueText(tag)+(missingTag(tag,labels)?' · '+_('Node is missing — rebind required'):'');
 }
 function address(server) {
  if (server.type === 'fakeip') return [server.inet4_range, server.inet6_range].filter(Boolean).join(' / ') || '—';
@@ -89,13 +102,13 @@ function render(tab, policy, labels, onView, actions) {
  const cellClass = i => model.longColumns.includes(i) ? 'hp-cell-long' : 'hp-cell-short';
  const table = E('table', { class: 'table hp-policy-table' + (actions ? ' hp-policy-editable' : ''), 'data-policy-table': tab }, [
   E('thead', {}, E('tr', { class: 'tr table-titles' }, [...model.headings.map((label, i) => E('th', { class: 'th ' + cellClass(i), scope: 'col' }, label)), E('th', { class: 'th hp-cell-short', scope: 'col' }, _('Details'))])),
-  E('tbody', {}, model.rows.length ? model.rows.map((row, index) => E('tr', { class: 'tr' }, [
+  E('tbody', {}, model.rows.length ? model.rows.map((row, index) => E('tr', { class: 'tr'+(missingOutbounds(row.native,labels).length?' hp-missing-node':'') }, [
    ...row.cells.map((value, i) => E('td', { class: 'td ' + cellClass(i) }, valueText(value))),
    E('td', { class: 'td hp-cell-short' }, rowActions(row, index))
   ])) : [E('tr', { class: 'tr' }, E('td', { class: 'td hp-empty-state', colspan: model.headings.length + 1 }, model.empty))])
  ]);
  return E('div', {}, [...(actions && actions.add !== false ? [E('div', { class: 'hp-policy-tools' }, control(tab === 'dns' ? _('Edit DNS Settings') : _('Add'), event => tab === 'dns' ? actions.settings('dns_settings', event.currentTarget) : actions.edit(tab, null, event.currentTarget)))] : []), E('div', { class: 'hp-table-scroll' }, table), ...(model.fallback ? [
-  E('div', { class: 'hp-policy-fallback' }, [E('strong', {}, model.fallback.label + ': '), E('span', {}, model.fallback.value), viewButton(model.fallback.label, model.fallback.native), ...(actions?.settings ? [control(_('Edit'), event => actions.settings(tab === 'dns_rule' ? 'dns_settings' : 'route_settings', event.currentTarget))] : [])])
+  E('div', { class: 'hp-policy-fallback'+(missingOutbounds({route:model.fallback.native},labels).length?' hp-missing-node':'') }, [E('strong', {}, model.fallback.label + ': '), E('span', {}, model.fallback.value), viewButton(model.fallback.label, model.fallback.native), ...(actions?.settings ? [control(_('Edit'), event => actions.settings(tab === 'dns_rule' ? 'dns_settings' : 'route_settings', event.currentTarget))] : [])])
  ] : [])]);
 }
 function detailTitle(key, path) {
@@ -112,7 +125,7 @@ function detailTitle(key, path) {
 function detailValue(value, labels, path = [], depth = 0) {
  if (value === null || typeof value !== 'object') {
   const key = path.at(-1);
-  if (['outbound','detour','download_detour'].includes(key) || (key === 'final' && path[0] === 'route')) return E('span', {}, outboundName(value, labels));
+  if (['outbound','detour','download_detour'].includes(key) || (key === 'final' && path[0] === 'route')) return E('span', {class:missingTag(value,labels)?'hp-missing-node':null}, outboundName(value, labels));
   if (key === 'type' || key === 'format') return E('span', {}, Object.hasOwn(typeNames, value) ? typeNames[value] : valueText(value));
   if (key === 'action') return E('span', {}, Object.hasOwn(actionNames, value) ? actionNames[value] : valueText(value));
   return E('span', {}, valueText(value));
@@ -140,4 +153,4 @@ function details(native, labels = {}) {
   E('details', {}, [E('summary', {}, _('Native JSON')), E('pre', { class: 'hp-detail-json' }, JSON.stringify(native, null, 2))])
  ]);
 }
-return baseclass.extend({ project, render, details });
+return baseclass.extend({ project, render, details, missingTag, missingOutbounds });
