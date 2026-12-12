@@ -26,17 +26,18 @@ function nodeReferences(sections, deleted) {
  const removing = new Set(deleted);
  const fields = {
   homeproxy: ['main_node'],
+  policy_profile: ['main_node'],
   node: ['group_nodes','group_default','node_detour']
  };
  const references = [];
  for (const section of sections) {
   if (removing.has(section['.name'])) continue;
-  if (section['.name'] === 'policy' && section.native) {
+  if ((section['.name'] === 'policy' || section['.type'] === 'policy_profile') && section.native) {
    try {
     const visit = (value, key, parent) => {
-     if (typeof value === 'string' && (['outbound', 'detour'].includes(key) || key === 'final' && parent === 'route')) {
+     if (typeof value === 'string' && (['outbound', 'detour', 'download_detour'].includes(key) || key === 'final' && parent === 'route')) {
       const id = value.match(/^cfg-(.+)-out$/)?.[1];
-      if (removing.has(id)) references.push('policy · native');
+      if (removing.has(id)) references.push((section.label || section['.name']) + ' · native');
      } else if (Array.isArray(value)) value.forEach(item => visit(item, key, parent));
      else if (value && typeof value === 'object') Object.entries(value).forEach(([child, item]) => visit(item, child, key));
     };
@@ -189,13 +190,15 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 			if (main_node == section_id) {
 				this.readonly = true;
 				return _('Applied');
+
 			} else {
 				this.readonly = false;
 				return _('Apply');
 			}
 		}
 		o.onclick = function(ev, section_id) {
-			uci.set(data[0], 'config', 'main_node', section_id);
+			if (this.map.readonly) return Promise.resolve();
+			uci.set(data[0], uci.get(data[0], 'config', 'active_policy') || 'config', 'main_node', section_id);
 			uci.set(data[0], 'config', 'enabled', '1');
 
 			return this.map.save(null, true).then(() => {
@@ -216,21 +219,23 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 		const current=this.section;
 		// Each validation reads the current form and UCI state. Share completed
 		// work within this call only; later edits must create fresh caches.
-		const validated=new Set();
+		const validated=new Set(), visiting=new Set(), path=[];
 		const get=(id,key)=>{
 			if(id===sid){const option=current.children.find(o=>o.option===key);const value=option?.formvalue(sid);if(value!==null && value!==undefined)return value;}
 			return uci.get(data[0],id,key);
 		};
-		function visit(id,path=[]){
-			if(path.includes(id))throw new Error(_('Circular node dependency: %s').format([...path,id].map(nodeName).join(' → ')));
+		function visit(id){
+			if(visiting.has(id))throw new Error(_('Circular node dependency: %s').format([...path,id].map(nodeName).join(' → ')));
 			if(validated.has(id))return;
+			visiting.add(id);path.push(id);
 			if(id!==sid && !uci.get(data[0],id))throw new Error(_('Missing node (%s)').format(id));
 			const n={type:get(id,'type'),detour:get(id,'node_detour'),members:get(id,'group_nodes') || [],default:get(id,'group_default')};
 			if(['selector','urltest'].includes(n.type)){
 				if(!n.members.length)throw new Error(_('Group must contain at least one member.'));
 				if(n.default && !n.members.includes(n.default))throw new Error(_('Default must be a group member.'));
 			}
-			for(const dep of [...n.members,...(n.detour?[n.detour]:[])])visit(dep,[...path,id]);
+			for(const dep of [...n.members,...(n.detour?[n.detour]:[])])visit(dep);
+			path.pop();visiting.delete(id);
 			validated.add(id);
 		}
 		try{visit(sid);return true;}catch(e){return e.message;}
@@ -1064,7 +1069,7 @@ function renderNodeSettings(section, data, features, main_node, routing_mode, no
 	o.value('', _('Use routing default'));
 	if (routing_mode === 'custom') {
 		try {
-			const policy = JSON.parse(uci.get(data[0], 'policy', 'native') || '{}');
+			const policy = JSON.parse(uci.get(data[0], uci.get(data[0], 'config', 'active_policy') || 'policy', 'native') || '{}');
 			for (const server of policy.dns?.servers || [])
 				if (server.tag) o.value(server.tag);
 		} catch (_) {}
@@ -1122,8 +1127,9 @@ return view.extend({
 
 	render(data) {
 		let m, s, o, ss, so;
-		let main_node = uci.get(data[0], 'config', 'main_node');
-		let routing_mode = uci.get(data[0], 'config', 'routing_mode');
+		let active_policy = uci.get(data[0], 'config', 'active_policy');
+		let main_node = uci.get(data[0], active_policy || 'config', 'main_node');
+		let routing_mode = uci.get(data[0], active_policy || 'config', active_policy ? 'template' : 'routing_mode');
 		let features = data[1];
 		let nodeLabels = buildNodeLabels(data[0]);
 

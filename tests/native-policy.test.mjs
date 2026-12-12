@@ -16,11 +16,11 @@ test('policy pages stay resident and the native schema validator preserves custo
   const field = map.find('_policy_' + tab);
   assert.equal(field.tabName, tab);
   assert.equal(field.deps, undefined, 'preset and custom share the same tab');
-  assert.equal(field.cfgvalue().attributes.class, 'hp-policy-workspace');
+  assert.equal(field.cfgvalue().attributes.class, 'hp-policy-panel-body');
  }
  assert.equal(map.find('native'), null);
  const validate = loadPolicyUI().validate;
- assert.equal(map.find('dns_server').retain, true);
+ assert.equal(map.find('main_node').retain, true);
  const policy = { route: { final: 'main-out', rules: [{ type: 'logical', mode: 'and', rules: [] }] }, dns: { final: 'dns', servers: [{ type: 'local', tag: 'dns' }] } };
  assert.equal(validate('policy', JSON.stringify(policy)), true);
  for (const bad of ['null', '[]', '{', JSON.stringify({ ...policy, inbounds: [] }), JSON.stringify({ route: {}, dns: {} })])

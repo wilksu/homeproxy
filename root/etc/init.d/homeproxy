@@ -4,6 +4,7 @@
 # Copyright (C) 2022-2023 ImmortalWrt.org
 
 USE_PROCD=1
+EXTRA_COMMANDS="check_client check_access apply_access"
 
 START=99
 STOP=10
@@ -94,7 +95,7 @@ prepare_configs() {
 
 install_configs() {
 	local candidate
-	for candidate in "$HP_PREPARED_DIR"/sing-box-*.json "$HP_PREPARED_DIR"/fw4_post.nft; do
+	for candidate in "$HP_PREPARED_DIR"/sing-box-*.json "$HP_PREPARED_DIR"/client-profile.json "$HP_PREPARED_DIR"/fw4_post.nft; do
 		[ -f "$candidate" ] || continue
 		chmod 600 "$candidate"
 		mv "$candidate" "$RUN_DIR/"
@@ -115,7 +116,7 @@ start_service() {
 	config_load "$CONF"
 
 	local proxy_mode
-	config_get proxy_mode "config" "proxy_mode" "redirect_tproxy"
+	proxy_mode=$(ucode "$HP_DIR/scripts/profile_value.uc" proxy_mode) || return 1
 	local native_api external_api native_dashboard
 	config_get_bool native_api observability native_api 0
 	config_get_bool external_api observability external 0
@@ -150,7 +151,7 @@ start_service() {
 
 		# DNSMasq rules
 		local ipv6_support dns_port
-		config_get_bool ipv6_support "config" "ipv6_support" "0"
+		ipv6_support=$(ucode "$HP_DIR/scripts/profile_value.uc" ipv6_support) || return 1
 		config_get dns_port "infra" "dns_port" "5333"
 		mkdir -p "$DNSMASQ_DIR"
 		echo -e "conf-dir=$DNSMASQ_DIR" > "$DNSMASQ_DIR/../dnsmasq-homeproxy.conf"
@@ -351,4 +352,54 @@ reload_service() {
 service_triggers() {
 	procd_add_reload_trigger "$CONF"
 	procd_add_interface_trigger "interface.*.up" wan /etc/init.d/$CONF reload
+}
+
+# Read-only candidate validation used by the isolated profile transaction.
+check_client() {
+ local candidate result
+ candidate=$(mktemp -d "$RUN_DIR/profile-check.XXXXXX") || return 1
+ result=0
+ "$HP_DIR/scripts/ensure_resources.sh" &&
+ HP_OUTPUT_DIR="$candidate" ucode "$HP_DIR/scripts/generate_client.uc" &&
+ ucode "$HP_DIR/scripts/validate.uc" "$candidate/sing-box-c.json" &&
+ HP_FIREWALL_RUNNING=0 check_access || result=1
+ rm -rf "$candidate"
+ rm -f "$RUN_DIR/access-candidate.nft"
+ return "$result"
+}
+
+check_access() {
+ "$HP_DIR/scripts/ensure_resources.sh" || return 1
+ mkdir -p "$RUN_DIR"
+ local candidate
+ candidate=$(mktemp "$RUN_DIR/access.XXXXXX") || return 1
+ if ! utpl -S "$HP_DIR/scripts/firewall_post.ut" > "$candidate" 2>>"$LOG_PATH"; then rm -f "$candidate"; return 1; fi
+ {
+  echo "table inet homeproxy_access_check_$$ {"
+  echo 'chain dstnat { type nat hook prerouting priority dstnat; }'
+  echo 'chain mangle_prerouting { type filter hook prerouting priority mangle; }'
+  echo 'chain mangle_output { type route hook output priority mangle; }'
+  cat "$candidate"
+  echo '}'
+ } > "$candidate.check"
+ if ! nft -c -f "$candidate.check" >>"$LOG_PATH" 2>&1; then rm -f "$candidate" "$candidate.check"; return 1; fi
+ rm -f "$candidate.check"
+ rm -f "$RUN_DIR/access-candidate.nft"
+ mv "$candidate" "$RUN_DIR/access-candidate.nft"
+}
+
+apply_access() {
+ local running
+ running=$(ubus call service list '{"name":"homeproxy"}' | jsonfilter -e '@.homeproxy.instances["sing-box-c"].running')
+ # When stopped, access changes are stored for the next explicit startup.
+ if [ "$running" != true ]; then rm -f "$RUN_DIR/access-candidate.nft"; return 0; fi
+ [ -f "$RUN_DIR/access-candidate.nft" ] || return 1
+ cp "$RUN_DIR/fw4_post.nft" "$RUN_DIR/access-before.nft" || return 1
+ mv "$RUN_DIR/access-candidate.nft" "$RUN_DIR/fw4_post.nft" || return 1
+ if ! fw4 reload >>"$LOG_PATH" 2>&1; then
+  mv "$RUN_DIR/access-before.nft" "$RUN_DIR/fw4_post.nft"
+  fw4 reload >>"$LOG_PATH" 2>&1
+  return 1
+ fi
+ rm -f "$RUN_DIR/access-before.nft"
 }

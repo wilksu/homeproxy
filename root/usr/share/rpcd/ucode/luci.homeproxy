@@ -10,6 +10,7 @@
 import { access, error, lstat, popen, readfile, writefile } from 'fs';
 import { runtime, apiRead, apiControl, apiSecret, dashboardLaunch, readLog } from 'homeproxy_runtime';
 import { installCertificate } from 'homeproxy_certificates';
+import { clientRequest } from '/etc/homeproxy/scripts/client_rpc.uc';
 import { parseShareLinks } from '/etc/homeproxy/scripts/share_links.uc';
 
 /* Kanged from ucode/luci */
@@ -51,6 +52,9 @@ function builtinFeatures() {
 }
 
 const methods = {
+ client_status: { call: () => clientRequest({operation:"status"}) },
+ client_get: { call: () => clientRequest({operation:"get"}) },
+ client_update: { args: {request:{}}, call: req => clientRequest(req.args?.request || {}) },
 	share_links_parse: {
 		args: { content: '' },
 		call: req => parseShareLinks(req.args?.content, builtinFeatures())

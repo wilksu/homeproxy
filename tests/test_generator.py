@@ -29,6 +29,7 @@ class GeneratorTests(unittest.TestCase):
     .replace("'/usr/share/homeproxy/compat.json'",repr(str(ROOT/'root/usr/share/homeproxy/compat.json'))))
    (tmp/'api.secret').write_text('0'*64)
    resource=tmp/'resources/cn-ip/current';resource.mkdir(parents=True)
+   for seed in ['geosite-gfw.srs','geosite-geolocation-cn.srs']:shutil.copy(ROOT/'root/etc/homeproxy/resources'/seed,tmp/'resources'/seed)
    source=tmp/'ip.json';source.write_text(json.dumps({'version':3,'rules':[{'ip_cidr':['192.0.2.0/24','2001:db8::/32']}]}))
    subprocess.run([CORE,'rule-set','compile','--output',str(resource/'rules.srs'),str(source)],check=True,capture_output=True)
    (resource/'addresses.json').write_text(json.dumps({'ipv4':['192.0.2.0/24'],'ipv6':['2001:db8::/32']}))
@@ -40,6 +41,16 @@ class GeneratorTests(unittest.TestCase):
    self.assertEqual(p.returncode,0,p.stderr)
    self.assertNotIn('deprecated',p.stderr.lower(),p.stderr)
    return json.loads(result.read_text())
+ def test_profile_catalog_uses_active_runtime_and_ignores_dormant_invalid_native(self):
+  c=copy.deepcopy(BASE)
+  c['config']['active_policy']='profile_active'
+  c['profile_active']={'.type':'policy_profile','label':'Active','template':'custom','main_node':'node1','core':json.dumps({'proxy_mode':'redirect','sniff':'0','log_level':'error','ipv6_support':'0'}),'native':c['policy']['native']}
+  c['profile_dormant']={'.type':'policy_profile','label':'Dormant','template':'custom','native':'{bad json','core':'{}'}
+  r=self.generate(c)
+  self.assertEqual(r['log']['level'],'error')
+  self.assertFalse(any(rule.get('action')=='sniff' for rule in r['route']['rules']))
+  self.assertFalse(any(i['type']=='tun' for i in r['inbounds']))
+  self.assertEqual(r['route']['final'],'cfg-node1-out')
  def test_proxy_and_routing_modes(self):
   for routing in ['global','gfwlist','bypass_mainland_china','proxy_mainland_china','custom']:
    for proxy in ['redirect_tproxy','redirect_tun','tun']:
@@ -182,4 +193,12 @@ class GeneratorTests(unittest.TestCase):
     r=self.generate(c);out={o['tag']:o for o in r['outbounds']};v=out['cfg-node1-out' if mode=='custom' else 'main-out']
     self.assertEqual(v['type'],'socks');self.assertEqual(v['server'],'192.0.2.1');self.assertEqual(v['detour'],'cfg-upstream-out')
     self.assertIn('cfg-upstream-out',out)
+ def test_dependency_plan_retains_required_aliases_and_omits_unused_nodes(self):
+  c=copy.deepcopy(BASE);c['config'].update(routing_mode='custom',main_node='node1')
+  p=json.loads(c['policy']['native']);p['route']['final']='main-out';p['route']['rules']=[{'domain':['example.invalid'],'action':'route','outbound':'cfg-group1-out'}];c['policy']['native']=json.dumps(p)
+  c['group1']={'.type':'node','type':'selector','group_nodes':['node1']}
+  c['unused']={'.type':'node','type':'socks','address':'192.0.2.99','port':'1080'}
+  result=self.generate(c);tags=[o['tag'] for o in result['outbounds']]
+  self.assertEqual(len(tags),len(set(tags)));self.assertEqual(set(tags),{'direct-out','main-out','cfg-node1-out','cfg-group1-out'})
+  self.assertLess(tags.index('cfg-node1-out'),tags.index('cfg-group1-out'))
 if __name__=='__main__':unittest.main()

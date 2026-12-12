@@ -45,6 +45,7 @@ class ShareLinkProbe:
    if rpc:
     source=(ROOT/'root/usr/share/rpcd/ucode/luci.homeproxy').read_text().replace(
      "'/etc/homeproxy/scripts/share_links.uc'",json.dumps(str(mods/'share_links.uc')))
+    source = source.replace("'/etc/homeproxy/scripts/client_rpc.uc'", json.dumps(str(ROOT/'root/etc/homeproxy/scripts/client_rpc.uc')))
     source=source.removeprefix('#!/usr/bin/ucode\n');prefix=''
     source=source.replace("return { 'luci.homeproxy': methods };",'')
     code=source+"\nbuiltinFeatures=()=>("+json.dumps(features)+");\nprint(sprintf('%J',methods.share_links_parse.call({args:{content:readfile("+json.dumps(str(path/'input'))+")}})));"

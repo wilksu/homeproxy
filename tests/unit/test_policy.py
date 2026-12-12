@@ -19,7 +19,7 @@ class PolicyTests(unittest.TestCase):
     self.assertTrue(p['dns']['reverse_mapping'])
     remote=[r for r in p['route']['rule_set'] if r['type']=='remote']
     self.assertEqual(len(remote),0 if profile=='global' else 1)
-    for r in remote:self.assertEqual(r['format'],'binary');self.assertEqual(r['http_client'],'rule-download')
+    for r in remote:self.assertEqual(r['format'],'binary');self.assertEqual(r['http_client'],'rule-download');self.assertTrue(r['initial_path'].endswith('.srs'))
     if remote:self.assertEqual(p['http_clients'][0]['detour'],'main-out')
     local=[r for r in p['route']['rule_set'] if r['type']=='local']
     self.assertEqual(bool(local),profile in ['bypass_mainland_china','proxy_mainland_china'])

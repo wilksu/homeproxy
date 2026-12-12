@@ -8,7 +8,7 @@
  */
 import fs from 'node:fs';
 
-import { loadPolicyUI, loadPolicyTables, loadPolicyDraft, loadPolicyEditor } from './policy-ui.mjs';
+import { loadPolicyUI, loadPolicyTables, loadPolicyDraft, loadPolicyEditor, loadProfileStore, loadPolicyTransfer } from './policy-ui.mjs';
 import { createElement } from './luci-form.mjs';
 
 /* LuCI installs these on String.prototype from luci.js. */
@@ -80,6 +80,8 @@ export class Recorder {
 		const created = this.child(typeof option === 'string' ? option : `field:${title}`);
 
 		/* Section flavoured options expose the subsection the view configures. */
+		created.option=option;
+		created.widget=widget;
 		created.subsection = created.child(`subsection:${option ?? title}`);
 		return created;
 	}
@@ -107,6 +109,7 @@ export class Recorder {
 		return undefined;
 	}
 
+	renderFrame() { return createElement('div', {class:'cbi-value'}); }
 	render() { return Promise.resolve(createElement('div', { class: 'cbi-section' })); }
 	renderUCISection() { return Promise.resolve(createElement('div')); }
 	checkDepends() {}
@@ -168,15 +171,35 @@ export function uciFixture(sections) {
 	};
 }
 
-export function loadClientView({ hp, uci, features, hosts = {}, service = () => Promise.resolve({}), pollCallbacks = [], editor } = {}) {
+export function loadClientView({ hp, uci, features, hosts = {}, catalog, update, service = () => Promise.resolve({}), pollCallbacks = [], editor, preview, uiOverrides = {} } = {}) {
 	const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/client.js', 'utf8');
+    hp.getBuiltinFeatures=()=>Promise.resolve(features);
 	class RecordingMap extends Recorder {
 		constructor(...args) { super(...args); this.data = uci; }
 		parse() { return Promise.resolve(); }
 		save() { return this.parse().then(() => uci.save()); }
 		reset() { return Promise.resolve(); }
 	}
-	const classes = {
+	class RecordingJSONMap extends RecordingMap {
+        constructor(data) { super('homeproxy'); this.values=structuredClone(data); this.config='json'; }
+        section(...args) {
+            const section=super.section(...args), id=args[1];
+            const original=section.option.bind(section);
+            section.option=(widget,key,title)=>{const field=original(widget,key,title);field.formvalue=()=>this.values[id]?.[key];return field;};
+            return section;
+        }
+        async render() {
+            this.root=createElement('div',{class:'cbi-map'});
+            for(const section of this.children) for(const field of section.children) if(field.cfgvalue) this.root.appendChild(field.cfgvalue());
+            return this.root;
+        }
+    }
+    const defaultCatalog=()=>{
+        const template=uci.get('homeproxy','config','routing_mode')||'global';
+        return {profiles:[{id:'test_profile',label:'Test profile',template,main_node:uci.get('homeproxy','config','main_node')||'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',core:{proxy_mode:'redirect_tproxy',ipv6_support:'1',bind_interface:'',sniff:'1',log_level:'warn',tcpip_stack:'system',udp_mapping:'endpoint_independent',udp_filtering:'endpoint_independent',udp_timeout:'300',udp_nat_max:'0'},native:template==='custom'?(uci.get('homeproxy','policy','native')||JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns'}})):null}],active:'test_profile',enabled:true,revision:'revision',control:{},running:{client:true,server:false},runtime:{id:'test_profile',label:'Test profile'}};
+    };
+    const classes = {
+        JSONMap: RecordingJSONMap,
 		Map: RecordingMap,
 		NamedSection: Recorder,
 		TypedSection: Recorder,
@@ -202,7 +225,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, service = () => 
 		fs: { read: () => Promise.resolve(''), list: () => Promise.resolve([]), lines: () => Promise.resolve('') },
 		network: { getHostHints: () => Promise.resolve({ hosts }), list: () => Promise.resolve([]), getCMask: () => 24 },
 		poll: { add: (callback, interval) => pollCallbacks.push({ callback, interval }) },
-		rpc: { declare: definition => definition.object === 'service' ? service : () => Promise.resolve({}) },
+		rpc: { declare: definition => definition.object === 'service' ? service : definition.method==='client_get' ? ()=>Promise.resolve(catalog||defaultCatalog()) : definition.method==='client_update' ? update||(()=>Promise.resolve({error:'unexpected save'})) : definition.method==='client_status' ? ()=>Promise.resolve(service()).then(response=>({running:{client:response?.homeproxy?.instances?.['sing-box-c']?.running===true}})) : definition.method==='access' ? ()=>Promise.resolve(true) : definition.method==='policy_get' && preview ? preview : ()=>Promise.resolve({}) },
 		uci,
 		ui: {
 			addNotification: () => {},
@@ -210,7 +233,8 @@ export function loadClientView({ hp, uci, features, hosts = {}, service = () => 
 			showModal: () => {},
 			hideModal: () => {},
 			createHandlerFn: (self, name, ...pre) => (...args) => self[name]?.(...pre, ...args),
-			inputConfirm: () => true
+			inputConfirm: () => true, ...uiOverrides,
+            showModal: (title,nodes,classname)=>{if(classname&&/\s/.test(classname))throw new Error("LuCI modal class must be one DOM token");return uiOverrides.showModal?.(title,nodes,classname); }
 		},
 		validation: { types: new Proxy({}, { get: () => () => true }) },
 		view: { extend: definition => definition },
@@ -221,7 +245,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, service = () => 
 			renderSystemRulesHelp: () => createElement('div')
 		},
 		widgets: new Proxy({}, { get: () => Recorder }),
-		hp, policyUI: loadPolicyUI(), policyTables: loadPolicyTables(), policyDraft: loadPolicyDraft(), policyEditor: editor || loadPolicyEditor(),
+		profileStore: loadProfileStore(), policyTransfer: loadPolicyTransfer(), hp, policyUI: loadPolicyUI(), policyTables: loadPolicyTables(), policyDraft: loadPolicyDraft(), policyEditor: editor || loadPolicyEditor(),
 		L: {
 			env: {}, resource: path => '/luci-static/resources/' + path,
 			url: path => '/cgi-bin/luci/' + path,
@@ -237,6 +261,8 @@ export function loadClientView({ hp, uci, features, hosts = {}, service = () => 
 		window: { addEventListener: () => {} },
 		confirm: () => true
 	};
+ scope.policyTransfer=loadPolicyTransfer({ui:scope.ui});
+ if(!editor)scope.policyEditor=loadPolicyEditor({form:scope.form,ui:scope.ui,hp});
 	const names = Object.keys(scope);
 	const definition = new Function(...names, source)(...names.map(name => scope[name]));
 
@@ -246,13 +272,15 @@ export function loadClientView({ hp, uci, features, hosts = {}, service = () => 
 /** Build the client page form and return its recording root map element. */
 export async function renderClientForm({ definition, features }, config, hosts = {}, catalog = {}, service = null) {
 	Recorder.instances.length = 0;
-	const rendered = await definition.render([config, features, { hosts }, service]);
+	const loaded=await definition.load();
+	const rendered = await definition.render([config, features, { hosts }, service?.profiles?service:loaded[3],true]);
 
-	const map = Recorder.instances.find(instance => instance.name === 'homeproxy');
+	const map = Recorder.instances.find(instance => instance.hpRole === 'profile');
 
 	if (!map)
 		throw new Error('the client view did not build a map named homeproxy');
 
 	map.rendered = rendered;
+    map.access=Recorder.instances.find(instance=>instance.hpRole==='access');
 	return map;
 }

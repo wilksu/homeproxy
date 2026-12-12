@@ -22,6 +22,8 @@
 					"runtime",
 					"log_read",
 					"policy_get",
+					"client_get",
+					"client_status",
 					"singbox_get_features",
 					"resources_get_version",
 					"connection_check"
@@ -48,6 +50,7 @@
 					"api_control",
 					"dashboard_launch",
 					"share_links_parse",
+					"client_update",
 					"api_secret",
 					"certificate_write",
 					"log_clean",

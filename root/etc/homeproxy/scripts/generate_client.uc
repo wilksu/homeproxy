@@ -5,13 +5,16 @@
 import { writefile } from 'fs';
 import { cursor } from 'uci';
 import { connect } from 'ubus';
-import { nodeModel } from 'node_model';
-import { policyFor } from 'policy';
+import { nodeModel, nodeDependencies } from 'node_model';
+import { policyFor, outboundReferences } from 'policy';
+import { activeProfile, effectiveCursor } from 'profile_model';
 import { tailscaleEndpoint } from 'tailscale';
 import { routerInbounds, routerRules } from 'router';
 import { clashApi, nativeApi, natOptions, directOverrides } from 'config114';
 import { isEmpty, strToBool, strToInt, strToTime, removeBlankAttrs, RUN_DIR } from 'homeproxy';
-const uci = cursor(getenv('HP_UCI_CONF_DIR') || '/etc/config', getenv('HP_UCI_SAVE_DIR') || '/tmp/.uci');
+const baseUCI = cursor(getenv('HP_UCI_CONF_DIR') || '/etc/config', getenv('HP_UCI_SAVE_DIR') || '/tmp/.uci');
+const profile = activeProfile(baseUCI);
+const uci = effectiveCursor(baseUCI, profile);
 const uciconfig = 'homeproxy';
 uci.load(uciconfig);
 const model = nodeModel(uci);
@@ -243,40 +246,32 @@ if (bound) {
 }
 config.outbounds = [{ type: 'direct', tag: 'direct-out', routing_mark: int(self_mark) }];
 config.endpoints = [];
-const loaded = {};
-function includeNode(id, tag) {
- const actual = tag || 'cfg-' + id + '-out';
- if (loaded[actual]) return;
- const node = model.validate(id);
- loaded[actual] = true;
- for (let dep in [...(node.group_nodes || []), ...(node.node_detour ? [node.node_detour] : [])]) includeNode(dep);
- const endpoint = node.type in ['wireguard', 'tailscale'];
- const object = removeBlankAttrs(endpoint ? generate_endpoint(node) : generate_outbound(node));
- object.tag = actual;
- push(endpoint ? config.endpoints : config.outbounds, object);
+const bindings = {}, needed = {};
+for (let tag in outboundReferences(config)) {
+ if (tag === 'direct-out') continue;
+ const id = tag === 'main-out' ? uci.get(uciconfig, 'config', 'main_node') : match(tag, /^cfg-(.+)-out$/)?.[1];
+ if (!id || id === 'nil') die('Select a valid proxy node for ' + tag);
+ bindings[tag] = id;
+ model.validate(id);
+ if (tag !== 'main-out') needed[id] = true;
 }
-const references = {};
-function referencesIn(value, key, parent) {
- if (type(value) === 'string' && (key in ['outbound', 'detour'] || key === 'final' && parent === 'route')) {
-  if (value === 'main-out') references[value] = true;
-  const id = match(value, /^cfg-(.+)-out$/)?.[1];
-  if (id) references[value] = id;
- } else if (type(value) === 'array') {
-  for (let item in value) referencesIn(item, key, parent);
- } else if (type(value) === 'object') {
-  for (let child in keys(value)) referencesIn(value[child], child, key);
+const nodes = model.entries();
+for (let entry in nodes) for (let dep in nodeDependencies(entry.node)) needed[dep] = true;
+for (let entry in nodes) {
+ const tags = [];
+ if (needed[entry.id]) push(tags, 'cfg-' + entry.id + '-out');
+ if (bindings['main-out'] === entry.id) push(tags, 'main-out');
+ for (let tag in tags) {
+  const endpoint = entry.node.type in ['wireguard', 'tailscale'];
+  const object = removeBlankAttrs(endpoint ? generate_endpoint(entry.node) : generate_outbound(entry.node));
+  object.tag = tag;
+  push(endpoint ? config.endpoints : config.outbounds, object);
  }
 }
-referencesIn(config);
-if (references['main-out']) {
- const main = uci.get(uciconfig, 'config', 'main_node');
- if (!main || main === 'nil') die('Select a proxy node for main-out');
- includeNode(main, 'main-out');
-}
-for (let tag in keys(references)) if (tag !== 'main-out') includeNode(references[tag]);
+const dnsTags = {};for (let server in config.dns.servers || []) dnsTags[server.tag] = true;
 for (let outbound in [...config.outbounds, ...config.endpoints]) {
  const resolver = outbound.domain_resolver?.server;
- if (resolver && !length(filter(config.dns.servers || [], server => server.tag === resolver)))
+ if (resolver && !dnsTags[resolver])
   die('Node DNS resolver is missing from native policy: ' + resolver);
 }
 if (!length(config.endpoints)) delete config.endpoints;
@@ -300,3 +295,5 @@ system('mkdir -p ' + outputDir);
 // Native policy fields, including false, empty arrays and nested logical rules,
 // are preserved verbatim. Only generated node objects are normalized.
 writefile(outputDir + '/sing-box-c.json', sprintf('%.J\n', config));
+
+writefile(outputDir + '/client-profile.json', sprintf('%.J\n', profile));

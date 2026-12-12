@@ -47,26 +47,6 @@ test('native text buffers check syntax and references without mutating drafts; c
  current=true;h.button('Format JSON').attributes.click();h.button('Confirm').attributes.click();assert.deepEqual(m.read(),changed);assert.equal(h.modal.isConnected,false);
  h.editor.openJSON({...context,readonly:true});assert.equal(h.button('Confirm'),undefined);assert.equal(h.textarea().attributes.readonly,'');
 });
-test('preset previews use the supplied unsaved DNS parameters and require explicit confirmation before replacing drafts', async () => {
- const h=dialogHarness(),m=draft.create(JSON.stringify(baseline()));const before=m.read(),calls=[];let committed=0;
- const preset=baseline();preset.route.rules=[];
- const context={model:m,labels:{},profileNames:{bypass_mainland_china:'Bypass',custom:'Custom'},parameters:()=>({dns_server:'8.8.8.8',china_dns_server:'119.29.29.29'}),getPreset:async(...args)=>{calls.push(args);return {policy:preset};},isCustom:()=>true,onCommit:()=>committed++,snapshot:before};
- h.editor.openOperations(context);await h.button('Import preset').attributes.click();assert.deepEqual(calls[0],['bypass_mainland_china',{dns_server:'8.8.8.8',china_dns_server:'119.29.29.29'}]);assert.deepEqual(m.read(),before);
- h.button('Cancel').attributes.click();assert.deepEqual(m.read(),before);
- h.editor.openOperations(context);await h.button('Import preset').attributes.click();h.button('Replace draft').attributes.click();assert.deepEqual(m.read(),preset);assert.equal(committed,1);
- m.settings([{path:['dns','cache_capacity'],value:128}]);h.editor.openOperations(context);h.button('Undo preset import').attributes.click();assert.match(h.text(),/discards edits made after/);h.button('Cancel').attributes.click();assert.equal(m.read().dns.cache_capacity,128);
- h.editor.openOperations(context);h.button('Undo preset import').attributes.click();h.button('Confirm').attributes.click();assert.deepEqual(m.read(),before);assert.equal(committed,2);
-});
-test('closed and stale preset previews cannot reopen dialogs or modify policy', async () => {
- for(const close of [true,false]){
-  const h=dialogHarness(),m=draft.create(JSON.stringify(baseline()));let resolve;
-  const context={model:m,labels:{},profileNames:{bypass_mainland_china:'Bypass'},parameters:()=>({}),getPreset:()=>new Promise(done=>resolve=done),isCustom:()=>true,onCommit(){},snapshot:m.read()};
-  h.editor.openOperations(context);const pending=h.button('Import preset').attributes.click();
-  if(close)h.button('Close').attributes.click();else m.settings([{path:['dns','cache_capacity'],value:128}]);
-  resolve({policy:baseline()});await pending;
-  assert.equal(h.button('Replace draft'),undefined);assert.equal(m.hasImportUndo(),false);
- }
-});
 test('native detail lists have item headings, separate global settings, and compact accessible sort controls', () => {
  const tables=loadPolicyTables(),p=baseline();p.dns.servers.push({type:'local',tag:'b'});
  const before=JSON.stringify(p),view=tables.details(p),text=view.all().map(n=>n.text||'').join(' ');

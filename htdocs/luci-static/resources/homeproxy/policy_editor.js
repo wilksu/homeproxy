@@ -129,7 +129,7 @@ function open(context) {
    finally { confirm.disabled = false; }
   } }, _('Confirm'));
   ui.showModal((index == null && !settings ? _('Add') + ' · ' : _('Edit') + ' · ') + titles[kind], [
-   E('div', { class: 'hp-policy-editor' }, [E('p', {}, _('Confirm updates this draft only. Use the page Save button to persist changes.')),
+   E('div', { class: 'hp-policy-editor' }, [E('p', {}, _('Confirm updates this draft only. Use Save profile to persist changes.')),
     ...(original.type === 'logical' || (original.type && !['default','udp','tcp','tls','https','local','fakeip','remote'].includes(original.type)) ? [E('p', {}, _('Advanced conditions and fields are preserved.'))] : []),
     node, error, ...(!settings ? [E('button', { type: 'button', class: 'btn', click: async () => {
      try {
@@ -185,71 +185,10 @@ function openJSON(context) {
   catch (error) { status.dataset.state = 'invalid'; status.textContent = error.message; confirm.disabled = true; }
  } }, _('Format JSON'));
  ui.showModal(title, [E('div', { class: 'hp-policy-editor hp-native-editor' }, [
-  E('p', {}, readonly ? _('This policy is read only.') : _('Confirm updates this draft only. Use the page Save button to persist changes.')),
+  E('p', {}, readonly ? _('This policy is read only.') : _('Confirm updates this draft only. Use Save profile to persist changes.')),
   E('label', { for: 'hp-native-content', class: 'hp-native-label' }, _('Native JSON')), textarea,
   ...(readonly ? [] : [status, E('div', { class: 'hp-policy-tools' }, format)])
  ]), E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: close }, readonly ? _('Close') : _('Cancel')), ...(readonly ? [] : [confirm])])], 'hp-policy-modal');
  inspect();
 }
-function openOperations(context) {
- const { model, labels, profileNames, parameters, getPreset, isCustom, onCommit, origin, snapshot } = context;
- let closed = false;
- const close = () => { closed = true; ui.hideModal(); origin?.focus(); };
- const custom = isCustom(), revision = model?.revision();
- const current = () => isCustom() && model?.revision() === revision;
- const status = E('p', { class: 'hp-editor-error', role: 'alert' });
- const native = E('button', { type: 'button', class: 'btn', click: () => {
-  closed = true;
-  openJSON({ title: custom ? _('Edit native policy') : _('View native policy'), source: JSON.stringify(custom ? model.read() : snapshot, null, 2), readonly: !custom,
-   origin, isCurrent: current, check: value => model.check(value), commit: value => { model.replace(value); onCommit(); } });
- } }, custom ? _('View / edit native JSON') : _('View native policy'));
- const content = [E('p', {}, custom ? _('Policy operations change the draft only. Save the page to persist changes.') : _('Switch to Custom policy to edit or import a preset.')), native];
- if (custom) {
-  const select = E('select', { class: 'cbi-input-select', id: 'hp-import-profile' }, Object.entries(profileNames).filter(([id]) => id !== 'custom').map(([id, name]) => E('option', { value: id }, name)));
-  select.value = 'bypass_mainland_china';
-  const load = E('button', { type: 'button', class: 'btn', click: async () => {
-   const profile = select.value; load.disabled = true; select.disabled = true; status.textContent = _('Loading policy preview…');
-   try {
-    const result = await getPreset(profile, parameters());
-    if (closed || !host.isConnected) return;
-    if (!current()) throw new Error(_('The policy changed. Reopen this editor.'));
-    if (!result?.policy || result.error) throw new Error(result?.error || _('Unable to load policy. Reload the page.'));
-    const candidate = policyDraft.clone(result.policy); model.check(candidate); closed = true;
-    const error = E('p', { class: 'hp-editor-error', role: 'alert' });
-    ui.showModal(_('Confirm preset import') + ' · ' + profileNames[profile], [
-     E('p', {}, _('This replaces the entire custom draft, including DNS and HTTP clients. You can undo the latest import before saving.')),
-     policyTables.details(candidate, labels), error,
-     E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: () => { ui.hideModal(); origin?.focus(); } }, _('Cancel')),
-      E('button', { type: 'button', class: 'btn cbi-button-action', click: () => {
-       try {
-        if (!current()) throw new Error(_('The policy changed. Reopen this editor.'));
-        model.importPreset(candidate); onCommit(); ui.hideModal(); origin?.focus();
-       } catch (failure) { error.textContent = failure.message; }
-      } }, _('Replace draft'))])
-    ], 'hp-policy-modal');
-   } catch (error) { if (!closed) status.textContent = error.message; }
-   finally { if (!closed) { load.disabled = false; select.disabled = false; } }
-  } }, _('Import preset'));
-  content.push(E('hr'), E('label', { for: 'hp-import-profile' }, _('Preset template')),
-   E('div', { class: 'hp-policy-toolbar' }, [select, load]), E('p', {}, _('The preview uses the current unsaved proxy and direct DNS addresses.')));
-  const undo = E('button', { type: 'button', class: 'btn', disabled: model.hasImportUndo() ? null : '', click: () => {
-   if (!model.hasImportUndo()) return;
-   closed = true;
-   const error = E('p', { class: 'hp-editor-error', role: 'alert' });
-   ui.showModal(_('Undo preset import'), [E('p', {}, model.changedSinceImport() ? _('This also discards edits made after the import and restores the draft from before it.') : _('Restore the draft from before the latest preset import?')), error,
-    E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: () => { ui.hideModal(); origin?.focus(); } }, _('Cancel')),
-     E('button', { type: 'button', class: 'btn cbi-button-action', click: () => {
-      try {
-       if (!current()) throw new Error(_('The policy changed. Reopen this editor.'));
-       model.undoImport(); onCommit(); ui.hideModal(); origin?.focus();
-      } catch (failure) { error.textContent = failure.message; }
-     } }, _('Confirm'))])], 'hp-policy-modal');
-  } }, _('Undo preset import'));
-  content.push(undo);
- }
- const host = E('div', { class: 'hp-policy-editor' }, [...content, status]);
- ui.showModal(_('Policy operations'), [host, E('div', { class: 'right' }, E('button', { type: 'button', class: 'btn', click: close }, _('Close')))], 'hp-policy-modal');
-}
-
-return baseclass.extend({ descriptors, encode, decode, changes, defaultRow, open, openJSON, openOperations });
-
+return baseclass.extend({ descriptors, encode, decode, changes, defaultRow, open, openJSON });

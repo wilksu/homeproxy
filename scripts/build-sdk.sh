@@ -7,6 +7,7 @@ source_dir="$(cd "$(dirname "$0")/.." && pwd)"
 sdk_dir="${1:?Usage: build-sdk.sh /path/to/disposable-sdk}"
 sdk_dir="$(cd "$sdk_dir" && pwd)"
 [ -f "$sdk_dir/include/toplevel.mk" ] || { echo 'Not an OpenWrt SDK' >&2; exit 1; }
+python3 "$source_dir/scripts/rule-seeds.py" verify
 cd "$sdk_dir"
 # The SDK's feed configuration identifies its compatible branches/revisions.
 ./scripts/feeds update -a

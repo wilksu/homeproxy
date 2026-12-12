@@ -1,10 +1,13 @@
 #!/usr/bin/utpl -S
 {%-
 import { readfile } from 'fs';
+import { effectiveCursor } from '/etc/homeproxy/scripts/profile_model.uc';
 import { cursor } from 'uci';
 import { policyFor } from '/etc/homeproxy/scripts/policy.uc';
 const fw4 = require('fw4');
-const uci = cursor();
+const running = getenv('HP_FIREWALL_RUNNING') === '1' ? json(readfile('/var/run/homeproxy/client-profile.json')) : null;
+if(getenv('HP_FIREWALL_RUNNING') === '1' && !running)die('Running profile snapshot is unavailable');
+const uci = effectiveCursor(cursor(getenv('HP_UCI_CONF_DIR'),getenv('HP_UCI_SAVE_DIR')), running);
 uci.load('homeproxy');
 const get = (section, key, fallback) => uci.get('homeproxy', section, key) ?? fallback;
 const mode = get('config', 'proxy_mode', 'redirect_tproxy');

@@ -50,23 +50,25 @@ test('flat form adapters generate patches only for changed fields and preserve o
  values[1]='';const changed=draft.patch(original,editor.changes(fields,values,initial,original));assert.equal(Object.hasOwn(changed,'invert'),false);assert.equal(changed.future,0);
  const native=baseline();editor.descriptors('dns_settings',native,native,{});assert.deepEqual(native,baseline());
 });
-test('draft model remains detached until parent Save and remains editable after save failure', async () => {
- const original=JSON.stringify(baseline(),null,2);
+test('draft model remains detached until successful profile RPC and remains editable after save failure', async()=>{
+ const original=JSON.stringify(baseline());
  const uci=uciFixture([{'.name':'config','.type':'homeproxy',routing_mode:'custom'},{'.name':'policy','.type':'homeproxy',native:original}]);
- const {hp}=loadHomeproxy({uci});let context,saves=0;uci.save=()=>{saves++;return saves===1?Promise.reject(new Error('save failed')):Promise.resolve();};
- const view=loadClientView({uci,hp,features:{},editor:{open:async value=>{context=value;}}});
+ const {hp}=loadHomeproxy({uci});let context,saves=0;
+ const view=loadClientView({uci,hp,features:{},editor:{open:async value=>{context=value;}},update:async request=>{
+  saves++;if(saves===1)return {error:'save failed'};
+  return {profiles:[request.profile],active:request.profile.id,revision:'revision2',control:{},enabled:true,running:{client:true}};
+ }});
  const map=await renderClientForm(view,'homeproxy');
- for(const field of map.children[0].children)if(field.option)field.formvalue=()=>uci.get('homeproxy','config',field.option);
- map.find('_policy_routing_rule').cfgvalue();
- const activate=()=>map.rendered.listeners['cbi-tab-active'][0]({target:{getAttribute:()=> 'routing_rule'}});
- activate();const panel=map.find('_policy_routing_rule').cfgvalue();activate();
- const button=panel.all().find(n=>n.tag==='button'&&n.children.some(t=>t.text==='Edit'));button.attributes.click({currentTarget:button});
+ const panel=map.root;
+ const button=panel.all().find(n=>n.tag==='button'&&n.children.some(t=>t.text==='Edit'));await button.attributes.click({currentTarget:button});
  context.model.edit('routing_rule',0,[{path:['outbound'],value:'direct-out'}]);context.onCommit();
- assert.equal(uci.get('homeproxy','policy','native'),original,'modal confirmation must not stage UCI');
- await assert.rejects(map.save(),/save failed/);assert.equal(context.model.dirty(),true);
- context.model.edit('routing_rule',0,[{path:['outbound'],value:'main-out'}]);context.model.settings([{path:['dns','cache_capacity'],value:128}]);context.onCommit();
- await map.save();assert.equal(context.model.dirty(),false);assert.equal(JSON.parse(uci.get('homeproxy','policy','native')).dns.cache_capacity,128);
- const saved=context.model.read();context.model.edit('routing_rule',0,[{path:['outbound'],value:'direct-out'}]);context.model.importPreset(saved);assert.equal(context.model.dirty(),false);assert.equal(context.model.hasImportUndo(),true);await map.save();assert.equal(context.model.hasImportUndo(),false,'successful no-op page Save clears import undo');
+ assert.equal(uci.get('homeproxy','policy','native'),original);
+ const save=map.rendered.all().find(n=>n.tag==='button'&&n.textContent==='Save and activate');
+ assert.ok(save);await save.attributes.click();assert.equal(context.model.dirty(),true);
+ context.model.settings([{path:['dns','cache_capacity'],value:128}]);context.onCommit();
+ await save.attributes.click();assert.equal(context.model.dirty(),false);
+ assert.equal(uci.get('homeproxy','policy','native'),original,'profile RPC owns persistence; generic UCI is untouched');
+ context.model.settings([{path:['dns','cache_capacity'],value:256}]);context.onCommit();await save.attributes.click();assert.equal(context.model.dirty(),false,'editing remains wired after successful save');
 });
 test('JSONMap modals render empty rule-set choices, cancel without edits and confirm into memory only', async () => {
  const {createElement}=await import('./support/luci-form.mjs');

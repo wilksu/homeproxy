@@ -75,7 +75,7 @@ export function runtime(instance) {
 	const uci = cursor(), names = {};
 	for (let kind in ['node', 'server'])
 		uci.foreach('homeproxy', kind, (s) => { names[s['.name']] = s.label || s['.name']; });
-	names['main-out'] = names[uci.get('homeproxy', 'config', 'main_node')];
+	names['main-out'] = names[uci.get('homeproxy', uci.get('homeproxy', 'config', 'active_policy') || 'config', 'main_node')];
 	const service = connect().call('service', 'list', { name: 'homeproxy' });
 	return {
 		expected: compat.core_version,

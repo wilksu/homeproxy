@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "file": "cn.srs",
+      "repository": "1715173329/IPCIDR-CHINA",
+      "ref": "rule-set",
+      "source_file": "cn.srs",
+      "sha256": "b48e3d8ead25ac829a5afd3380f314662abb0de8ab0643be7e86facc97e3071b",
+      "bytes": 20311
+    },
+    {
+      "file": "geosite-gfw.srs",
+      "repository": "2dust/sing-box-rules",
+      "ref": "rule-set-geosite",
+      "source_file": "geosite-gfw.srs",
+      "commit": "c66b08c20c0fba8e51173fdc22d94d9a4050ab41",
+      "sha256": "5ac5a0418c8ccd10742a30ac424f8f2917eb7681e17c8b7c37d07dcf2a320df3",
+      "bytes": 32741
+    },
+    {
+      "file": "geosite-geolocation-cn.srs",
+      "repository": "2dust/sing-box-rules",
+      "ref": "rule-set-geosite",
+      "source_file": "geosite-geolocation-cn.srs",
+      "commit": "c66b08c20c0fba8e51173fdc22d94d9a4050ab41",
+      "sha256": "a97720df99b429bbcaf758ecf9aaee1de9c76e03afa9a2a4dee6ae13fe848c54",
+      "bytes": 32803
+    }
+  ]
+}

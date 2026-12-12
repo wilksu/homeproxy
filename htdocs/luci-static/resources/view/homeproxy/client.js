@@ -10,11 +10,16 @@
 'require homeproxy.policy_tables as policyTables';
 'require homeproxy.policy_draft as policyDraft';
 'require homeproxy.policy_editor as policyEditor';
+'require homeproxy.profile_store as profileStore';
+'require homeproxy.policy_transfer as policyTransfer';
 'require view';
 'require homeproxy as hp';
 'require tools.widgets as widgets';
 
-const getServiceList = rpc.declare({ object: 'service', method: 'list', params: ['name'], expect: { '': {} } });
+const getClient = rpc.declare({object:'luci.homeproxy',method:'client_get',expect:{'':{}}});
+const getClientStatus = rpc.declare({object:'luci.homeproxy',method:'client_status',expect:{'':{}}});
+const updateClient = rpc.declare({object:'luci.homeproxy',method:'client_update',params:['request'],expect:{'':{}}});
+const canWrite = rpc.declare({object:'session',method:'access',params:['scope','object','function'],expect:{access:false}});
 const getPolicies = rpc.declare({ object: 'luci.homeproxy', method: 'policy_get', params: ['profile', 'parameters'], expect: { '': {} } });
 const profileNames = {
  global: _('Global proxy'),
@@ -32,15 +37,6 @@ function fullWidth(option) {
   return frame;
  };
  return option;
-}
-
-function serviceState(response) {
- if (!response || typeof response !== 'object' || Array.isArray(response)) return 'unknown';
- return response.homeproxy?.instances?.['sing-box-c']?.running === true ? 'running' : 'stopped';
-}
-
-function statusText(state) {
- return state === 'running' ? _('Running') : state === 'stopped' ? _('Stopped') : _('Status unavailable');
 }
 
 function sourceHints(hosts) {
@@ -71,323 +67,298 @@ const directDNSChoices = [
 ];
 
 return view.extend({
+ handleSave: null, handleSaveApply: null, handleReset: null,
  load() {
-  return Promise.all([
-   uci.load('homeproxy'), hp.getBuiltinFeatures(),
-   network.getHostHints().catch(() => ({ hosts: {} })),
-   getServiceList('homeproxy').catch(() => null)
-  ]);
+  return Promise.all([uci.load('homeproxy'),hp.getBuiltinFeatures(),network.getHostHints().catch(()=>({hosts:{}})),getClient(),canWrite('uci','homeproxy','write')]);
  },
- render(data) {
-  const config = 'homeproxy', features = data[1];
-  const hints = sourceHints(data[2]?.hosts);
-  const labels = Object.create(null), counts = Object.create(null), sources = Object.create(null);
-  for (const source of hp.getSubscriptionInfo(config)) sources[source.hash] = source;
-  uci.sections(config, 'node', node => {
-   const source = sources[node.grouphash];
-   let label = '[' + node.type + '] ' + (node.label || node['.name']);
-   if (node.address) label += ' (' + node.address + (node.port ? ':' + node.port : '') + ')';
-   if (source) label += ' — ' + source.title;
-   labels[node['.name']] = label;
-   counts[label] = (counts[label] || 0) + 1;
+ async render(data) {
+  if(data[3]?.error || !Array.isArray(data[3]?.profiles))throw new Error(data[3]?.error||_('Unable to load client profiles.'));
+  const features=data[1],readonly=data[4]!==true,hints=sourceHints(data[2]?.hosts),labels=Object.create(null),sources=Object.create(null),counts=Object.create(null);
+  for(const source of hp.getSubscriptionInfo('homeproxy'))sources[source.hash]=source;
+  uci.sections('homeproxy','node',node=>{let label='['+node.type+'] '+(node.label||node['.name']);if(node.address)label+=' ('+node.address+(node.port?':'+node.port:'')+')';if(sources[node.grouphash])label+=' — '+sources[node.grouphash].title;labels[node['.name']]=label;counts[label]=(counts[label]||0)+1;});
+  for(const id of Object.keys(labels))if(counts[labels[id]]>1)labels[id]+=' · '+id.slice(-6);
+  const store=profileStore.create(data[3],record=>({outbounds:()=>['direct-out','main-out',...Object.keys(labels).map(id=>'cfg-'+id+'-out')],externalDNS:()=>{
+   const used=new Set(),queue=[];if(record.main_node&&record.main_node!=='nil')queue.push(record.main_node);
+   const visit=value=>{if(typeof value==='string'){const id=/^cfg-(.+)-out$/.exec(value)?.[1];if(id)queue.push(id);}else if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')Object.values(value).forEach(visit);};
+   try{visit(JSON.parse(record.native));}catch(_){}
+   while(queue.length){const id=queue.pop();if(used.has(id))continue;used.add(id);const node=uci.get('homeproxy',id);if(node){queue.push(...(node.group_nodes||[]));if(node.node_detour)queue.push(node.node_detour);}}
+   return [...used].map(id=>uci.get('homeproxy',id)).filter(node=>node?.node_domain_resolver).map(node=>({name:node.label||node['.name'],resolver:node.node_domain_resolver}));
+  }}));
+  let selected=data[3].active,busy=false,statusSnapshot=data[3],profileEditor,accessEditor,renderEpoch=0;
+  const root=E('div',{id:'homeproxy-client'}),accessHost=E('div'),profileHost=E('div'),profileMessage=E('p',{class:'hp-workspace-message',role:'status','aria-live':'polite'}),accessMessage=E('p',{class:'hp-workspace-message',role:'status','aria-live':'polite'});
+  const runtimeState=E('strong',{id:'service_status',role:'status','aria-live':'polite'}),runtimeName=E('strong',{class:'hp-running-profile'});
+  let powerPending = null;
+  const powerMessage = E('span', { class: 'hp-power-message', role: 'status', 'aria-live': 'polite' });
+  const enabled = E('button', {
+   type: 'button', class: 'btn hp-power-toggle', role: 'switch',
+   'aria-label': _('Client power'), 'aria-checked': 'false',
+   click: async () => {
+    if (busy || readonly) return;
+    powerPending = statusSnapshot.running?.client !== true;
+    powerMessage.textContent = powerPending ? _('Starting client…') : _('Stopping client…');
+    try {
+     await run({ operation: 'set_enabled', enabled: powerPending });
+     powerMessage.textContent = '';
+    } catch (error) { powerMessage.textContent = error.message; }
+    finally { powerPending = null; status(); }
+   }
   });
-  for (const id of Object.keys(labels)) if (counts[labels[id]] > 1) labels[id] += ' · ' + id.slice(-6);
-  const m = new form.Map(config, _('HomeProxy'), _('Choose a routing policy, then set which traffic HomeProxy intercepts.'));
-  const s = m.section(form.NamedSection, 'config', 'homeproxy');
-  s.tab('basic', _('Routing Settings'));
-  s.tab('routing_rule', _('Routing Rules'));
-  s.tab('dns', _('DNS Settings'));
-  s.tab('dns_server', _('DNS Servers'));
-  s.tab('dns_rule', _('DNS Rules'));
-  s.tab('ruleset', _('Rule Set'));
-  s.tab('control', _('Access Control'));
-
-  // Dependencies name their DOM section explicitly. Nested sections retain the
-  // existing control/routing storage; config remains the root settings section.
-  const field = (tab, widget, key, title, section = 'config', description, target = s) => {
-   const option = tab == null ? target.option(widget, key, title, description) : target.taboption(tab, widget, key, title, description);
-   option.ucisection = section;
-   option.retain = true;
-   // DummyValue.parse() otherwise invokes cfgvalue() again while saving. These
-   // presentation-only widgets must keep their live DOM references on failure.
-   if (widget === form.DummyValue) option.parse = () => Promise.resolve();
-   return option;
-  };
-  let o = field('basic', form.Flag, 'enabled', _('Enable client'));
-  o.rmempty = false;
-  o = field('basic', form.ListValue, 'routing_mode', _('Policy'));
-  for (const id of Object.keys(profileNames)) o.value(id, profileNames[id] + (id === 'custom' ? '' : ' · ' + _('Read only')));
-  o.default = 'bypass_mainland_china'; o.rmempty = false;
-  o = field('basic', hp.CBILazyListValue, 'main_node', _('Proxy node or group'), 'config',
-   _('Use a Selector or URLTest group for automatic or manual proxy selection.'));
-  o.value('nil', _('Not selected')); o.lazyChoices = labels;
-  o.default = 'nil'; o.rmempty = false;
-  for (const id of Object.keys(labels)) o.value(id, labels[id]);
-  for (const [key, title, choices, fallback] of [
-   ['dns_server', _('Proxy DNS address'), proxyDNSChoices, 'https://1.1.1.1/dns-query'],
-   ['china_dns_server', _('Direct DNS address'), directDNSChoices, '223.5.5.5']
-  ]) {
-   o = field('basic', form.Value, key, title);
-   for (const [address, label] of choices) o.value(address, label);
-   o.default = fallback; o.rmempty = false;
-   o.description = key === 'dns_server'
-    ? _('Connects through the selected proxy. Choose a suggestion or enter an address.')
-    : _('Connects directly. Choose a suggestion or enter an IP address or DNS URL.');
-   o.depends({ 'homeproxy.config.routing_mode': /^(?!custom$).+/ });
+  const switchButton=E('button',{type:'button',class:'btn',click:()=>{
+   if(readonly||busy)return;profileEditor.capture();
+   const options=E('select',{class:'cbi-input-select','aria-label':_('Switch profile')},store.profiles().map(p=>E('option',{value:p.id},policyName(p)+(p.id===statusSnapshot.active?' · '+_('Current'):''))));
+   options.value=statusSnapshot.active;
+   ui.showModal(_('Switch profile'),[E('label',{},[_('Profile'),options]),E('p',{},statusSnapshot.running?.client?_('The selected profile and its unsaved changes will be saved and activated. The core restarts only when required.'):_('Save and select the profile for the next start. The client remains stopped.')),E('div',{class:'right'},[
+    E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{const id=options.value;if(busy||readonly)return;ui.hideModal();try{await showProfile(id);await saveProfile(true);}catch(error){profileMessage.textContent=error.message;}}},_('Confirm'))])],'hp-policy-modal');
+  }},_('Switch profile'));
+  const accessButton=E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{try{await accessEditor.parse();await run({operation:'save_access',control:store.access()},null,true);accessMessage.textContent=_('Access control applied. The core was not restarted.');}catch(error){accessMessage.textContent=error.message;}}},_('Apply access control'));
+  const picker=E('select',{class:'cbi-input-select','aria-label':_('Profile to view or edit'),change:()=>showProfile(picker.value)});
+  const save=E('button',{type:'button',class:'btn cbi-button-action',click:()=>saveProfile(false)}),activate=E('button',{type:'button',class:'btn',click:()=>confirmActivate()});
+  const create=E('button',{type:'button',class:'btn',click:()=>createProfile(false)},_('New profile')),copy=E('button',{type:'button',class:'btn',click:()=>createProfile(true)},_('Duplicate')),remove=E('button',{type:'button',class:'btn cbi-button-negative',click:()=>deleteProfile()},_('Delete'));
+  const policyName=p=>p.template!=='custom'?profileNames[p.template]:p.id==='profile_custom'&&p.label==='Custom policy'?_('Custom policy'):p.label;
+  const field=(section,tab,widget,key,title,description)=>{const option=tab?section.taboption(tab,widget,key,title,description):section.option(widget,key,title,description);option.retain=true;if(widget===form.DummyValue)option.parse=()=>Promise.resolve();return option;};
+  function status() {
+   const running=statusSnapshot.running?.client===true;
+   runtimeState.textContent=running?_('Running'):_('Stopped');runtimeState.dataset.state=running?'running':'stopped';
+   enabled.textContent=powerPending!==null?(powerPending?_('Starting…'):_('Stopping…')):(running?_('Stop client'):_('Start client'));
+   enabled.setAttribute('aria-checked',String(running));enabled.setAttribute('aria-busy',String(powerPending!==null));enabled.dataset.state=running?'running':'stopped';enabled.disabled=readonly||busy||powerPending!==null;
+   if(running){const actual=statusSnapshot.runtime;const known=store.snapshot().profiles.find(p=>p.id===actual?.id);runtimeName.textContent=actual?(known?.template!=='custom'&&known?policyName(known):actual.label):_('Running profile unavailable');}
+   else runtimeName.textContent=policyName(store.snapshot().profiles.find(p=>p.id===statusSnapshot.active)||store.snapshot().profiles[0]);
+  }
+  function sync() {
+   if(!store.profiles().some(p=>p.id===selected))selected=statusSnapshot.active||store.profiles()[0].id;
+   const p=store.entry(selected).record,active=statusSnapshot.active===selected,dirty=store.dirty(selected);
+   save.textContent=active&&statusSnapshot.running?.client&&store.coreChanged(selected)?_('Save and activate'):_('Save profile');save.disabled=busy||readonly||!dirty;save.hidden=false;
+   activate.textContent=statusSnapshot.running?.client?_('Use this profile'):_('Select for next start');activate.disabled=busy||readonly||active||(p.template!=='custom'&&(!p.main_node||p.main_node==='nil'));remove.hidden=p.template!=='custom';
+   copy.disabled=create.disabled=busy||readonly;remove.disabled=busy||readonly||active||p.template!=='custom';accessButton.disabled=busy||readonly||!store.accessDirty();picker.disabled=busy;
+   picker.replaceChildren(...[false,true].map(custom=>E('optgroup',{label:custom?_('My profiles'):_('Built-in profiles')},store.profiles().filter(p=>(p.template==='custom')===custom).map(p=>E('option',{value:p.id,selected:p.id===selected?'':null},policyName(p)+(p.id===statusSnapshot.active?' · '+_('Current'):'')+(store.dirty(p.id)?' · '+_('Unsaved changes'):''))))));
+   switchButton.disabled=readonly||busy;root.classList.toggle('hp-saving',busy);root.inert=busy;status();
+  }
+  async function run(request,id,accessSaved=false) {
+   if(busy||readonly)return;
+   busy=true;sync();
+   try{const result=await updateClient({...request,revision:store.snapshot().revision});if(result.error)throw new Error(result.error);store.accept(result,id,accessSaved);statusSnapshot=result;return result;}
+   catch(error){profileMessage.textContent=error.message;throw error;}
+   finally{busy=false;root.inert=false;sync();}
+  }
+  async function saveProfile(activateAfter) {
+   if(readonly||busy)return;
+   try {
+    await profileEditor.parse();const record=store.record(selected),wasRunning=!!statusSnapshot.running?.client,wasActive=selected===statusSnapshot.active,changed=store.coreChanged(selected);
+    await run({operation:activateAfter?'activate_profile':'save_profile',profile:record},record.id);
+    profileEditor.refresh();
+    profileMessage.textContent=activateAfter?_('Profile selected. Its core settings are included.'):wasRunning&&wasActive&&changed?_('Profile saved and activated.'):_('Profile saved. The running service was not restarted.');
+   }catch(error){profileMessage.textContent=error.message;}
+  }
+  function confirmActivate() {
+   if(readonly||busy)return;
+   profileEditor.capture();const id=selected,p=store.entry(id).record;
+   ui.showModal(_('Use this profile'),[E('p',{},statusSnapshot.running?.client?_('Save this profile and restart the core with its rules, DNS and runtime settings?'):_('Save and select this profile for the next start? The core will remain stopped.')),
+    E('p',{},_('Unapplied access control changes are kept separate.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:()=>{if(selected!==id)return;ui.hideModal();saveProfile(true);}},_('Confirm'))])]);
   }
 
-  o = field('basic', form.ListValue, 'proxy_mode', _('Interception backend'));
-  o.value('redirect', _('Redirect TCP'));
-  if (features.hp_has_tproxy) o.value('redirect_tproxy', _('Redirect TCP + TProxy UDP'));
-  if (features.hp_has_tun && features.hp_has_ip_full) {
-   o.value('redirect_tun', _('Redirect TCP + Tun UDP')); o.value('tun', _('Tun TCP/UDP'));
-  }
-  o.default = 'redirect_tproxy'; o.rmempty = false;
-  o = field('basic', form.Flag, 'ipv6_support', _('IPv6 support')); o.rmempty = false;
-  o = field('basic', form.DummyValue, '_custom_hint', _('DNS Settings'));
-  o.depends('homeproxy.config.routing_mode', 'custom');
-  o.cfgvalue = () => E('span', { class: 'hp-policy-hint' }, [
-   E('span', {}, _('Configure custom DNS in') + ' '),
-   ...[['dns', _('DNS Settings')], ['dns_server', _('DNS Servers')]].map(([tab, label]) => E('button', {
-    type: 'button', class: 'btn cbi-button-link', click: () => m.root.querySelector('.cbi-tabmenu > [data-tab="' + tab + '"] > a')?.click()
-   }, label))
-  ]);
-
-  let customDraft, draftError;
-  try {
-   customDraft = policyDraft.create(uci.get(config, 'policy', 'native'), {
-    outbounds: () => ['direct-out', 'main-out', ...Object.keys(labels).map(id => 'cfg-' + id + '-out')],
-    externalDNS: () => uci.sections(config, 'node').filter(node => node.node_domain_resolver).map(node => ({ name: node.label || node['.name'], resolver: node.node_domain_resolver }))
-   });
-  } catch (error) { draftError = error; }
-  const parentParse = m.parse, parentSave = m.save, parentReset = m.reset;
-  m.parse = function(...args) {
-   try { if (customDraft?.dirty()) customDraft.validate(); }
-   catch (error) { return Promise.reject(error); }
-   return Promise.resolve(parentParse.apply(this, args)).then(result => {
-    if (customDraft?.dirty()) this.data.set(config, 'policy', 'native', customDraft.serialize());
-    return result;
-   });
-  };
-  m.save = function(...args) {
-   return Promise.resolve(parentSave.apply(this, args)).then(result => {
-    customDraft?.markSaved();
-    renderPanels(); return result;
-   });
-  };
-  m.reset = function(...args) {
-   if (customDraft) {
-    customDraft.reset(); this.data.set(config, 'policy', 'native', customDraft.serialize());
+  async function createProfile(duplicate) {
+   if (readonly || busy) return;
+   profileEditor.capture();
+   const origin = selected;
+   const from = duplicate ? profileStore.clone(store.record(origin)) : null;
+   const defaults = store.snapshot().defaults;
+   if (!duplicate && !defaults) {
+    profileMessage.textContent = _('Profile defaults are unavailable. Reload the page.');
+    return;
    }
-   schedulePreview(); return parentReset.apply(this, args);
-  };
-  window.addEventListener('beforeunload', event => {
-   if (customDraft?.dirty()) { event.preventDefault(); event.returnValue = ''; }
-  });
-
-  const policyTabs = ['routing_rule', 'dns', 'dns_server', 'dns_rule', 'ruleset'];
-  const panels = new Map();
-  const optionValue = key => s.children.find(option => option.option === key).formvalue('config') ?? uci.get(config, 'config', key);
-  const selectedProfile = () => optionValue('routing_mode') || 'bypass_mainland_china';
-  function currentInput() {
-   const profile = selectedProfile();
-   const parameters = profile === 'custom' ? {} : Object.fromEntries(['dns_server', 'china_dns_server'].map(key => [key, optionValue(key) ?? '']));
-   return { profile, parameters, key: JSON.stringify([profile, parameters, profile === 'custom' ? customDraft?.revision() : null]) };
-  }
-  let snapshot, snapshotKey, requestKey, previewError, previewTimer;
-  const openDetails = (title, native, origin) => ui.showModal(title, [
-   policyTables.details(native, labels), E('div', { class: 'right' }, E('button', { type: 'button', class: 'btn', click: () => { ui.hideModal(); origin?.focus(); } }, _('Close')))
-  ], 'hp-policy-modal');
-  function renderPanel(tab, panel) {
-   panel.body.replaceChildren();
-   if (previewError) { panel.status.textContent = _('Preview unavailable') + ': ' + previewError.message; return; }
-   if (!snapshot || snapshotKey !== currentInput().key) { panel.status.textContent = _('Loading policy preview…'); return; }
-   const profile = selectedProfile();
-   panel.status.textContent = profileNames[profile] + (profile === 'custom' ? (customDraft?.dirty() ? ' · ' + _('Unsaved policy changes') : '') : ' · ' + _('Read only'));
-   panel.body.appendChild(policyTables.render(tab, snapshot, labels, openDetails, editable() ? actions : null));
-   panel.body.appendChild(E('div', { class: 'hp-policy-tools' }, [
-    E('button', { type: 'button', class: 'btn', click: event => policyEditor.openOperations({
-     model: customDraft, labels, profileNames, snapshot: policyDraft.clone(snapshot), isCustom: editable, onCommit: edited, origin: event.currentTarget,
-     parameters: () => Object.fromEntries(['dns_server', 'china_dns_server'].map(key => [key, optionValue(key) ?? ''])), getPreset: getPolicies
-    }) }, _('Policy operations')),
-    E('button', { type: 'button', class: 'btn', click: event => openDetails(_('Native policy'), snapshot, event.currentTarget) }, _('View native policy'))
-   ]));
-  }
-  function renderPanels() { for (const [tab, panel] of panels) renderPanel(tab, panel); }
-  const editable = () => selectedProfile() === 'custom' && m.readonly !== true && !!customDraft;
-  function edited() {
-   previewRequest.invalidate(); snapshot = customDraft.read(); snapshotKey = currentInput().key; requestKey = null; previewError = null;
-   renderPanels();
-  }
-  const failure = error => ui.addNotification(null, E('p', {}, error.message), 'error');
-  function edit(kind, index, origin) {
-   if (!editable()) return;
-   const model = customDraft;
-   policyEditor.open({ kind, index, model, labels, origin, onCommit: edited, isCustom: () => editable() && model === customDraft }).catch(failure);
-  }
-  const actions = {
-   edit: (tab, index, origin) => edit(tab === 'dns' ? 'dns_settings' : tab, index, origin),
-   settings: (kind, origin) => edit(kind, null, origin),
-   move(tab, index, direction) {
-    if (!editable()) return;
-    try { customDraft.move(tab, index, direction); edited(); } catch (error) { failure(error); }
-   },
-   remove(tab, index, origin) {
-    if (!editable()) return;
-    const model = customDraft, revision = model.revision();
-    const error = E('p', { class: 'hp-editor-error', role: 'alert' });
-    const close = () => { ui.hideModal(); origin?.focus(); };
-    ui.showModal(_('Delete policy item?'), [E('p', {}, _('This changes the draft only. Referenced items cannot be deleted.')), error,
-     E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: close }, _('Cancel')),
-      E('button', { type: 'button', class: 'btn cbi-button-negative', click: () => {
-       try {
-        if (!editable() || model !== customDraft || revision !== model.revision()) throw new Error(_('The policy changed. Reopen this editor.'));
-        model.remove(tab, index); edited(); close();
-       } catch (failure) { error.textContent = failure.message; }
-      } }, _('Delete'))])
-    ]);
-   }
-  };
-  const previewRequest = policyUI.latestPreview(getPolicies, policy => {
-   snapshot = policy; snapshotKey = requestKey; previewError = null; renderPanels();
-  }, error => { requestKey = null; snapshot = null; previewError = error; renderPanels(); });
-  function policyTabVisible() {
-   return policyTabs.some(tab => m.root?.querySelector('[data-tab="' + tab + '"][data-tab-title]')?.getAttribute('data-tab-active') === 'true');
-  }
-  function ensurePreview() {
-   const input = currentInput();
-   if (input.profile === 'custom') {
-    previewRequest.invalidate(); requestKey = null;
-    if (draftError) { snapshot = null; previewError = draftError; }
-    else { snapshot = customDraft.read(); snapshotKey = input.key; previewError = null; }
-    renderPanels(); return;
-   }
-   if (snapshot && snapshotKey === input.key) return;
-   if (requestKey === input.key) return;
-   previewError = null; requestKey = input.key; renderPanels();
-   previewRequest.load(input.profile, input.parameters);
-  }
-  function schedulePreview() {
-   previewRequest.invalidate(); snapshot = null; snapshotKey = null; requestKey = null; previewError = null;
-   renderPanels(); clearTimeout(previewTimer);
-   previewTimer = setTimeout(() => { if (policyTabVisible()) ensurePreview(); }, 350);
-  }
-  for (const tab of policyTabs) {
-   o = fullWidth(field(tab, form.DummyValue, '_policy_' + tab, ''));
-   o.cfgvalue = () => {
-    const panel = { status: E('p', { class: 'hp-preview-message', role: 'status', 'aria-live': 'polite' }), body: E('div', { class: 'hp-policy-panel-body' }) };
-    panels.set(tab, panel); renderPanel(tab, panel);
-    return E('div', { class: 'hp-policy-workspace' }, [panel.status, panel.body]);
+   const sourceName = from ? policyName(from) : '';
+   const existingNames = new Set(store.profiles().map(policyName));
+   const baseName = duplicate ? sourceName + ' · ' + _('Copy') : _('New profile');
+   let suggested = baseName, suffix = 2;
+   while (existingNames.has(suggested)) suggested = baseName + ' ' + suffix++;
+   const model = new form.JSONMap({ create: { label: suggested, main_node: defaults?.main_node || 'nil' } });
+   model.config = 'hp_create';
+   const section = model.section(form.NamedSection, 'create', 'create');
+   let option = section.option(form.Value, 'label', _('Profile name'));
+   option.rmempty = false;
+   option.validate = (_id, value) => !value?.trim() ? _('A profile name is required.') :
+    value.trim().length > 160 ? _('Use at most 160 characters.') :
+    existingNames.has(value.trim()) ? _('A profile with this name already exists.') : true;
+   const descriptions = {
+    blank: [_('Blank policy'), _('Direct traffic by default, with no routing rules or rule sets.')],
+    global: [profileNames.global, _('Proxy all traffic.')],
+    gfwlist: [profileNames.gfwlist, _('Proxy GFW domains; direct other traffic.')],
+    bypass_mainland_china: [profileNames.bypass_mainland_china, _('Direct China domains and IPs; proxy other traffic.')],
+    proxy_mainland_china: [profileNames.proxy_mainland_china, _('Proxy China domains and IPs; direct other traffic.')]
    };
-  }
-
-  // The subsection binds its DOM IDs and storage to the existing control section.
-  o = fullWidth(s.taboption('control', form.SectionValue, '_control', form.NamedSection, 'control', 'homeproxy'));
-  const access = o.subsection;
-  access.addremove = false;
-  access.tab('interface', _('Interface Control'));
-  access.tab('sources', _('Source device selection'));
-  access.tab('destinations', _('Destination bypass'));
-  const controlField = (tab, widget, key, title, description) => field(tab, widget, key, title, 'control', description, access);
-
-  o = controlField('interface', widgets.DeviceSelect, 'listen_interfaces', _('Listen interfaces'));
-  o.multiple = true; o.noaliases = true;
-  o.description = _('Process forwarded traffic arriving through these devices. Empty means no interface restriction.');
-  o = controlField('interface', widgets.DeviceSelect, 'bind_interface', _('Default egress interface'));
-  o.noaliases = true;
-  o.description = _('Bind core-created outbound connections to this device. Empty enables automatic detection.');
-  o = controlField('interface', form.Flag, 'proxy_self', _('Intercept router traffic'));
-  o.default = '1'; o.rmempty = false;
-
-  o = controlField('sources', form.ListValue, 'lan_proxy_mode', _('Source device selection'));
-  o.value('disabled', _('All source devices')); o.value('listed_only', _('Only listed source devices')); o.value('except_listed', _('Exclude listed source devices'));
-  o.default = 'disabled'; o.rmempty = false;
-  o.description = _('Select devices by name, or enter IP addresses, CIDR networks or MAC addresses.');
-  for (const [prefix, selection] of [['lan_proxy', 'listed_only'], ['lan_direct', 'except_listed']]) {
-   for (const [family, datatype] of [['ipv4', 'or(ip4addr,cidr4)'], ['ipv6', 'or(ip6addr,cidr6)'], ['mac', 'macaddr']]) {
-    const key = prefix + (family === 'mac' ? '_mac_addrs' : '_' + family + '_ips');
-    o = controlField('sources', form.DynamicList, key, family === 'mac' ? _('Source MAC addresses') : _('Source addresses') + ' · ' + (family === 'ipv4' ? 'IPv4' : 'IPv6'));
-    o.datatype = datatype;
-    o.depends({ 'homeproxy.control.lan_proxy_mode': selection, ...(family === 'ipv6' ? { 'homeproxy.config.ipv6_support': '1' } : {}) });
-    for (const [address, label] of hints[family]) o.value(address, label);
+   let start = 'blank', closed = false, creating = false;
+   const nodeRow = E('div', { class: 'hp-create-node', hidden: true });
+   const cards = E('fieldset', { class: 'hp-starting-points' }, E('legend', {}, _('Starting point')));
+   const summary = E('div', { class: 'hp-create-summary' });
+   const error = E('p', { class: 'hp-editor-error', role: 'alert' });
+   const hint = E('p', { class: 'hp-create-note' }, _('Creates an unsaved draft and opens the editor. It does not switch the running profile.'));
+   const group = 'hp-start-' + policyTransfer.newID();
+   if (!duplicate) {
+    for (const [key, [title, description]] of Object.entries(descriptions)) {
+     const radio = E('input', { type: 'radio', name: group, value: key, checked: key === start ? '' : null,
+      change: () => { start = key; nodeRow.hidden = start === 'blank'; error.textContent = ''; } });
+     cards.appendChild(E('label', { class: 'hp-starting-point' }, [radio, E('span', {}, [E('strong', {}, title), E('small', {}, description)])]));
+    }
+    option = section.option(hp.CBILazyListValue, 'main_node', _('Initial proxy node or group'));
+    option.value('nil', _('Not selected'));
+    option.lazyChoices = labels;
+    for (const [key, label] of Object.entries(labels)) option.value(key, label);
+    option.retain = true;
+    option.rmempty = true;
+   } else {
+    summary.appendChild(E('strong', {}, sourceName));
+    summary.appendChild(E('p', {}, _('Copies all rules, DNS, nodes and core settings into an independent custom profile.')));
+    if (store.dirty(origin)) summary.appendChild(E('p', { class: 'hp-copy-draft' }, _('Includes the unsaved changes currently shown in this profile.')));
    }
-  }
-  for (const [family, datatype] of [['ipv4', 'or(ip4addr,cidr4)'], ['ipv6', 'or(ip6addr,cidr6)']]) {
-   o = controlField('destinations', form.DynamicList, 'bypass_' + family, _('Destination bypass') + ' · ' + (family === 'ipv4' ? 'IPv4' : 'IPv6'));
-   o.datatype = datatype;
-   if (family === 'ipv6') o.depends('homeproxy.config.ipv6_support', '1');
-   o.description = _('Single IP addresses or CIDR networks. These destinations bypass all core rules.');
-  }
-  o = controlField('destinations', form.Flag, 'bypass_cn_traffic', _('Bypass China IP ranges before core routing'));
-  o.rmempty = false;
-  o.description = _('Optional performance optimization. Uses the shared binary China IP resource. Domain proxy or reject rules cannot override this exclusion.');
-
-  o = fullWidth(s.taboption('basic', form.SectionValue, '_connection', form.NamedSection, 'routing', 'homeproxy'));
-  const connection = o.subsection;
-  connection.addremove = false;
-  const connectionRender = o.renderWidget;
-  o.renderWidget = function(...args) {
-   return Promise.resolve(connectionRender.apply(this, args)).then(node => E('details', { class: 'hp-connection-settings' }, [
-    E('summary', {}, _('Connection & Transport')), node
-   ]));
-  };
-  const connectionField = (widget, key, title, section = 'routing', description) => field(null, widget, key, title, section, description, connection);
-  o = connectionField(form.Flag, 'sniff', _('Protocol sniffing'), 'config'); o.default = '1'; o.rmempty = false;
-  o.description = _('Recover domain information from supported protocols. DNS reverse mapping also supplies domains; encrypted or IP-only traffic may require IP rules.');
-  o = connectionField(form.ListValue, 'log_level', _('Log level'), 'config');
-  for (const [level, title] of [['trace', _('Trace')], ['debug', _('Debug')], ['info', _('Info')], ['warn', _('Warning')], ['error', _('Error')], ['fatal', _('Fatal')]]) o.value(level, title);
-  o.default = 'warn';
-  o = fullWidth(connectionField(form.DummyValue, '_heading_transport', ''));
-  o.cfgvalue = () => E('h3', {}, _('Transport settings'));
-  for (const mode of ['redirect_tproxy', 'redirect_tun', 'tun']) o.depends('homeproxy.config.proxy_mode', mode);
-  o = connectionField(form.ListValue, 'tcpip_stack', _('TCP/IP stack'), 'routing');
-  o.value('system', _('System'));
-  if (features.with_gvisor) { o.value('mixed', _('Mixed')); o.value('gvisor', 'gVisor'); }
-  o.default = 'system';
-  o.depends('homeproxy.config.proxy_mode', 'redirect_tun'); o.depends('homeproxy.config.proxy_mode', 'tun');
-  o.description = _('System uses the operating system network stack; mixed and gVisor require the corresponding core support.');
-  for (const fieldName of ['udp_mapping', 'udp_filtering']) {
-   o = connectionField(form.ListValue, fieldName, fieldName === 'udp_mapping' ? _('UDP NAT mapping') : _('UDP NAT filtering'), 'routing');
-   o.value('endpoint_independent', _('Endpoint independent'));
-   o.value('address_dependent', _('Address dependent'));
-   o.value('address_and_port_dependent', _('Address and port dependent'));
-   o.default = 'endpoint_independent';
-   o.description = fieldName === 'udp_mapping'
-    ? _('Controls whether UDP mappings are shared across destinations.')
-    : _('Controls which remote addresses may send replies through a UDP mapping.');
-   for (const mode of ['redirect_tproxy', 'redirect_tun', 'tun']) o.depends('homeproxy.config.proxy_mode', mode);
-  }
-  for (const [key, title, hint] of [['udp_timeout', _('UDP NAT expiration time'), '300'], ['udp_nat_max', _('Maximum UDP sessions'), '0']]) {
-   o = connectionField(form.Value, key, title, 'routing'); o.datatype = 'uinteger'; o.placeholder = hint;
-   o.description = key === 'udp_timeout' ? _('Idle timeout in seconds. Empty uses 300 seconds.') : _('Empty or 0 lets the core choose a session limit.');
-   for (const mode of ['redirect_tproxy', 'redirect_tun', 'tun']) o.depends('homeproxy.config.proxy_mode', mode);
-  }
-
-  let state = serviceState(data[3]);
-  const status = E('strong', { id: 'service_status', role: 'status', 'aria-live': 'polite', 'data-state': state }, statusText(state));
-  poll.add(() => getServiceList('homeproxy').then(response => {
-   const next = serviceState(response);
-   if (next !== state) { status.textContent = statusText(next); status.dataset.state = next; state = next; }
-  }).catch(() => {
-   if (state !== 'unknown') { state = 'unknown'; status.textContent = statusText(state); status.dataset.state = state; }
-  }), 5);
-  return m.render().then(formNode => {
-   const root = E('div', { id: 'homeproxy-client' }, [
-   E('link', { rel: 'stylesheet', href: L.resource('view/homeproxy/client.css') + (L.env.resource_version ? '?v=' + encodeURIComponent(L.env.resource_version) : '') }),
-   E('div', { id: 'status_bar', class: 'hp-status-bar' }, [
-    E('div', {}, [E('span', {}, _('HomeProxy client') + ' · '), status, E('span', { class: 'hp-core-version' }, 'sing-box ' + (features.version || '—'))]),
-    E('a', { href: L.url('admin/services/homeproxy/status') }, _('Diagnostics'))
-   ]), formNode
+   const node = await model.render();
+   // The optional node selector follows the starting-point cards, outside the name row.
+   if (!duplicate) {
+    const row = node.querySelector('[data-name="main_node"]');
+    if (row) nodeRow.appendChild(row);
+    node.appendChild(cards); node.appendChild(nodeRow);
+   }
+   const content = E('div', { class: 'hp-create-profile' }, [
+    E('p', { class: 'hp-create-intro' }, duplicate ? _('Duplicate the current profile with a new name.') : _('Start with an empty policy or use a preset as a template.')),
+    ...(duplicate ? [summary] : []), node, hint, error
    ]);
-   // LuCI's tab event does not bubble. Capture it so lazy previews also work
-   // after Map.save() rebuilds the tab panes without replacing this root.
-   root.addEventListener('cbi-tab-active', event => {
-    if (policyTabs.includes(event.target.getAttribute('data-tab'))) ensurePreview();
-   }, true);
-   for (const eventName of ['input', 'widget-change']) root.addEventListener(eventName, event => {
-    if (event.target.closest('[data-name="dns_server"], [data-name="china_dns_server"], [data-name="routing_mode"]')) schedulePreview();
-   });
-   return root;
-  });
+   const cancel = () => { closed = true; ui.hideModal(); };
+   const submit = E('button', { type: 'button', class: 'btn cbi-button-action', click: async () => {
+    if (creating || closed || selected !== origin) return;
+    creating = true; submit.disabled = true; error.textContent = '';
+    try {
+     model.checkDepends(); await model.parse();
+     const label = section.children.find(field => field.option === 'label').formvalue('create')?.trim();
+     if (!label) throw new Error(_('A profile name is required.'));
+     if (label.length > 160) throw new Error(_('Use at most 160 characters.'));
+     if (store.profiles().some(p => policyName(p) === label)) throw new Error(_('A profile with this name already exists.'));
+     const initialNode = duplicate ? from.main_node : section.children.find(field => field.option === 'main_node').formvalue('create') || 'nil';
+     if (!duplicate && start !== 'blank' && (!initialNode || initialNode === 'nil')) throw new Error(_('Select a proxy node or group for this template.'));
+     let record = duplicate ? profileStore.clone(from) : { ...profileStore.clone(defaults), main_node: initialNode };
+     if (duplicate ? from.template !== 'custom' : start !== 'blank') {
+      const result = await getPolicies(duplicate ? from.template : start, { dns_server: record.dns_server, china_dns_server: record.china_dns_server });
+      if (result.error || !result.policy) throw new Error(result.error || _('Unable to load policy. Reload the page.'));
+      record.native = JSON.stringify(result.policy);
+     }
+     if (closed || !content.isConnected || selected !== origin) return;
+     record = { ...record, id: policyTransfer.newID(), label, template: 'custom' };
+     // Validate the complete copy without normalizing or discarding advanced native fields.
+     policyDraft.create(record.native).validate();
+     store.add(record); closed = true; ui.hideModal();
+     await showProfile(record.id);
+     profileMessage.textContent = duplicate ? _('Copy created as an unsaved draft. Review it, then save when ready.') : _('New profile created as an unsaved draft. Review it, then save when ready.');
+    } catch (failure) { error.textContent = failure.message; }
+    finally { creating = false; submit.disabled = false; }
+   } }, duplicate ? _('Create copy') : _('Create and edit'));
+   if (selected !== origin || busy) return;
+   ui.showModal(duplicate ? _('Duplicate profile') : _('New profile'), [content, E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: cancel }, _('Cancel')), submit])], 'hp-policy-modal');
+  }
+  function importProfile(origin) {
+   if(readonly||busy)return;profileEditor.capture();const id=selected;
+   policyTransfer.openImport({labels,defaults:store.snapshot().defaults,existingNames:()=>store.profiles().map(policyName),origin,isCurrent:()=>!busy&&selected===id,
+    onImport:async record=>{const entry=store.add(record);if(entry.error){store.removeLocal(record.id);throw entry.error;}try{await showProfile(record.id);}catch(error){store.removeLocal(record.id);await showProfile(id);throw error;}profileMessage.textContent=_('Imported as an unsaved draft. Review it, then save when ready.');}});
+  }
+  function deleteProfile() {
+   if(readonly||busy)return;const id=selected,p=store.entry(id).record;if(p.template!=='custom'||id===statusSnapshot.active)return;
+   ui.showModal(_('Delete profile?'),[E('p',{},p.label),E('p',{},_('The current profile and access control will remain unchanged.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-negative',click:async()=>{ui.hideModal();try{if(store.snapshot().profiles.some(p=>p.id===id))await run({operation:'delete_profile',id},id);else store.removeLocal(id);await showProfile(statusSnapshot.active);}catch(error){profileMessage.textContent=error.message;}}},_('Delete'))])]);
+  }
+  async function showProfile(id) {
+   profileEditor?.capture();profileEditor?.dispose();selected=id;const epoch=++renderEpoch;const draft=store.entry(id),p=draft.record,custom=p.template==='custom';
+   const adapter={profile:{label:p.label,main_node:p.main_node,dns_server:p.dns_server,china_dns_server:p.china_dns_server,...p.core}};
+   const m=new form.JSONMap(adapter);m.config='hp_profile';m.readonly=readonly;m.hpRole='profile';
+   const s=m.section(form.NamedSection,'profile','profile');s.addremove=false;
+   for(const [tab,title] of [['basic',_('Basic Settings')],['routing_rule',_('Routing Rules')],['dns',_('DNS Settings')],['dns_server',_('DNS Servers')],['dns_rule',_('DNS Rules')],['ruleset',_('Rule Set')]])s.tab(tab,title);
+   const fields=[];
+   const basic=(widget,key,title,description)=>{const o=field(s,'basic',widget,key,title,description);o.readonly=readonly;if(o.readonly){const renderFrame=o.renderFrame;o.renderFrame=function(...args){const frame=renderFrame.apply(this,args);frame.classList.add('hp-readonly-field');frame.setAttribute('aria-disabled','true');for(const control of frame.querySelectorAll('input, select, textarea, button'))control.disabled=true;for(const control of frame.querySelectorAll('[tabindex]'))control.setAttribute('tabindex','-1');return frame;};}fields.push(o);return o;};
+   let o=basic(custom?form.Value:form.DummyValue,'label',_('Profile name'));o.rmempty=false;o.readonly=!custom||readonly;if(!custom)o.cfgvalue=()=>policyName(p);
+   o=basic(hp.CBILazyListValue,'main_node',_('Proxy node or group'));o.value('nil',_('Not selected'));o.lazyChoices=labels;for(const [key,label] of Object.entries(labels))o.value(key,label);o.rmempty=false;
+   o=basic(form.DummyValue,'_dns_hint',_('DNS Settings'));o.cfgvalue=()=>E('div',{},[_('Configure DNS in the DNS Servers tab.'),E('button',{type:'button',class:'btn cbi-button-link',click:()=>m.root.querySelector('[data-tab="dns_server"] > a')?.click()},_('Go to DNS Servers'))]);
+   o=basic(form.ListValue,'proxy_mode',_('Interception backend'));o.value('redirect',_('Redirect TCP'));if(features.hp_has_tproxy)o.value('redirect_tproxy',_('Redirect TCP + TProxy UDP'));if(features.hp_has_tun&&features.hp_has_ip_full){o.value('redirect_tun',_('Redirect TCP + Tun UDP'));o.value('tun',_('Tun TCP/UDP'));}if(!o.keylist.includes(p.core.proxy_mode))o.value(p.core.proxy_mode,p.core.proxy_mode);o.rmempty=false;
+   o=basic(form.Flag,'ipv6_support',_('IPv6 support'));o.rmempty=false;
+   o=basic(widgets.DeviceSelect,'bind_interface',_('Default egress interface'));o.noaliases=true;o.description=_('Saved with this profile. Empty enables automatic detection.');
+   o=basic(form.Flag,'sniff',_('Protocol sniffing'));o.rmempty=false;
+   o=basic(form.ListValue,'log_level',_('Log level'));for(const level of ['trace','debug','info','warn','error','fatal'])o.value(level,level);o.rmempty=false;
+   o=basic(form.ListValue,'tcpip_stack',_('TCP/IP stack'));o.value('system',_('System'));if(features.with_gvisor){o.value('mixed',_('Mixed'));o.value('gvisor','gVisor');}if(!o.keylist.includes(p.core.tcpip_stack))o.value(p.core.tcpip_stack,p.core.tcpip_stack);for(const mode of ['redirect_tun','tun'])o.depends('hp_profile.profile.proxy_mode',mode);o.rmempty=false;
+   for(const key of ['udp_mapping','udp_filtering']){o=basic(form.ListValue,key,key==='udp_mapping'?_('UDP NAT mapping'):_('UDP NAT filtering'));for(const [value,label] of [['endpoint_independent',_('Endpoint independent')],['address_dependent',_('Address dependent')],['address_and_port_dependent',_('Address and port dependent')]])o.value(value,label);for(const mode of ['redirect_tproxy','redirect_tun','tun'])o.depends('hp_profile.profile.proxy_mode',mode);o.rmempty=false;}
+   for(const [key,title] of [['udp_timeout',_('UDP NAT expiration time')],['udp_nat_max',_('Maximum UDP sessions')]]){o=basic(form.Value,key,title);o.datatype='uinteger';for(const mode of ['redirect_tproxy','redirect_tun','tun'])o.depends('hp_profile.profile.proxy_mode',mode);}
+   let snapshot=null,previewKey=null,timer,disposed=false;const panels=new Map();
+   const capture=()=>{if(!m.root)return;for(const option of fields){if(option.option.startsWith('_'))continue;const value=option.formvalue('profile');if(value==null)continue;if(option.option==='label'){if(custom)p.label=value;}else if(['main_node','dns_server','china_dns_server'].includes(option.option))p[option.option]=value;else p.core[option.option]=value;}if(draft.model)p.native=draft.model.serialize();};
+   const isCurrent=()=>!disposed&&selected===id;
+   const editable=()=>custom&&!readonly&&!busy&&isCurrent()&&!!draft.model;
+   const openDetails=(title,native,origin)=>ui.showModal(title,[policyTables.details(native,labels),E('div',{class:'right'},E('button',{type:'button',class:'btn',click:()=>{ui.hideModal();origin?.focus();}},_('Close')))],'hp-policy-modal');
+   const edited=()=>{capture();snapshot=draft.model.read();renderPanels();sync();};
+   const edit=(kind,index,origin)=>policyEditor.open({kind,index,model:draft.model,labels,onCommit:edited,isCustom:editable,origin}).catch(error=>{profileMessage.textContent=error.message;});
+   const actions={edit:(tab,index,origin)=>edit(tab==='dns'?'dns_settings':tab,index,origin),settings:(kind,origin)=>edit(kind,null,origin),
+    move:(tab,index,direction)=>{try{draft.model.move(tab,index,direction);edited();}catch(error){profileMessage.textContent=error.message;}},
+    remove:(tab,index)=>{const revision=draft.model.revision();const error=E('p',{class:'hp-editor-error',role:'alert'});ui.showModal(_('Delete policy item?'),[E('p',{},_('This changes the draft only. Referenced items cannot be deleted.')),error,E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-negative',click:()=>{try{if(!editable()||revision!==draft.model.revision())throw new Error(_('The policy changed. Reopen this editor.'));draft.model.remove(tab,index);edited();ui.hideModal();}catch(failure){error.textContent=failure.message;}}},_('Delete'))])]);}
+   };
+   async function editPresetDNS(index,origin) {
+    if(readonly||busy||!isCurrent())return;
+    const key=index===0?'china_dns_server':'dns_server',old=p[key],formModel=new form.JSONMap({dns:{address:old}});
+    const section=formModel.section(form.NamedSection,'dns','dns'),option=section.option(form.Value,'address',_('DNS server address'));
+    for(const [value,label] of index===0?directDNSChoices:proxyDNSChoices)option.value(value,label);
+    option.rmempty=false;
+    const node=await formModel.render(),error=E('p',{class:'hp-editor-error',role:'alert'});let closed=false,pending=false;
+    if(!isCurrent())return;
+    const close=()=>{closed=true;ui.hideModal();origin?.focus();};
+    ui.showModal(index===0?_('Edit direct DNS'):_('Edit proxy DNS'),[node,E('p',{},_('Only the DNS address can be changed. Its tag and outbound are fixed.')),error,E('div',{class:'right'},[
+     E('button',{type:'button',class:'btn',click:close},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{
+      if(pending||closed||!isCurrent())return;pending=true;
+      try {await formModel.parse();const address=option.formvalue('dns')?.trim();if(!address)throw new Error(_('A server address is required.'));
+       const parameters={dns_server:p.dns_server,china_dns_server:p.china_dns_server,[key]:address};
+       const result=await getPolicies(p.template,parameters);if(result.error||!result.policy)throw new Error(result.error||_('Unable to load policy. Reload the page.'));
+       if(closed||!isCurrent())return;if(p[key]!==old)throw new Error(_('The policy changed. Reopen this editor.'));
+       p[key]=address;preview.invalidate();previewKey=JSON.stringify([p.dns_server,p.china_dns_server]);snapshot=result.policy;renderPanels();sync();close();
+      } catch(failure){if(!closed)error.textContent=failure.message;}finally{pending=false;}
+     }},_('Confirm'))])],'hp-policy-modal');
+   }
+   function renderPanels(error){for(const [tab,panel] of panels){panel.replaceChildren();if(error){panel.appendChild(E('p',{role:'alert'},error.message));continue;}if(!snapshot){panel.appendChild(E('p',{},_('Loading policy preview…')));continue;}
+    const controls=editable()?actions:!custom&&!readonly&&tab==='dns_server'?{add:false,edit:(_tab,index,origin)=>editPresetDNS(index,origin)}:null;
+    panel.appendChild(policyTables.render(tab,snapshot,labels,openDetails,controls));
+   }}
+   async function withNative(callback){try{capture();let native;if(custom){if(draft.error)throw draft.error;native=draft.model.read();}else{const result=await getPolicies(p.template,{dns_server:p.dns_server,china_dns_server:p.china_dns_server});if(result.error||!result.policy)throw new Error(result.error||_('Unable to load policy. Reload the page.'));native=result.policy;}if(isCurrent())callback(native);}catch(error){profileMessage.textContent=error.message;}}
+   const tools=E('div',{class:'hp-policy-tools'},[
+    ...(!custom&&!readonly?[E('button',{type:'button',class:'btn',click:()=>{
+     ui.showModal(_('Reset DNS addresses?'),[E('p',{},_('Restore only the proxy and direct DNS addresses. Nodes, runtime settings and access control stay unchanged.')),E('div',{class:'right'},[
+      E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:()=>{if(!isCurrent())return;p.dns_server='https://1.1.1.1/dns-query';p.china_dns_server='223.5.5.5';preview.invalidate();previewKey=null;ensurePreview();sync();ui.hideModal();}},_('Reset draft'))])],'hp-policy-modal');
+    }},_('Reset DNS addresses'))]:[]),
+    E('button',{type:'button',class:'btn',click:event=>withNative(native=>policyTransfer.openExport(native,policyName(p),event.currentTarget))},_('Export policy')),
+    E('button',{type:'button',class:'btn',click:event=>withNative(native=>policyEditor.openJSON({title:custom?_('Edit native policy'):_('View native policy'),source:JSON.stringify(native,null,2),readonly:!custom||readonly,origin:event.currentTarget,isCurrent:editable,check:value=>draft.model.check(value),commit:value=>{draft.model.replace(value);edited();}}))},custom?_('View / edit native JSON'):_('View native policy'))
+   ]);
+   const preview=policyUI.latestPreview(getPolicies,value=>{if(!isCurrent())return;snapshot=value;renderPanels();},error=>{if(isCurrent())renderPanels(error);});
+   function ensurePreview(){if(!isCurrent())return;capture();if(custom){snapshot=draft.model?.read();renderPanels(draft.error);return;}const key=JSON.stringify([p.dns_server,p.china_dns_server]);if(key===previewKey)return;previewKey=key;preview.load(p.template,{dns_server:p.dns_server,china_dns_server:p.china_dns_server});}
+   for(const tab of ['routing_rule','dns','dns_server','dns_rule','ruleset']){o=fullWidth(field(s,tab,form.DummyValue,'_policy_'+tab,''));o.cfgvalue=()=>{const panel=E('div',{class:'hp-policy-panel-body'});panels.set(tab,panel);return panel;};}
+   const node=await m.render();if(epoch!==renderEpoch)return;
+   profileEditor={map:m,capture,parse:async()=>{m.checkDepends();await m.parse();capture();if(draft.error)throw draft.error;if(draft.model?.dirty())draft.model.validate();},refresh:()=>{snapshot=custom?draft.model?.read():snapshot;renderPanels();sync();},dispose:()=>{disposed=true;clearTimeout(timer);preview.invalidate();}};
+   node.addEventListener('cbi-tab-active',()=>ensurePreview(),true);
+   for(const event of ['input','widget-change'])node.addEventListener(event,e=>{capture();sync();if(e.target.closest('[data-name="dns_server"], [data-name="china_dns_server"]')){preview.invalidate();previewKey=null;clearTimeout(timer);timer=setTimeout(ensurePreview,300);}});
+   profileHost.replaceChildren(E('div',{class:'hp-profile-heading'},[E('h3',{},policyName(p)),E('span',{},custom?_('Custom policy'):_('Rules are fixed. You can change the proxy node, the two DNS addresses and runtime settings.'))]),tools,node);
+   ensurePreview();sync();
+  }
+  async function buildAccess() {
+   const m=new form.JSONMap({control:store.access()});m.config='hp_access';m.readonly=readonly;m.hpRole='access';const s=m.section(form.NamedSection,'control','control');s.addremove=false;
+   for(const [tab,title] of [['interface',_('Interface Control')],['sources',_('Source device selection')],['destinations',_('Destination bypass')]])s.tab(tab,title);
+   const fields=[];const add=(tab,widget,key,title)=>{const option=field(s,tab,widget,key,title);fields.push(option);return option;};
+   let o=add('interface',widgets.DeviceSelect,'listen_interfaces',_('Listen interfaces'));o.multiple=true;o.noaliases=true;
+   o=add('interface',form.Flag,'proxy_self',_('Intercept router traffic'));o.rmempty=false;o.description=_('Controls traffic initiated by the router itself. Apply access control to take effect.');
+   o=add('sources',form.ListValue,'lan_proxy_mode',_('Source device selection'));for(const [key,title] of [['disabled',_('All source devices')],['listed_only',_('Only listed source devices')],['except_listed',_('Exclude listed source devices')]])o.value(key,title);o.rmempty=false;
+   for(const [prefix,mode] of [['lan_proxy','listed_only'],['lan_direct','except_listed']])for(const [family,datatype] of [['ipv4','or(ip4addr,cidr4)'],['ipv6','or(ip6addr,cidr6)'],['mac','macaddr']]){const key=prefix+(family==='mac'?'_mac_addrs':'_'+family+'_ips');o=add('sources',form.DynamicList,key,family==='mac'?_('Source MAC addresses'):_('Source addresses')+' · '+(family==='ipv4'?'IPv4':'IPv6'));o.datatype=datatype;o.depends('hp_access.control.lan_proxy_mode',mode);for(const [value,label] of hints[family])o.value(value,label);}
+   for(const family of ['ipv4','ipv6']){o=add('destinations',form.DynamicList,'bypass_'+family,_('Destination bypass')+' · '+(family==='ipv4'?'IPv4':'IPv6'));o.datatype=family==='ipv4'?'or(ip4addr,cidr4)':'or(ip6addr,cidr6)';}
+   o=add('destinations',form.Flag,'bypass_cn_traffic',_('Bypass China IP ranges before core routing'));o.rmempty=false;o.description=_('Domain proxy and reject rules cannot override these firewall exclusions.');
+   const capture=()=>{const next=store.access();for(const option of fields){const value=option.formvalue('control');if(value!=null)next[option.option]=value;}store.setAccess(next);};
+   const node=await m.render();accessEditor={map:m,capture,parse:async()=>{m.checkDepends();await m.parse();capture();}};
+   for(const event of ['input','widget-change'])node.addEventListener(event,()=>{capture();sync();});accessHost.replaceChildren(node);
+  }
+  root.appendChild(E('link',{rel:'stylesheet',href:L.resource('view/homeproxy/client.css')+(L.env.resource_version?'?v='+encodeURIComponent(L.env.resource_version):'')}));
+  root.appendChild(E('header', {id:'status_bar',class:'hp-status-bar'}, [
+   E('strong', {class:'hp-runtime-title'}, _('HomeProxy client')), enabled, runtimeState,
+   E('div', {class:'hp-runtime-profile'}, [_('Current profile')+': ', runtimeName]), switchButton,
+   E('span', {class:'hp-core-version'}, 'sing-box '+(features.version||'—')),
+   E('a', {class:'hp-diagnostics',href:L.url('admin/services/homeproxy/status')}, _('Diagnostics')), powerMessage
+  ]));
+  root.appendChild(E('section',{class:'hp-profile-workspace'},[E('h3',{},_('Profiles')),E('div',{class:'hp-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'hp-policy-tools'},[create,copy,remove,...(!readonly?[E('button',{type:'button',class:'btn',click:event=>importProfile(event.currentTarget)},_('Import policy'))]:[])])]),profileHost,E('footer',{class:'hp-profile-footer'},[activate,save]),profileMessage]));
+  root.appendChild(E('section',{class:'hp-access-workspace'},[E('div',{class:'hp-workspace-heading'},[E('div',{},[E('h3',{},_('Access Control')),E('span',{class:'hp-scope-label'},_('Global · firewall only'))]),accessButton]),accessHost,E('p',{class:'hp-policy-hint'},_('Applies independently without restarting the core. The scope stays the same when switching profiles.')),accessMessage]));
+  window.addEventListener('beforeunload',event=>{profileEditor?.capture();accessEditor?.capture();if(store.anyDirty()){event.preventDefault();event.returnValue='';}});
+  poll.add(()=>getClientStatus().then(value=>{if(value.error)throw new Error(value.error);if(!busy){statusSnapshot={...statusSnapshot,...value};sync();}}).catch(()=>{runtimeState.textContent=_('Status unavailable');runtimeState.dataset.state='unknown';}),5);
+  await buildAccess();await showProfile(selected);sync();return root;
  }
 });

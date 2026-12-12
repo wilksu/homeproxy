@@ -5332,3 +5332,354 @@ msgstr "撤销预置导入"
 
 msgid "View / edit native JSON"
 msgstr "查看／编辑原生 JSON"
+
+msgid "Access control applied. The core was not restarted."
+msgstr "访问控制已应用，核心未重启。"
+
+msgid "Applies independently without restarting the core. The scope stays the same when switching profiles."
+msgstr "独立应用，仅更新防火墙，不重启核心。切换策略时保留此接管范围。"
+
+msgid "Apply access control"
+msgstr "应用访问控制"
+
+msgid "Basic Settings"
+msgstr "基本设置"
+
+msgid "Built-in profiles"
+msgstr "预置策略"
+
+msgid "Built-in rules are read only."
+msgstr "预置规则只读；复制后可编辑规则。"
+
+msgid "Copy"
+msgstr "副本"
+
+msgid "Create profile"
+msgstr "创建策略"
+
+msgid "Current"
+msgstr "当前"
+
+msgid "Current profile"
+msgstr "当前策略"
+
+msgid "Delete profile?"
+msgstr "删除策略？"
+
+msgid "Domain proxy and reject rules cannot override these firewall exclusions."
+msgstr "域名代理和拒绝规则无法覆盖这些防火墙绕过项。"
+
+msgid "Duplicate"
+msgstr "复制"
+
+msgid "Duplicate profile"
+msgstr "复制策略"
+
+msgid "Global · firewall only"
+msgstr "全局 · 仅更新防火墙"
+
+msgid "Go to DNS Settings"
+msgstr "前往 DNS 设置"
+
+msgid "Invalid client response."
+msgstr "客户端响应无效。"
+
+msgid "Loading policy preview…"
+msgstr "正在加载策略预览…"
+
+msgid "My profiles"
+msgstr "我的策略"
+
+msgid "New profile"
+msgstr "新建策略"
+
+msgid "New profile is a local draft. Save it before leaving the page."
+msgstr "新策略尚为本地草稿，请在离开页面前保存。"
+
+msgid "Profile name"
+msgstr "策略名称"
+
+msgid "Profile no longer exists."
+msgstr "策略已不存在。"
+
+msgid "Profile saved and activated."
+msgstr "策略已保存并生效。"
+
+msgid "Profile saved. The running service was not restarted."
+msgstr "策略已保存，运行中的服务未重启。"
+
+msgid "Profile selected. Its core settings are included."
+msgstr "已选用策略及其核心设置。"
+
+msgid "Profile to view or edit"
+msgstr "查看或编辑策略"
+
+msgid "Profiles"
+msgstr "策略管理"
+
+msgid "Running profile unavailable"
+msgstr "无法读取运行中的策略"
+
+msgid "Save and activate"
+msgstr "保存并生效"
+
+msgid "Save and select this profile for the next start? The core will remain stopped."
+msgstr "保存并选用此策略，在下次启动时生效？核心将保持停止。"
+
+msgid "Save profile"
+msgstr "保存策略"
+
+msgid "Save this profile and restart the core with its rules, DNS and runtime settings?"
+msgstr "保存并选用此策略？将按其规则、DNS 和运行参数重启核心。"
+
+msgid "Saved profiles must be deleted through the server."
+msgstr "已保存的策略需通过服务端删除。"
+
+msgid "Saved with this profile. Empty enables automatic detection."
+msgstr "随此策略保存，留空则自动检测。"
+
+msgid "Select for next start"
+msgstr "选为下次启动策略"
+
+msgid "Template"
+msgstr "模板"
+
+msgid "The current profile and access control will remain unchanged."
+msgstr "当前策略和访问控制保持不变。"
+
+msgid "This profile has its own DNS configuration."
+msgstr "此策略使用独立的 DNS 配置，请在 DNS 设置或 DNS 服务器页面编辑。"
+
+msgid "Unable to load client profiles."
+msgstr "无法加载客户端策略。"
+
+msgid "Unapplied access control changes are kept separate."
+msgstr "尚未应用的访问控制草稿将单独保留。"
+
+msgid "Unsaved changes"
+msgstr "未保存"
+
+msgid "Use this profile"
+msgstr "使用此策略"
+
+msgid "Confirm updates this draft only. Use Save profile to persist changes."
+msgstr "确定仅更新当前草稿；请使用页面“保存策略”写入配置。"
+
+msgid "Policy operations change the draft only. Use Save profile to persist changes."
+msgstr "方案操作仅修改草稿；请使用“保存策略”写入配置。"
+
+msgid "Duplicate this profile to edit its rules."
+msgstr "复制此策略后，即可编辑规则。"
+
+msgid "Client power"
+msgstr "客户端启停"
+
+msgid "Starting client…"
+msgstr "正在启动客户端…"
+
+msgid "Stopping client…"
+msgstr "正在停止客户端…"
+
+msgid "Client started."
+msgstr "客户端已启动。"
+
+msgid "Client stopped."
+msgstr "客户端已停止。"
+
+msgid "Starting…"
+msgstr "正在启动…"
+
+msgid "Stopping…"
+msgstr "正在停止…"
+
+msgid "Stop client"
+msgstr "停止客户端"
+
+msgid "Start client"
+msgstr "启动客户端"
+
+msgid "Use this read-only preset and restart the core?"
+msgstr "选用此只读预置并重启核心？"
+
+msgid "Select this read-only preset for the next start? The core will remain stopped."
+msgstr "将此只读预置选为下次启动策略？核心将保持停止。"
+
+msgid "Profile defaults are unavailable. Reload the page."
+msgstr "无法读取新策略的默认参数，请刷新页面。"
+
+msgid "Use at most 160 characters."
+msgstr "策略名称最多 160 个字符。"
+
+msgid "A profile with this name already exists."
+msgstr "已有同名策略，请换一个名称。"
+
+msgid "Blank policy"
+msgstr "空白策略"
+
+msgid "Direct traffic by default, with no routing rules or rule sets."
+msgstr "默认直连，不添加路由规则和规则集。"
+
+msgid "Proxy all traffic."
+msgstr "所有流量通过代理。"
+
+msgid "Proxy GFW domains; direct other traffic."
+msgstr "GFW 域名通过代理，其他流量直连。"
+
+msgid "Direct China domains and IPs; proxy other traffic."
+msgstr "中国域名和 IP 直连，其他流量通过代理。"
+
+msgid "Proxy China domains and IPs; direct other traffic."
+msgstr "中国域名和 IP 通过代理，其他流量直连。"
+
+msgid "Starting point"
+msgstr "选择起点"
+
+msgid "Creates an unsaved draft and opens the editor. It does not switch the running profile."
+msgstr "创建后进入编辑，尚未保存，也不会切换当前运行策略。"
+
+msgid "Initial proxy node or group"
+msgstr "初始代理节点或分组"
+
+msgid "Copies all rules, DNS, nodes and core settings into an independent custom profile."
+msgstr "完整复制规则、DNS、代理节点及核心参数，生成独立的自定义策略。"
+
+msgid "Includes the unsaved changes currently shown in this profile."
+msgstr "包含当前策略尚未保存的修改。"
+
+msgid "Duplicate the current profile with a new name."
+msgstr "为当前策略创建独立副本，只需填写新名称。"
+
+msgid "Start with an empty policy or use one of the read-only presets as a template."
+msgstr "选择空白策略从头配置，或使用预置规则作为起点；运行参数使用默认值。"
+
+msgid "Select a proxy node or group for this template."
+msgstr "请为此模板选择初始代理节点或分组。"
+
+msgid "Copy created as an unsaved draft. Review it, then save when ready."
+msgstr "副本已创建为草稿。检查配置后，点击“保存策略”。"
+
+msgid "New profile created as an unsaved draft. Review it, then save when ready."
+msgstr "新策略已创建为草稿。配置完成后，点击“保存策略”。"
+
+msgid "Create copy"
+msgstr "创建副本"
+
+msgid "Create and edit"
+msgstr "创建并编辑"
+
+msgid "This preset is entirely read only. Duplicate it to change nodes, DNS, rules or core settings."
+msgstr "此预置整套只读。需要调整节点、DNS、规则或核心参数，请先复制为自己的策略。"
+
+msgid "Duplicate the preset first"
+msgstr "请先复制预置策略"
+
+msgid "The active preset is read only. Duplicate it in Client Settings before choosing another node."
+msgstr "当前预置策略只读。请先在客户端设置中复制为自己的策略，再更换节点。"
+
+msgid "Controls traffic initiated by the router itself. Apply access control to take effect."
+msgstr "控制路由器本机主动发起的流量，修改后点击“应用访问控制”生效。"
+
+msgid "Bind outbound"
+msgstr "绑定出站"
+
+msgid "Check and bind outbounds"
+msgstr "检查并绑定出站"
+
+msgid "Choose policy file"
+msgstr "选择策略文件"
+
+msgid "Configure DNS in the DNS Servers tab."
+msgstr "请在“DNS 服务器”页配置 DNS。"
+
+msgid "Contains route, dns and optional http_clients only. Nodes, interception and runtime settings are not included."
+msgstr "仅包含 route、dns 和可选的 http_clients，不包含节点、流量接管和运行设置。"
+
+msgid "Create imported draft"
+msgstr "创建导入草稿"
+
+msgid "DNS server address"
+msgstr "DNS 服务器地址"
+
+msgid "Download JSON"
+msgstr "下载 JSON"
+
+msgid "Edit direct DNS"
+msgstr "编辑直连 DNS"
+
+msgid "Edit proxy DNS"
+msgstr "编辑代理 DNS"
+
+msgid "Export native policy"
+msgstr "导出原生策略"
+
+msgid "Export policy"
+msgstr "导出策略"
+
+msgid "Go to DNS Servers"
+msgstr "前往 DNS 服务器"
+
+msgid "Import a native fragment containing route, dns and optional http_clients. Complete sing-box configurations must be reduced to these sections first."
+msgstr "导入包含 route、dns 和可选 http_clients 的原生策略片段。完整 sing-box 配置请先提取这几部分。"
+
+msgid "Import native policy"
+msgstr "导入原生策略"
+
+msgid "Import policy"
+msgstr "导入策略"
+
+msgid "Imported as an unsaved draft. Review it, then save when ready."
+msgstr "已导入为未保存的草稿，请检查后保存。"
+
+msgid "Imported policy"
+msgstr "导入的策略"
+
+msgid "Local resource files are not included. Provide these paths on this device before applying:"
+msgstr "文件不包含本地资源，应用前请确保本机存在以下路径："
+
+msgid "On another device, bind outbound tags and provide any referenced local resource files."
+msgstr "在其他设备使用时，请绑定出站标签，并提供引用的本地资源文件。"
+
+msgid "Only the DNS address can be changed. Its tag and outbound are fixed."
+msgstr "仅允许修改 DNS 地址，标签和出站方向保持固定。"
+
+msgid "Policy files must be at most 512 KiB."
+msgstr "策略文件不能超过 512 KiB。"
+
+msgid "Profile"
+msgstr "方案"
+
+msgid "Reset DNS addresses"
+msgstr "恢复默认 DNS"
+
+msgid "Reset DNS addresses?"
+msgstr "恢复默认 DNS 地址？"
+
+msgid "Reset draft"
+msgstr "恢复草稿"
+
+msgid "Restore only the proxy and direct DNS addresses. Nodes, runtime settings and access control stay unchanged."
+msgstr "仅恢复代理和直连 DNS 地址，不修改节点、运行设置和访问控制。"
+
+msgid "Review outbound bindings. Confirm creates an unsaved profile; the running service stays unchanged."
+msgstr "请检查出站绑定。确认后创建未保存的方案，不影响当前运行的服务。"
+
+msgid "Rules are fixed. You can change the proxy node, the two DNS addresses and runtime settings."
+msgstr "规则结构固定，可修改代理节点、两个 DNS 地址和运行设置。"
+
+msgid "Save and select the profile for the next start. The client remains stopped."
+msgstr "保存并选择下次启动的方案，客户端保持停止。"
+
+msgid "Select a local outbound for"
+msgstr "请为以下标签选择本机出站"
+
+msgid "Select local outbound"
+msgstr "选择本机出站"
+
+msgid "Start with an empty policy or use a preset as a template."
+msgstr "从空白策略开始，或使用预置作为模板。"
+
+msgid "Switch profile"
+msgstr "切换方案"
+
+msgid "The selected profile and its unsaved changes will be saved and activated. The core restarts only when required."
+msgstr "将保存目标方案及其未保存的修改并切换使用，仅在必要时重启核心。"

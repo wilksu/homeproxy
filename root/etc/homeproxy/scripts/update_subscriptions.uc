@@ -12,7 +12,7 @@ import { importNodes, nodeID, subscriptionDocument } from 'node_import';
 import { open } from 'fs';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
-import { nodeModel } from 'node_model';
+import { nodeModel, nodeDependencies } from 'node_model';
 
 import { parseShareLink } from 'share_links';
 
@@ -137,16 +137,17 @@ function externalReferences(ids, groupHash) {
 	for (let id in ids) removing[id] = true;
 	const fields = {
 		homeproxy: ['main_node'],
+  policy_profile: ['main_node'],
 		node: ['group_nodes','group_default','node_detour']
 	};
 	const references = [];
 	for (let sectionType in keys(fields)) uci.foreach(uciconfig, sectionType, cfg => {
 		if (removing[cfg['.name']]) return;
 		if (cfg['.type'] === 'node' && cfg.grouphash === groupHash) return;
-		if (cfg['.name'] === 'policy' && cfg.native) {
+		if ((cfg['.name'] === 'policy' || cfg['.type'] === 'policy_profile') && cfg.native) {
 			const native = json(cfg.native);
 			function visit(value, key, parent) {
-				if (type(value) === 'string' && (key in ['outbound', 'detour'] || key === 'final' && parent === 'route')) {
+				if (type(value) === 'string' && (key in ['outbound', 'detour', 'download_detour'] || key === 'final' && parent === 'route')) {
 					const id = match(value, /^cfg-(.+)-out$/)?.[1];
 					if (removing[id]) push(references, 'policy.native -> ' + id);
 				} else if (type(value) === 'array') { for (let item in value) visit(item, key, parent); }
@@ -233,7 +234,7 @@ function main() {
 		// Filtering must not silently create dangling selector or detour references.
 		let broken = false;
 		for (let n in accepted)
-			for (let ref in [...(n.group_nodes || []), ...(n.node_detour ? [n.node_detour] : [])])
+			for (let ref in nodeDependencies(n))
 				if (!node_cache[groupHash][ref]) broken = true;
 		if (broken) {
 			node_cache[groupHash] = {};

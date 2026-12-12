@@ -26,10 +26,18 @@ class NodeMigrationTests(unittest.TestCase):
             )
             return result, json.loads(output.read_text()) if output.exists() else None
 
-    def test_fresh_schema_is_accepted_without_writing(self):
+    def test_native_schema_bootstraps_catalog_once_without_losing_content(self):
         result, output = self.migrate(copy.deepcopy(BASE))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIsNone(output)
+        self.assertEqual(len([p for p in output.values() if p.get('.type') == 'policy_profile']), 5)
+        self.assertEqual(output['config']['active_policy'], 'preset_global')
+        self.assertNotIn('routing_mode', output['config'])
+        self.assertEqual(json.loads(output['preset_global']['core'])['proxy_mode'], BASE['config']['proxy_mode'])
+        for key, section in BASE.items():
+            if section.get('.type') == 'node': self.assertEqual(output[key], section)
+        result, second = self.migrate(output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(second, 'catalog initialization must be idempotent')
 
     def test_old_schema_requires_reinstall_without_mutation(self):
         for marker in [None, '1']:

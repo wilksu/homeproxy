@@ -60,6 +60,7 @@ else
 fi
 
 if [ -z "$LANGUAGE" ]; then
+ python3 "$PKG_DIR/scripts/rule-seeds.py" verify
  cp -fpR "$PKG_DIR/htdocs"/* "$TEMP_PKG_DIR/www/"
  cp -fpR "$PKG_DIR/root"/* "$TEMP_PKG_DIR/"
  cat > "$TEMP_PKG_DIR/lib/upgrade/keep.d/$PKG_NAME" <<-EOF

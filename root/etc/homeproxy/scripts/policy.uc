@@ -3,6 +3,16 @@
 import { HP_DIR } from 'homeproxy';
 
 export const profiles = ['global', 'gfwlist', 'bypass_mainland_china', 'proxy_mainland_china', 'custom'];
+export function outboundReferences(policy) {
+	const found = {};
+	function visit(value, key, parent) {
+		if (type(value) === 'string' && (key in ['outbound', 'detour', 'download_detour'] || key === 'final' && parent === 'route')) found[value] = true;
+		else if (type(value) === 'array') for (let entry in value) visit(entry, key, parent);
+		else if (type(value) === 'object') for (let child in keys(value)) visit(value[child], child, key);
+	}
+	visit(policy);
+	return keys(found);
+};
 export function emptyPolicy() {
 	return {
 		dns: { servers: [{ type: 'udp', tag: 'default-dns', server: '223.5.5.5', detour: 'direct-out' }], rules: [], final: 'default-dns', reverse_mapping: true },
@@ -54,6 +64,7 @@ export function policyFor(uci, selected, parameters) {
 			const tag = gfw ? 'gfw-domain' : 'cn-domain';
 			policy.route.rule_set = [{ type: 'remote', tag, format: 'binary',
 				url: 'https://raw.githubusercontent.com/2dust/sing-box-rules/rule-set-geosite/geosite-' + (gfw ? 'gfw' : 'geolocation-cn') + '.srs',
+				initial_path: HP_DIR + '/resources/geosite-' + (gfw ? 'gfw' : 'geolocation-cn') + '.srs',
 				http_client: 'rule-download', update_interval: '1d' }];
 			const outbound = profile === 'bypass_mainland_china' ? 'direct-out' : 'main-out';
 			policy.route.rules = [{ rule_set: tag, action: 'route', outbound }];
@@ -78,6 +89,11 @@ export function policyFor(uci, selected, parameters) {
 };
 
 export function requiresChinaIP(uci) {
-	const profile = uci.get('homeproxy', 'config', 'routing_mode');
+	const id = uci.get('homeproxy', 'config', 'active_policy');
+	const profile = id ? uci.get('homeproxy',id,'template') : uci.get('homeproxy', 'config', 'routing_mode');
+	if(id && profile === 'custom') {
+	 const p=json(uci.get('homeproxy',id,'native') || '{}');
+	 if(length(filter(p.route?.rule_set || [],r=>r.type === 'local' && r.path === HP_DIR + '/resources/cn-ip/current/rules.srs')))return true;
+	}
 	return profile in ['bypass_mainland_china', 'proxy_mainland_china'] || uci.get('homeproxy', 'control', 'bypass_cn_traffic') === '1';
 };

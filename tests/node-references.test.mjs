@@ -228,3 +228,16 @@ test('a readonly map ignores removal requests', () => {
 
 	assert.deepEqual(calls, []);
 });
+
+test('quick node apply changes only the active profile binding and respects readonly maps',async()=>{
+ const start=nodeViewSource.indexOf("o = s.option(form.Button, '_apply'");
+ const end=nodeViewSource.indexOf("\n\to = s.option(form.Value, 'label'",start);
+ let template='global',saves=0,applies=0;const writes=[];
+ const uci={get:(_c,s,k)=>s==='config'&&k==='active_policy'?'preset_global':k==='template'?template:null,set:(...args)=>writes.push(args)};
+ const option={map:{save:async()=>{saves++;}}};
+ const load=new Function('s','form','uci','ui','E','_','data','main_node','let o;{'+nodeViewSource.slice(start,end)+'return o;');
+ const field=load({option:()=>option},{Button:{}},uci,{addNotification(){},changes:{apply(){applies++;}}},()=>({}),v=>v,['homeproxy'],'current');
+ assert.equal(field.inputtitle('other'),'Apply');assert.equal(field.readonly,false);
+ await field.onclick(null,'other');assert.equal(saves,1);assert.equal(applies,1);assert.deepEqual(writes[0],['homeproxy','preset_global','main_node','other']);
+ option.map.readonly=true;await field.onclick(null,'other');assert.equal(saves,1);assert.equal(writes.length,2);
+});

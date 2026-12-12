@@ -1,9 +1,37 @@
 """Exercise real SRS validation, atomic publication and failed activation recovery."""
-import json, os, pathlib, subprocess, tempfile, unittest
+import json, os, pathlib, subprocess, tempfile, unittest, importlib.util, shutil
 from test_generator import ROOT, UCODE, CORE
 
 @unittest.skipUnless(UCODE and CORE,'UCODE and SING_BOX required')
 class ResourceTests(unittest.TestCase):
+ def test_seed_manifest_rejects_corruption_missing_files_and_legacy_lists(self):
+  spec=importlib.util.spec_from_file_location('rule_seeds',ROOT/'scripts/rule-seeds.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  module.verify()
+  for change in ['corrupt','missing','legacy']:
+   with self.subTest(change=change),tempfile.TemporaryDirectory() as tmp:
+    p=pathlib.Path(tmp)/'resources';shutil.copytree(ROOT/'root/etc/homeproxy/resources',p)
+    if change=='corrupt':(p/'geosite-gfw.srs').write_bytes(b'bad data')
+    elif change=='missing':(p/'geosite-geolocation-cn.srs').unlink()
+    else:(p/'gfw_list.txt').write_text('old domain list')
+    with self.assertRaises((ValueError,FileNotFoundError)):module.verify(p)
+
+ def test_refresh_validates_all_snapshots_before_publication(self):
+  spec=importlib.util.spec_from_file_location('rule_seeds',ROOT/'scripts/rule-seeds.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  for corrupt in [False,True]:
+   with self.subTest(corrupt=corrupt),tempfile.TemporaryDirectory() as tmp:
+    target=pathlib.Path(tmp)/'resources';shutil.copytree(ROOT/'root/etc/homeproxy/resources',target)
+    module.RESOURCES=target;module.MANIFEST=target/'seeds.json'
+    before={p.name:p.read_bytes() for p in target.iterdir()};commits=[]
+    def fetch(url):
+     if 'api.github.com' in url:commits.append(url);return json.dumps({'sha':'a'*40}).encode()
+     name=url.rsplit('/',1)[-1]
+     return (ROOT/'root/etc/homeproxy/resources'/('cn.srs' if corrupt and name.startswith('geosite') else name)).read_bytes()
+    module.fetch=fetch
+    if corrupt:
+     with self.assertRaisesRegex(ValueError,'Domain snapshots'):module.update(CORE)
+     self.assertEqual(before,{p.name:p.read_bytes() for p in target.iterdir()})
+    else:
+     module.update(CORE);self.assertTrue(all(r['commit']=='a'*40 for r in module.verify(target)['resources']));self.assertEqual(len(commits),2)
  def test_bundled_seed_is_a_pure_dual_stack_srs(self):
   with tempfile.TemporaryDirectory() as tmp:
    p=pathlib.Path(tmp)

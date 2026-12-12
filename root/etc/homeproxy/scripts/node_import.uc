@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /* Typed import into the existing node model. Unsupported secondary fields are skipped. */
 import { md5 } from 'digest';
+import { nodeModel } from 'node_model';
 import { mkdir, writefile, chmod, unlink } from 'fs';
 const scalar={server:'address',server_port:'port',username:'username',password:'password',uuid:'uuid',method:'shadowsocks_encrypt_method',plugin:'shadowsocks_plugin',plugin_opts:'shadowsocks_plugin_opts',server_ports:'hysteria_hopping_port',up_mbps:'hysteria_up_mbps',down_mbps:'hysteria_down_mbps',bbr_profile:'hysteria_bbr_profile',disable_chrome_parrot:'hysteria_disable_chrome_parrot',recv_window_conn:'hysteria_recv_window_conn',recv_window:'hysteria_revc_window',disable_mtu_discovery:'hysteria_disable_mtu_discovery',client_version:'ssh_client_version',host_key:'ssh_host_key',host_key_algorithms:'ssh_host_key_algo',private_key:'ssh_priv_key',private_key_passphrase:'ssh_priv_key_pp',user:'username',congestion_control:'tuic_congestion_control',udp_relay_mode:'tuic_udp_relay_mode',udp_over_stream:'tuic_udp_over_stream',zero_rtt_handshake:'tuic_enable_zero_rtt',flow:'vless_flow',alter_id:'vmess_alterid',security:'vmess_encrypt',global_padding:'vmess_global_padding',authenticated_length:'vmess_authenticated_length',packet_encoding:'packet_encoding',tcp_fast_open:'tcp_fast_open',tcp_multi_path:'tcp_multi_path',udp_fragment:'udp_fragment',proxy_protocol:'proxy_protocol'};
 const times={idle_session_check_interval:'anytls_idle_session_check_interval',idle_session_timeout:'anytls_idle_session_timeout',hop_interval:'hysteria_hop_interval',hop_interval_max:'hysteria_hop_interval_max',heartbeat:'tuic_heartbeat'};
@@ -161,9 +162,8 @@ export function importNodes(config, source, warn) {
   return n;
  });
  const byid={};for(let n in nodes)byid[n.node_id]=n;
- const visiting={},done={};
- function visit(id){if(visiting[id])die('Circular group/detour dependency');if(done[id])return;visiting[id]=true;const n=byid[id];for(let dep in [...(n.group_nodes || []),...(n.node_detour?[n.node_detour]:[])])visit(dep);delete visiting[id];done[id]=true;}
- for(let n in nodes){if(n.group_default && !(n.group_default in (n.group_nodes || [])))die('Default must be a group member');visit(n.node_id);}
+ const model=nodeModel({get_all:(config,id)=>byid[id] ? {...byid[id],'.type':'node'} : null});
+ for(let n in nodes)model.validate(n.node_id);
  // Check the supported native objects with the paired installed core before storage.
  const directory=(getenv('HP_OUTPUT_DIR') || '/var/run/homeproxy')+'/node-import';
  mkdir(directory,0700);

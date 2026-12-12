@@ -5172,3 +5172,354 @@ msgstr ""
 
 msgid "View / edit native JSON"
 msgstr ""
+
+msgid "Access control applied. The core was not restarted."
+msgstr ""
+
+msgid "Applies independently without restarting the core. The scope stays the same when switching profiles."
+msgstr ""
+
+msgid "Apply access control"
+msgstr ""
+
+msgid "Basic Settings"
+msgstr ""
+
+msgid "Built-in profiles"
+msgstr ""
+
+msgid "Built-in rules are read only."
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Create profile"
+msgstr ""
+
+msgid "Current"
+msgstr ""
+
+msgid "Current profile"
+msgstr ""
+
+msgid "Delete profile?"
+msgstr ""
+
+msgid "Domain proxy and reject rules cannot override these firewall exclusions."
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Duplicate profile"
+msgstr ""
+
+msgid "Global · firewall only"
+msgstr ""
+
+msgid "Go to DNS Settings"
+msgstr ""
+
+msgid "Invalid client response."
+msgstr ""
+
+msgid "Loading policy preview…"
+msgstr ""
+
+msgid "My profiles"
+msgstr ""
+
+msgid "New profile"
+msgstr ""
+
+msgid "New profile is a local draft. Save it before leaving the page."
+msgstr ""
+
+msgid "Profile name"
+msgstr ""
+
+msgid "Profile no longer exists."
+msgstr ""
+
+msgid "Profile saved and activated."
+msgstr ""
+
+msgid "Profile saved. The running service was not restarted."
+msgstr ""
+
+msgid "Profile selected. Its core settings are included."
+msgstr ""
+
+msgid "Profile to view or edit"
+msgstr ""
+
+msgid "Profiles"
+msgstr ""
+
+msgid "Running profile unavailable"
+msgstr ""
+
+msgid "Save and activate"
+msgstr ""
+
+msgid "Save and select this profile for the next start? The core will remain stopped."
+msgstr ""
+
+msgid "Save profile"
+msgstr ""
+
+msgid "Save this profile and restart the core with its rules, DNS and runtime settings?"
+msgstr ""
+
+msgid "Saved profiles must be deleted through the server."
+msgstr ""
+
+msgid "Saved with this profile. Empty enables automatic detection."
+msgstr ""
+
+msgid "Select for next start"
+msgstr ""
+
+msgid "Template"
+msgstr ""
+
+msgid "The current profile and access control will remain unchanged."
+msgstr ""
+
+msgid "This profile has its own DNS configuration."
+msgstr ""
+
+msgid "Unable to load client profiles."
+msgstr ""
+
+msgid "Unapplied access control changes are kept separate."
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Use this profile"
+msgstr ""
+
+msgid "Confirm updates this draft only. Use Save profile to persist changes."
+msgstr ""
+
+msgid "Policy operations change the draft only. Use Save profile to persist changes."
+msgstr ""
+
+msgid "Duplicate this profile to edit its rules."
+msgstr ""
+
+msgid "Client power"
+msgstr ""
+
+msgid "Starting client…"
+msgstr ""
+
+msgid "Stopping client…"
+msgstr ""
+
+msgid "Client started."
+msgstr ""
+
+msgid "Client stopped."
+msgstr ""
+
+msgid "Starting…"
+msgstr ""
+
+msgid "Stopping…"
+msgstr ""
+
+msgid "Stop client"
+msgstr ""
+
+msgid "Start client"
+msgstr ""
+
+msgid "Use this read-only preset and restart the core?"
+msgstr ""
+
+msgid "Select this read-only preset for the next start? The core will remain stopped."
+msgstr ""
+
+msgid "Profile defaults are unavailable. Reload the page."
+msgstr ""
+
+msgid "Use at most 160 characters."
+msgstr ""
+
+msgid "A profile with this name already exists."
+msgstr ""
+
+msgid "Blank policy"
+msgstr ""
+
+msgid "Direct traffic by default, with no routing rules or rule sets."
+msgstr ""
+
+msgid "Proxy all traffic."
+msgstr ""
+
+msgid "Proxy GFW domains; direct other traffic."
+msgstr ""
+
+msgid "Direct China domains and IPs; proxy other traffic."
+msgstr ""
+
+msgid "Proxy China domains and IPs; direct other traffic."
+msgstr ""
+
+msgid "Starting point"
+msgstr ""
+
+msgid "Creates an unsaved draft and opens the editor. It does not switch the running profile."
+msgstr ""
+
+msgid "Initial proxy node or group"
+msgstr ""
+
+msgid "Copies all rules, DNS, nodes and core settings into an independent custom profile."
+msgstr ""
+
+msgid "Includes the unsaved changes currently shown in this profile."
+msgstr ""
+
+msgid "Duplicate the current profile with a new name."
+msgstr ""
+
+msgid "Start with an empty policy or use one of the read-only presets as a template."
+msgstr ""
+
+msgid "Select a proxy node or group for this template."
+msgstr ""
+
+msgid "Copy created as an unsaved draft. Review it, then save when ready."
+msgstr ""
+
+msgid "New profile created as an unsaved draft. Review it, then save when ready."
+msgstr ""
+
+msgid "Create copy"
+msgstr ""
+
+msgid "Create and edit"
+msgstr ""
+
+msgid "This preset is entirely read only. Duplicate it to change nodes, DNS, rules or core settings."
+msgstr ""
+
+msgid "Duplicate the preset first"
+msgstr ""
+
+msgid "The active preset is read only. Duplicate it in Client Settings before choosing another node."
+msgstr ""
+
+msgid "Controls traffic initiated by the router itself. Apply access control to take effect."
+msgstr ""
+
+msgid "Bind outbound"
+msgstr ""
+
+msgid "Check and bind outbounds"
+msgstr ""
+
+msgid "Choose policy file"
+msgstr ""
+
+msgid "Configure DNS in the DNS Servers tab."
+msgstr ""
+
+msgid "Contains route, dns and optional http_clients only. Nodes, interception and runtime settings are not included."
+msgstr ""
+
+msgid "Create imported draft"
+msgstr ""
+
+msgid "DNS server address"
+msgstr ""
+
+msgid "Download JSON"
+msgstr ""
+
+msgid "Edit direct DNS"
+msgstr ""
+
+msgid "Edit proxy DNS"
+msgstr ""
+
+msgid "Export native policy"
+msgstr ""
+
+msgid "Export policy"
+msgstr ""
+
+msgid "Go to DNS Servers"
+msgstr ""
+
+msgid "Import a native fragment containing route, dns and optional http_clients. Complete sing-box configurations must be reduced to these sections first."
+msgstr ""
+
+msgid "Import native policy"
+msgstr ""
+
+msgid "Import policy"
+msgstr ""
+
+msgid "Imported as an unsaved draft. Review it, then save when ready."
+msgstr ""
+
+msgid "Imported policy"
+msgstr ""
+
+msgid "Local resource files are not included. Provide these paths on this device before applying:"
+msgstr ""
+
+msgid "On another device, bind outbound tags and provide any referenced local resource files."
+msgstr ""
+
+msgid "Only the DNS address can be changed. Its tag and outbound are fixed."
+msgstr ""
+
+msgid "Policy files must be at most 512 KiB."
+msgstr ""
+
+msgid "Profile"
+msgstr ""
+
+msgid "Reset DNS addresses"
+msgstr ""
+
+msgid "Reset DNS addresses?"
+msgstr ""
+
+msgid "Reset draft"
+msgstr ""
+
+msgid "Restore only the proxy and direct DNS addresses. Nodes, runtime settings and access control stay unchanged."
+msgstr ""
+
+msgid "Review outbound bindings. Confirm creates an unsaved profile; the running service stays unchanged."
+msgstr ""
+
+msgid "Rules are fixed. You can change the proxy node, the two DNS addresses and runtime settings."
+msgstr ""
+
+msgid "Save and select the profile for the next start. The client remains stopped."
+msgstr ""
+
+msgid "Select a local outbound for"
+msgstr ""
+
+msgid "Select local outbound"
+msgstr ""
+
+msgid "Start with an empty policy or use a preset as a template."
+msgstr ""
+
+msgid "Switch profile"
+msgstr ""
+
+msgid "The selected profile and its unsaved changes will be saved and activated. The core restarts only when required."
+msgstr ""

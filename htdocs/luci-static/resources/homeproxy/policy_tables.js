@@ -78,9 +78,9 @@ function render(tab, policy, labels, onView, actions) {
  const control = (text, action, disabled = false, label) => E('button', { type: 'button', class: 'btn cbi-button', disabled: disabled ? '' : null, 'aria-label': label, title: label, click: action }, text);
  const rowActions = (row, index) => {
   const buttons = [viewButton(row.title, row.native)];
-  if (actions) {
+  if (actions?.edit) {
    buttons.push(control(_('Edit'), event => actions.edit(tab, index, event.currentTarget)));
-   if (tab !== 'dns') buttons.push(control(_('Delete'), event => actions.remove(tab, index, event.currentTarget)),
+   if (tab !== 'dns' && actions.remove) buttons.push(control(_('Delete'), event => actions.remove(tab, index, event.currentTarget)),
     control('↑', () => actions.move(tab, index, -1), index === 0, _('Move up')),
     control('↓', () => actions.move(tab, index, 1), index === model.rows.length - 1, _('Move down')));
   }
@@ -94,8 +94,8 @@ function render(tab, policy, labels, onView, actions) {
    E('td', { class: 'td hp-cell-short' }, rowActions(row, index))
   ])) : [E('tr', { class: 'tr' }, E('td', { class: 'td hp-empty-state', colspan: model.headings.length + 1 }, model.empty))])
  ]);
- return E('div', {}, [...(actions ? [E('div', { class: 'hp-policy-tools' }, control(tab === 'dns' ? _('Edit DNS Settings') : _('Add'), event => tab === 'dns' ? actions.settings('dns_settings', event.currentTarget) : actions.edit(tab, null, event.currentTarget)))] : []), E('div', { class: 'hp-table-scroll' }, table), ...(model.fallback ? [
-  E('div', { class: 'hp-policy-fallback' }, [E('strong', {}, model.fallback.label + ': '), E('span', {}, model.fallback.value), viewButton(model.fallback.label, model.fallback.native), ...(actions ? [control(_('Edit'), event => actions.settings(tab === 'dns_rule' ? 'dns_settings' : 'route_settings', event.currentTarget))] : [])])
+ return E('div', {}, [...(actions && actions.add !== false ? [E('div', { class: 'hp-policy-tools' }, control(tab === 'dns' ? _('Edit DNS Settings') : _('Add'), event => tab === 'dns' ? actions.settings('dns_settings', event.currentTarget) : actions.edit(tab, null, event.currentTarget)))] : []), E('div', { class: 'hp-table-scroll' }, table), ...(model.fallback ? [
+  E('div', { class: 'hp-policy-fallback' }, [E('strong', {}, model.fallback.label + ': '), E('span', {}, model.fallback.value), viewButton(model.fallback.label, model.fallback.native), ...(actions?.settings ? [control(_('Edit'), event => actions.settings(tab === 'dns_rule' ? 'dns_settings' : 'route_settings', event.currentTarget))] : [])])
  ] : [])]);
 }
 function detailTitle(key, path) {

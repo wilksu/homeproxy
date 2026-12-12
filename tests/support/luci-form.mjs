@@ -47,6 +47,7 @@ export function createElement(tag, attrs, children) {
 		attributes: {},
 		dataset: {},
 		style: {},
+        classList:{add(){},toggle(){}},
 		listeners: {},
 		parentNode: null,
 		isConnected: false,
@@ -91,6 +92,7 @@ export function createElement(tag, attrs, children) {
 			if (siblings)
 				siblings.splice(siblings.indexOf(node), 1);
 		},
+        focus() {},
 		click() { return (node.listeners.click ?? []).forEach(callback => callback({ currentTarget: node })); }
 	};
 
@@ -101,7 +103,7 @@ export function createElement(tag, attrs, children) {
 		/* A <select> reports its selected option, falling back to the first one
 		 * when nothing matches - exactly what a browser does. */
 		value: {
-			get: () => tag === 'select' ? (node.options.find(isSelected) ?? node.options[0])?.attributes.value ?? ''
+			get: () => tag === 'select' && node.attributes.value != null ? node.attributes.value : tag === 'select' ? (node.options.find(isSelected) ?? node.options[0])?.attributes.value ?? ''
 				: node.attributes.value ?? '',
 			set: value => { node.attributes.value = value; }
 		}
