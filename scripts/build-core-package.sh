@@ -32,6 +32,7 @@ printf '%s\n' \
 
 plain="$output_dir/sing-box-$version.apk"
 apk mkpkg \
+  --xattrs=no \
   --sign-key "$signing_key" \
   --info 'name:sing-box' \
   --info "version:$version" \

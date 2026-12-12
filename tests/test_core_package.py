@@ -32,6 +32,7 @@ pathlib.Path(args[args.index('--output')+1]).touch()
    self.assertIn('arch:aarch64_cortex-a53',info)
    self.assertIn('depends:ca-bundle kmod-inet-diag kmod-netlink-diag kmod-tun libc',info)
    self.assertEqual(args[args.index('--sign-key')+1],str(key))
+   self.assertIn('--xattrs=no',args)
    files=set((payload/'lib/apk/packages/sing-box.list').read_text().splitlines())
    self.assertEqual(files,{'/usr/bin/sing-box','/lib/apk/packages/sing-box.list',
                            '/lib/apk/packages/sing-box.rusers'})

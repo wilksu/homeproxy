@@ -46,6 +46,7 @@ shutil.copytree(src,out/src.name);(out/(src.name+'.args')).write_text(json.dumps
      self.assertTrue((repo/'.github/luci-i18n-sfo-zh-cn-2026.09.12.apk').exists())
      args=json.loads((capture/'luci-app-sfo.args').read_text())
      self.assertEqual(args[args.index('--sign-key')+1],str(key))
+     self.assertIn('--xattrs=no',args)
      deps=next(a for a in args if a.startswith('depends:')).removeprefix('depends:').split()
      paired=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())['core_package_version']
      self.assertEqual(set(deps),{'libc','sing-box='+paired,'curl','flock','libcap-bin','openssl-util','bind-dig','firewall4','kmod-nft-tproxy','ucode-mod-digest','!luci-app-homeproxy'})

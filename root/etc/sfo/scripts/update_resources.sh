@@ -8,7 +8,7 @@ root=/var/run/sfo
 mkdir -p "$root"
 . "$scripts/transaction_common.sh"
 case "${2:-}" in
- '') exec env SFO_SKIP_SUBSCRIPTIONS=1 SFO_UPDATE_RESOURCES=1 SFO_FORCE_RESOURCE=1 "$scripts/subscription-transaction.sh";;
+ '') exec env SFO_SKIP_SUBSCRIPTIONS=1 SFO_UPDATE_RESOURCES=1 SFO_FORCE_RESOURCE=1 /bin/sh "$scripts/subscription-transaction.sh";;
  --seed|--stage|--seed-stage) ;;
  *) exit 1;;
 esac

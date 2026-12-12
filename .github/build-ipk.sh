@@ -128,6 +128,7 @@ export pkgname="'"$PKG_NAME"'"
 default_prerm' > "$TEMP_DIR/pre-deinstall"
 
 	apk mkpkg \
+		--xattrs=no \
 		"${APK_SIGN_ARGS[@]}" \
 		--info "name:$PKG_NAME" \
 		--info "version:$PKG_VERSION" \
