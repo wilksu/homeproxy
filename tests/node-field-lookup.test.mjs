@@ -5,7 +5,7 @@ import { loadNodeHelpers } from './support/node-view.mjs';
 
 test('dependency checks index fields once per pass and refresh after edits', () => {
 	const { indexMapFieldsDuringDependencyCheck } = loadNodeHelpers();
-	const first = { dataset: { field: 'cbid.homeproxy.node.type' } };
+	const first = { dataset: { field: 'cbid.sfo.node.type' } };
 	const duplicate = { dataset: { field: first.dataset.field } };
 	const second = { dataset: { field: first.dataset.field } };
 	let fields = [first, duplicate];
@@ -41,6 +41,6 @@ test('dependency checks index fields once per pass and refresh after edits', () 
 	assert.equal(map.checkDepends(), second, 'a later pass uses current DOM fields');
 	assert.equal(scans, 2);
 	assert.equal(fallbackCalls, 3, 'non-field lookups retain LuCI behavior');
-	assert.equal(map.findElement('data-field', first.dataset.field), 'data-field:cbid.homeproxy.node.type',
+	assert.equal(map.findElement('data-field', first.dataset.field), 'data-field:cbid.sfo.node.type',
 		'lookups outside dependency checks retain LuCI behavior');
 });

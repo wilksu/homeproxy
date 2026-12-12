@@ -1,5 +1,7 @@
 # 当前开发改动审计（2026-09-09）
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 > 当前安装策略更新：采用全新配置安装；已移除新增的 1.14 迁移备份和旧订阅 ID 自动映射，主包与语言包分离。下文迁移/打包记录属于历史阶段，当前行为以 [开发与安装说明](development-and-installation.md) 为准。
 
 本次以仓库 HEAD 与当前工作区（包括新增文件）对照，并检查现有 ImmortalWrt 25.12 容器。没有构建或编译，没有修改实体路由器，也没有应用浏览器测试中的路由或节点配置。

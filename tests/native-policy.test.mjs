@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadHomeproxy } from './support/luci-form.mjs';
+import { loadSfo } from './support/luci-form.mjs';
 import { loadClientView, renderClientForm, uciFixture } from './support/client-view.mjs';
 import { loadPolicyUI } from './support/policy-ui.mjs';
 import { loadNodeHelpers } from './support/node-view.mjs';
 
 async function fields() {
- const uci = uciFixture([{ '.name': 'config', '.type': 'homeproxy',active_policy:'profile_custom' },{'.name':'profile_custom','.type':'policy_profile',template:'custom'}]);
- const { hp } = loadHomeproxy({ uci });
- return renderClientForm(loadClientView({ hp, uci, features: {} }), 'homeproxy');
+ const uci = uciFixture([{ '.name': 'config', '.type': 'sfo',active_policy:'profile_custom' },{'.name':'profile_custom','.type':'policy_profile',template:'custom'}]);
+ const { sfo } = loadSfo({ uci });
+ return renderClientForm(loadClientView({ sfo, uci, features: {} }), 'sfo');
 }
 test('policy pages stay resident and the native schema validator preserves custom content', async () => {
  const map = await fields();
@@ -16,7 +16,7 @@ test('policy pages stay resident and the native schema validator preserves custo
   const field = map.find('_policy_' + tab);
   assert.equal(field.tabName, tab);
   assert.equal(field.deps, undefined, 'preset and custom share the same tab');
-  assert.equal(field.cfgvalue().attributes.class, 'hp-policy-panel-body');
+  assert.equal(field.cfgvalue().attributes.class, 'sfo-policy-panel-body');
  }
  assert.equal(map.find('native'), null);
  const validate = loadPolicyUI().validate;

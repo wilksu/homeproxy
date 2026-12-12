@@ -27,7 +27,7 @@ printf('%%J', map(json(readfile(%s)), input => {
 }));
 """ % (json.dumps(str(ucode.SCRIPTS / 'node_import.uc')),
        json.dumps(str(path / 'input.json')))
-            result = subprocess.run([UCODE, '-L', str(path / '*.uc'), '-e', code],
+            result = subprocess.run([UCODE, '-L', str(path / '*.uc'), '-L', str(ucode.SHARED.parent / '*.uc'), '-e', code],
                                     capture_output=True, text=True, timeout=5)
             if result.returncode:
                 raise RuntimeError(result.stderr)

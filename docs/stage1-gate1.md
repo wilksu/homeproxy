@@ -1,5 +1,7 @@
 # Stage 1 — Gate 1 review
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 Branch: `feat/sfo-rebrand`, starting at `30d077b`.
 
 Baseline cherry-picks: `ddb4745` → `3932483`, `818a3d5` → `e33c5f1` (both clean). Compatibility metadata pins sing-box 1.14.6 and Go 1.26.11.

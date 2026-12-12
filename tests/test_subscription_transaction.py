@@ -35,4 +35,4 @@ class TransactionTests(unittest.TestCase):
    cfg=f.config();cfg['subscription'].update(filter_nodes='blacklist',filter_keywords=['member']);f.write(cfg);before=f.config()
    (f.path/'feed').write_text(json.dumps({'outbounds':[{'type':'socks','tag':'member','server':'192.0.2.8','server_port':1080},{'type':'selector','tag':'group','outbounds':['member']}]}))
    result=f.subscription();self.assertNotEqual(result.returncode,0,result.stdout+result.stderr);self.assertEqual(f.config(),before)
-   self.assertIn('filtering removed a referenced node',(f.path/'run/homeproxy.log').read_text())
+   self.assertIn('filtering removed a referenced node',(f.path/'run/sfo.log').read_text())

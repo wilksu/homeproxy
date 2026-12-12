@@ -6,12 +6,12 @@ include $(TOPDIR)/rules.mk
 include $(CURDIR)/../../pairing.mk
 
 PKG_NAME:=sing-box
-PKG_VERSION:=$(HP_CORE_VERSION)
-PKG_RELEASE:=$(HP_CORE_RELEASE)
+PKG_VERSION:=$(SFO_CORE_VERSION)
+PKG_RELEASE:=$(SFO_CORE_RELEASE)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/SagerNet/sing-box/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=$(HP_CORE_SHA256)
+PKG_HASH:=$(SFO_CORE_SHA256)
 
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE

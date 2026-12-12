@@ -32,7 +32,7 @@ class ShareLinkGenerationTests(ShareLinkProbe, unittest.TestCase):
   self.assertEqual(self.parse(invalid,rpc=True)['nodes'],[])
 
  def test_every_editor_shadowsocks_method_is_accepted_and_passes_the_core(self):
-  source=(ROOT/'htdocs/luci-static/resources/homeproxy.js').read_text()
+  source=(ROOT/'htdocs/luci-static/resources/sfo.js').read_text()
   block=re.search(r'shadowsocks_encrypt_methods:\s*\[([^]]+)\]',source).group(1)
   methods=re.findall(r"'([^']+)'",block)
   self.assertTrue(methods)

@@ -1,5 +1,5 @@
 /**
- * Faithful-enough stand-ins for the LuCI pieces the homeproxy views touch.
+ * Faithful-enough stand-ins for the LuCI pieces the sfo views touch.
  *
  * The shapes below mirror the shipped LuCI resources in the development
  * container, because the widgets under test depend on them:
@@ -154,11 +154,11 @@ export function parseValue(option, section_id) {
 }
 
 /**
- * Load htdocs/luci-static/resources/homeproxy.js with the form classes above,
+ * Load htdocs/luci-static/resources/sfo.js with the form classes above,
  * mirroring how LuCI wires ListValue: renderWidget returns the ui.Select frame.
  */
-export function loadHomeproxy({ document = null, uci = { sections: () => [], get: () => null }, rpc = {} } = {}) {
-	const source = fs.readFileSync('htdocs/luci-static/resources/homeproxy.js', 'utf8');
+export function loadSfo({ document = null, uci = { sections: () => [], get: () => null }, rpc = {} } = {}) {
+	const source = fs.readFileSync('htdocs/luci-static/resources/sfo.js', 'utf8');
 	const form = {
 		DynamicList: Klass.extend({ __name__: 'CBI.DynamicList' }),
 		ListValue: Klass.extend({
@@ -190,7 +190,7 @@ export function loadHomeproxy({ document = null, uci = { sections: () => [], get
 		source)(
 		{ extend: definition => Klass.extend(definition) }, form, {}, rpc, uci, {}, L, E, document, value => value);
 
-	return { module, hp: new module(), form, E, L, uci, document };
+	return { module, sfo: new module(), form, E, L, uci, document };
 }
 
 export { Klass };

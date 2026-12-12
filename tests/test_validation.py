@@ -4,7 +4,7 @@ from test_generator import ROOT, UCODE
 
 class PairingManifestTests(unittest.TestCase):
  def test_core_release_targets_are_pinned(self):
-  pairing=json.loads((ROOT/'root/usr/share/homeproxy/compat.json').read_text())
+  pairing=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())
   self.assertEqual(set(pairing['core_targets']), {
    'aarch64_cortex-a53', 'x86_64', 'aarch64_generic', 'aarch64_cortex-a72'})
   self.assertEqual(pairing['core_targets']['x86_64'], {'goarch':'amd64','tuning':'GOAMD64=v1'})
@@ -23,8 +23,8 @@ class ValidationTests(unittest.TestCase):
    core.write_text('#!/bin/sh\nif [ "$1" = version ]; then cat <<\'VERSION\'\n' + version + '\nVERSION\nfi\n')
    core.chmod(0o700)
    script = tmp / 'validate.uc'
-   script.write_text((ROOT / 'root/etc/homeproxy/scripts/validate.uc').read_text().replace('/usr/bin/sing-box', str(core)).replace('/usr/share/homeproxy/compat.json', str(ROOT / 'root/usr/share/homeproxy/compat.json')))
-   (tmp / 'homeproxy.uc').write_text("export function shellQuote(s) { return \"'\" + replace(s, \"'\", \"'\\\\''\") + \"'\"; };")
+   script.write_text((ROOT / 'root/etc/sfo/scripts/validate.uc').read_text().replace('/usr/bin/sing-box', str(core)).replace('/usr/share/sfo/compat.json', str(ROOT / 'root/usr/share/sfo/compat.json')))
+   (tmp / 'sfo.uc').write_text("export function shellQuote(s) { return \"'\" + replace(s, \"'\", \"'\\\\''\") + \"'\"; };")
    files = []
    for i, config in enumerate(configs):
     f = tmp / f'{i}.json'; f.write_text(json.dumps(config)); files.append(str(f))
@@ -58,7 +58,7 @@ class ValidationTests(unittest.TestCase):
  def test_clash_and_native_api_cannot_share_a_listener(self):
   result = self.check('sing-box version 1.14.0', [{
    'experimental': {'clash_api': {'external_controller': '127.0.0.1:5334'}},
-   'services': [{'type':'api', 'tag':'homeproxy-grpc', 'listen':'127.0.0.1', 'listen_port':5334}]}])
+   'services': [{'type':'api', 'tag':'sfo-grpc', 'listen':'127.0.0.1', 'listen_port':5334}]}])
   self.assertNotEqual(result.returncode, 0)
   self.assertIn('conflicts', result.stderr)
 

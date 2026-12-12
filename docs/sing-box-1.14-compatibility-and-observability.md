@@ -1,5 +1,7 @@
 # sing-box 1.12.25 → 1.14.0：HomeProxy 适配与观测设计
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 > 当前安装策略更新：采用全新配置安装；已移除新增的 1.14 迁移备份和旧订阅 ID 自动映射，主包与语言包分离。下文迁移/打包记录属于历史阶段，当前行为以 [开发与安装说明](development-and-installation.md) 为准。
 
 核查日期：2026-09-08。HomeProxy 基线：`edece28a0085f36d469ec82c8d45f562f602db53`。

@@ -7,7 +7,7 @@ class IPResourceTests(unittest.TestCase):
  def convert(self,rules):
   with tempfile.TemporaryDirectory() as tmp:
    p=pathlib.Path(tmp);source=p/'source.json';out=p/'addresses.json';source.write_text(json.dumps({'version':3,'rules':rules}))
-   r=subprocess.run([UCODE,str(ROOT/'root/etc/homeproxy/scripts/ip_resource.uc'),str(source),str(out)],capture_output=True,text=True)
+   r=subprocess.run([UCODE,str(ROOT/'root/etc/sfo/scripts/ip_resource.uc'),str(source),str(out)],capture_output=True,text=True)
    return r,json.loads(out.read_text()) if out.exists() else None
  def test_families_are_derived_from_the_same_source(self):
   r,data=self.convert([{'ip_cidr':['1.0.1.0/24','2001:db8::/32']},{'ip_cidr':['223.0.0.0/8']}])

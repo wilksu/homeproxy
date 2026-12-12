@@ -69,7 +69,7 @@ class DNSEvaluationTests(unittest.TestCase):
       self.assertEqual(query('www.corp.example'),'192.0.2.8')
       self.assertEqual(len(selected.queries),1)
      else:
-      # Negation is evaluated by sing-box without a HomeProxy transformation.
+      # Negation is evaluated by sing-box without a SFO transformation.
       self.assertEqual(query('www.other.example'),'192.0.2.8')
       self.assertEqual(len(selected.queries),1)
     finally:

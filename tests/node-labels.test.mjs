@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/node.js', 'utf8');
-const helperSource = fs.readFileSync('htdocs/luci-static/resources/homeproxy.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/resources/view/sfo/node.js', 'utf8');
+const helperSource = fs.readFileSync('htdocs/luci-static/resources/sfo.js', 'utf8');
 const start = source.indexOf('function buildNodeLabels');
 const end = source.indexOf('\nfunction renderNodeSettings', start);
 const body = source.slice(start, end) + '\nreturn buildNodeLabels;';
@@ -16,9 +16,9 @@ function labels(sections) {
 		get: (_config, id, key) => sections.find(s => s['.name'] === id)?.[key],
 		sections: (_config, type, callback) => sections.filter(s => s['.type'] === type).forEach(callback)
 	};
-	const hp = { calcStringMD5: value => 'hash:' + value.slice(-6) };
-	hp.getSubscriptionInfo = getSubscriptionInfo(uci).bind(hp);
-	return new Function('uci', 'hp', '_', body)(uci, hp, value => value)('homeproxy');
+	const sfo = { calcStringMD5: value => 'hash:' + value.slice(-6) };
+	sfo.getSubscriptionInfo = getSubscriptionInfo(uci).bind(sfo);
+	return new Function('uci', 'sfo', '_', body)(uci, sfo, value => value)('sfo');
 }
 
 test('subscription titles distinguish equal node labels', () => {
@@ -94,8 +94,8 @@ test('an old duplicate URL renders only one stable subscription source', () => {
 		get: (_config, id, key) => sections.find(section => section['.name'] === id)?.[key],
 		sections: (_config, type, callback) => sections.filter(section => section['.type'] === type).forEach(callback)
 	};
-	const hp = { calcStringMD5: value => 'hash:' + value };
-	const result = getSubscriptionInfo(uci).call(hp, 'homeproxy');
+	const sfo = { calcStringMD5: value => 'hash:' + value };
+	const result = getSubscriptionInfo(uci).call(sfo, 'sfo');
 
 	assert.equal(result.length, 1);
 	assert.equal(result[0].title, 'First');

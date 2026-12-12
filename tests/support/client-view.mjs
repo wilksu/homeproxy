@@ -1,5 +1,5 @@
 /**
- * Boot view/homeproxy/client.js far enough to inspect the form it builds.
+ * Boot view/sfo/client.js far enough to inspect the form it builds.
  *
  * render() only assembles a form.Map, so a recording Map reveals which
  * choices each selector ends up with and lets the real option callbacks run -
@@ -171,9 +171,9 @@ export function uciFixture(sections) {
 	};
 }
 
-export function loadClientView({ hp, uci, features, hosts = {}, catalog, update, service = () => Promise.resolve({}), pollCallbacks = [], editor, preview, uiOverrides = {}, windowEvents = {}, confirm = () => true } = {}) {
-	const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/client.js', 'utf8');
-    hp.getBuiltinFeatures=()=>Promise.resolve(features);
+export function loadClientView({ sfo, uci, features, hosts = {}, catalog, update, service = () => Promise.resolve({}), pollCallbacks = [], editor, preview, uiOverrides = {}, windowEvents = {}, confirm = () => true } = {}) {
+	const source = fs.readFileSync('htdocs/luci-static/resources/view/sfo/client.js', 'utf8');
+    sfo.getBuiltinFeatures=()=>Promise.resolve(features);
 	class RecordingMap extends Recorder {
 		constructor(...args) { super(...args); this.data = uci; }
 		parse() { return Promise.resolve(); }
@@ -181,7 +181,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
 		reset() { return Promise.resolve(); }
 	}
 	class RecordingJSONMap extends RecordingMap {
-        constructor(data) { super('homeproxy'); this.values=structuredClone(data); this.config='json'; }
+        constructor(data) { super('sfo'); this.values=structuredClone(data); this.config='json'; }
         section(...args) {
             const section=super.section(...args), id=args[1];
             const original=section.option.bind(section);
@@ -195,7 +195,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
         }
     }
     const defaultCatalog=()=>{
-        const active=uci.get('homeproxy','config','active_policy')||'test_profile',p=uci.get('homeproxy',active)||{},template=p.template||'global';
+        const active=uci.get('sfo','config','active_policy')||'test_profile',p=uci.get('sfo',active)||{},template=p.template||'global';
         return {profiles:[{id:active,label:'Test profile',template,main_node:p.main_node||'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',sniff:'1',native:template==='custom'?(p.native||JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns'}})):null}],core:{proxy_mode:'redirect_tproxy',ipv6_support:'1',bind_interface:'',log_level:'warn',tcpip_stack:'system',udp_mapping:'endpoint_independent',udp_filtering:'endpoint_independent',udp_timeout:'300',udp_nat_max:'0'},active,enabled:true,revision:'revision',control:{},running:{client:true,server:false},runtime:{id:active,label:'Test profile'}};
     };
     const classes = {
@@ -225,7 +225,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
 		fs: { read: () => Promise.resolve(''), list: () => Promise.resolve([]), lines: () => Promise.resolve('') },
 		network: { getHostHints: () => Promise.resolve({ hosts }), list: () => Promise.resolve([]), getCMask: () => 24 },
 		poll: { add: (callback, interval) => pollCallbacks.push({ callback, interval }) },
-		rpc: { declare: definition => definition.object === 'service' ? service : definition.method==='client_get' ? ()=>Promise.resolve(catalog||defaultCatalog()) : definition.method==='client_update' ? update||(()=>Promise.resolve({error:'unexpected save'})) : definition.method==='client_status' ? ()=>Promise.resolve(service()).then(response=>({running:{client:response?.homeproxy?.instances?.['sing-box-c']?.running===true}})) : definition.method==='access' ? ()=>Promise.resolve(true) : definition.method==='policy_get' && preview ? preview : ()=>Promise.resolve({}) },
+		rpc: { declare: definition => definition.object === 'service' ? service : definition.method==='client_get' ? ()=>Promise.resolve(catalog||defaultCatalog()) : definition.method==='client_update' ? update||(()=>Promise.resolve({error:'unexpected save'})) : definition.method==='client_status' ? ()=>Promise.resolve(service()).then(response=>({running:{client:response?.sfo?.instances?.['sing-box-c']?.running===true}})) : definition.method==='access' ? ()=>Promise.resolve(true) : definition.method==='policy_get' && preview ? preview : ()=>Promise.resolve({}) },
 		uci,
 		ui: {
 			addNotification: () => {},
@@ -245,7 +245,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
 			renderSystemRulesHelp: () => createElement('div')
 		},
 		widgets: new Proxy({}, { get: () => Recorder }),
-		profileStore: loadProfileStore(), policyTransfer: loadPolicyTransfer(), hp, policyUI: loadPolicyUI(), policyTables: loadPolicyTables(), policyDraft: loadPolicyDraft(), policyEditor: editor || loadPolicyEditor(),
+		profileStore: loadProfileStore(), policyTransfer: loadPolicyTransfer(), sfo, policyUI: loadPolicyUI(), policyTables: loadPolicyTables(), policyDraft: loadPolicyDraft(), policyEditor: editor || loadPolicyEditor(),
 		L: {
 			env: {}, resource: path => '/luci-static/resources/' + path,
 			url: path => '/cgi-bin/luci/' + path,
@@ -262,7 +262,7 @@ export function loadClientView({ hp, uci, features, hosts = {}, catalog, update,
 		confirm
 	};
  scope.policyTransfer=loadPolicyTransfer({ui:scope.ui});
- if(!editor)scope.policyEditor=loadPolicyEditor({form:scope.form,ui:scope.ui,hp});
+ if(!editor)scope.policyEditor=loadPolicyEditor({form:scope.form,ui:scope.ui,sfo});
 	const names = Object.keys(scope);
 	const definition = new Function(...names, source)(...names.map(name => scope[name]));
 
@@ -275,13 +275,13 @@ export async function renderClientForm({ definition, features }, config, hosts =
 	const loaded=await definition.load();
 	const rendered = await definition.render([config, features, { hosts }, service?.profiles?service:loaded[3],true]);
 
-	const map = Recorder.instances.find(instance => instance.hpRole === 'profile');
+	const map = Recorder.instances.find(instance => instance.sfoRole === 'profile');
 
 	if (!map)
-		throw new Error('the client view did not build a map named homeproxy');
+		throw new Error('the client view did not build a map named sfo');
 
 	map.rendered = rendered;
-    map.core=Recorder.instances.find(instance=>instance.hpRole==='core');
-    map.access=Recorder.instances.find(instance=>instance.hpRole==='access');
+    map.core=Recorder.instances.find(instance=>instance.sfoRole==='core');
+    map.access=Recorder.instances.find(instance=>instance.sfoRole==='access');
 	return map;
 }

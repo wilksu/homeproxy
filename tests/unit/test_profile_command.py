@@ -23,15 +23,15 @@ class ProfileCommandTests(unittest.TestCase):
             source, saved, request = (work / name for name in ['source.json', 'saved.json', 'request.json'])
             source.write_text(json.dumps(config))
             original = source.read_bytes()
-            environment = {**os.environ, 'HP_TEST_UCI': str(source), 'HP_TEST_UCI_SAVE': str(saved)}
+            environment = {**os.environ, 'SFO_TEST_UCI': str(source), 'SFO_TEST_UCI_SAVE': str(saved)}
             baseline = subprocess.check_output([UCODE, '-L', str(ROOT / 'tests/support/*.uc'),
-                '-L', str(ROOT / 'root/etc/homeproxy/scripts/*.uc'), '-e',
+                '-L', str(ROOT / 'root/etc/sfo/scripts/*.uc'), '-L', str(ROOT / 'root/usr/share/ucode/*.uc'), '-e',
                 "import{cursor}from'uci';import{revisions}from'config_state';print(sprintf('%J',revisions(cursor())));"], env=environment, text=True)
             request.write_text(json.dumps({'operation': operation, 'revisions': json.loads(baseline), **payload}))
             result = subprocess.run(
                 [UCODE, '-L', str(ROOT / 'tests/support/*.uc'),
-                 '-L', str(ROOT / 'root/etc/homeproxy/scripts/*.uc'),
-                 str(ROOT / 'root/etc/homeproxy/scripts/profile_command.uc'), 'stage', str(request)],
+                 '-L', str(ROOT / 'root/etc/sfo/scripts/*.uc'), '-L', str(ROOT / 'root/usr/share/ucode/*.uc'),
+                 str(ROOT / 'root/etc/sfo/scripts/profile_command.uc'), 'stage', str(request)],
                 env=environment, capture_output=True, text=True, timeout=10)
             self.assertEqual(source.read_bytes(), original)
             self.assertEqual(result.stderr, '')

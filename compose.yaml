@@ -1,46 +1,53 @@
-# HomeProxy development source overlay on the recoverable 1.14.0 baseline.
-name: homeproxy-baseline
+# SFO development source overlay on the recoverable 1.14.0 baseline.
+name: sfo-baseline
 services:
   openwrt:
-    image: ${HP_DEV_IMAGE:-homeproxy-baseline:25.12.0-sb1.14.0-20260909}
+    # The archived image tag is a recovery artifact, not the SFO service identity.
+    image: ${SFO_DEV_IMAGE:-homeproxy-baseline:25.12.0-sb1.14.0-20260909}
     pull_policy: never
     platform: linux/amd64
-    hostname: homeproxy-baseline
+    hostname: sfo-baseline
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "/opt/homeproxy-dev/container-entrypoint.sh"]
+    entrypoint: ["/bin/sh", "/opt/sfo-dev/container-entrypoint.sh"]
     environment:
-      HP_DEV_SUBNET: ${HP_DEV_SUBNET:-10.253.247.0/24}
-      HP_DEV_GATEWAY: ${HP_DEV_GATEWAY:-10.253.247.1}
-      HP_DEV_IPV4_ADDRESS: ${HP_DEV_IPV4_ADDRESS:-10.253.247.2}
+      SFO_DEV_SUBNET: ${SFO_DEV_SUBNET:-10.253.247.0/24}
+      SFO_DEV_GATEWAY: ${SFO_DEV_GATEWAY:-10.253.247.1}
+      SFO_DEV_IPV4_ADDRESS: ${SFO_DEV_IPV4_ADDRESS:-10.253.247.2}
     cap_add:
       - NET_ADMIN
     networks:
       default:
-        ipv4_address: ${HP_DEV_IPV4_ADDRESS:-10.253.247.2}
+        ipv4_address: ${SFO_DEV_IPV4_ADDRESS:-10.253.247.2}
     ports:
-      - "127.0.0.1:${HP_DEV_HTTP_PORT:-8080}:80"
+      - "127.0.0.1:${SFO_DEV_HTTP_PORT:-8080}:80"
       - "127.0.0.1:5336:5336"
       - "127.0.0.1:5337:5337"
     volumes:
       - config:/etc/config
-      - data:/etc/homeproxy
-      - ./htdocs/luci-static/resources/view/homeproxy:/www/luci-static/resources/view/homeproxy:ro
-      - ./htdocs/luci-static/resources/homeproxy.js:/www/luci-static/resources/homeproxy.js:ro
-      - ./root/etc/homeproxy/scripts:/etc/homeproxy/scripts:ro
-      - ./root/etc/init.d/homeproxy:/etc/init.d/homeproxy:ro
-      - ./root/etc/capabilities/homeproxy.json:/etc/capabilities/homeproxy.json:ro
-      - ./root/usr/share/rpcd/ucode/luci.homeproxy:/usr/share/rpcd/ucode/luci.homeproxy:ro
-      - ./root/usr/share/ucode/homeproxy_runtime.uc:/usr/share/ucode/homeproxy_runtime.uc:ro
-      - ./root/usr/share/ucode/homeproxy_certificates.uc:/usr/share/ucode/homeproxy_certificates.uc:ro
-      - ./root/usr/share/rpcd/acl.d/luci-app-homeproxy.json:/usr/share/rpcd/acl.d/luci-app-homeproxy.json:ro
-      - ./root/usr/share/luci/menu.d/luci-app-homeproxy.json:/usr/share/luci/menu.d/luci-app-homeproxy.json:ro
-      - ./root/usr/share/homeproxy/compat.json:/usr/share/homeproxy/compat.json:ro
-      - ./root/usr/share/homeproxy/dashboard-connect.html:/usr/share/homeproxy/dashboard-connect.html:ro
-      - ./dev/setup-mounted.sh:/opt/homeproxy-dev/setup-mounted.sh:ro
-      - ./dev/container-entrypoint.sh:/opt/homeproxy-dev/container-entrypoint.sh:ro
-      - ./dev/smoke-core.sh:/opt/homeproxy-dev/smoke-core.sh:ro
+      - data:/etc/sfo
+      - ./htdocs/luci-static/resources/view/sfo:/www/luci-static/resources/view/sfo:ro
+      - ./htdocs/luci-static/resources/sfo:/www/luci-static/resources/sfo:ro
+      - ./htdocs/luci-static/resources/sfo.js:/www/luci-static/resources/sfo.js:ro
+      - ./root/etc/sfo/scripts:/etc/sfo/scripts:ro
+      - ./root/etc/init.d/sfo:/etc/init.d/sfo:ro
+      - ./root/etc/capabilities/sfo.json:/etc/capabilities/sfo.json:ro
+      - ./root/usr/share/rpcd/ucode/luci.sfo:/usr/share/rpcd/ucode/luci.sfo:ro
+      - ./root/usr/share/ucode/sfo.uc:/usr/share/ucode/sfo.uc:ro
+      - ./root/usr/share/ucode/sfo_runtime.uc:/usr/share/ucode/sfo_runtime.uc:ro
+      - ./root/usr/share/ucode/sfo_certificates.uc:/usr/share/ucode/sfo_certificates.uc:ro
+      - ./root/usr/share/rpcd/acl.d/luci-app-sfo.json:/usr/share/rpcd/acl.d/luci-app-sfo.json:ro
+      - ./root/usr/share/luci/menu.d/luci-app-sfo.json:/usr/share/luci/menu.d/luci-app-sfo.json:ro
+      - ./root/usr/share/sfo/compat.json:/usr/share/sfo/compat.json:ro
+      - ./root/usr/share/sfo/dashboard-connect.html:/usr/share/sfo/dashboard-connect.html:ro
+      - ./root/usr/share/sfo/fetch-gid:/usr/share/sfo/fetch-gid:ro
+      - ./root/etc/config/sfo:/opt/sfo-dev/default-config:ro
+      - ./root/etc/sfo/resources:/opt/sfo-dev/resources:ro
+      - ./root/etc/uci-defaults:/opt/sfo-dev/uci-defaults:ro
+      - ./dev/setup-mounted.sh:/opt/sfo-dev/setup-mounted.sh:ro
+      - ./dev/container-entrypoint.sh:/opt/sfo-dev/container-entrypoint.sh:ro
+      - ./dev/smoke-core.sh:/opt/sfo-dev/smoke-core.sh:ro
     post_start:
-      - command: /bin/sh /opt/homeproxy-dev/setup-mounted.sh
+      - command: /bin/sh /opt/sfo-dev/setup-mounted.sh
     mem_limit: 512m
     pids_limit: 256
     logging:
@@ -49,7 +56,7 @@ services:
         max-size: "5m"
         max-file: "2"
     healthcheck:
-      test: ["CMD-SHELL", "test -s /etc/homeproxy/api.secret && command -v curl && command -v dig && command -v openssl && ubus list luci.homeproxy | grep -qx luci.homeproxy && uclient-fetch -q -O /dev/null http://127.0.0.1/"]
+      test: ["CMD-SHELL", "test -s /etc/sfo/api.secret && command -v curl && command -v dig && command -v openssl && ubus list luci.sfo | grep -qx luci.sfo && uclient-fetch -q -O /dev/null http://127.0.0.1/"]
       interval: 10s
       timeout: 5s
       start_period: 30s
@@ -58,8 +65,8 @@ networks:
   default:
     ipam:
       config:
-        - subnet: ${HP_DEV_SUBNET:-10.253.247.0/24}
-          gateway: ${HP_DEV_GATEWAY:-10.253.247.1}
+        - subnet: ${SFO_DEV_SUBNET:-10.253.247.0/24}
+          gateway: ${SFO_DEV_GATEWAY:-10.253.247.1}
 volumes:
   config:
   data:

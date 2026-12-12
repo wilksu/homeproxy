@@ -1,5 +1,7 @@
 # 原生路由重构验证（2026-12-07）
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 > 历史验收记录：以下配置段归属属于当时版本；当前全局九参数与多方案模型见 [统一原生路由方案](native-profiles.md)。
 
 本轮在 #14 对应的 `codex/fix-subscription-imports` 分支工作。使用新配置版本，不迁移旧路由配置。旧开发容器已停止，原配置另存于私有、被 Git 忽略的 `.dev/native-routing/`。预先存在的 `compose.override.yaml` 未修改。

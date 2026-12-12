@@ -26,7 +26,7 @@ class ClientTransactionTests(unittest.TestCase):
   with TransactionFixture() as f:
    request=f.request('save_core',core={'log_level':'error'});cfg=f.config();cfg['config']['log_level']='debug';f.write(cfg)
    result=f.client(request);self.assertNotEqual(result.returncode,0);self.assertEqual(f.config()['config']['log_level'],'debug')
-   request=f.request('save_core',core={'log_level':'error'});result=f.client(request,HP_TEST_PENDING=json.dumps([['set','server','log_level','debug']]))
+   request=f.request('save_core',core={'log_level':'error'});result=f.client(request,SFO_TEST_PENDING=json.dumps([['set','server','log_level','debug']]))
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
  def test_failed_validation_and_activation_restore_scope_and_actual_instances(self):
   for failure in ['validation','activation','exit','unrelated-edit','rollback-conflict']:
@@ -48,3 +48,10 @@ class ClientTransactionTests(unittest.TestCase):
    p={k:v for k,v in cfg['profile_custom'].items() if not k.startswith('.')};p.update(id='profile_other',label='Unbound DNS draft')
    result=f.client(f.request('save_profile',profile=p));self.assertEqual(result.returncode,0,result.stdout+result.stderr)
    before=f.config();result=f.client(f.request('activate_profile',id='profile_other'));self.assertNotEqual(result.returncode,0);self.assertIn('resolver',result.stdout);self.assertEqual(f.config(),before)
+
+ def test_invalid_request_with_missing_resources_returns_structured_stage_error(self):
+  with TransactionFixture() as f:
+   (f.path/'data/resources/cn-ip/current').unlink()
+   for request in [f.request('activate_profile',id='profile_unknown'),f.request('save_profile',profile={'id':'profile_custom','label':'Broken','template':'custom','sniff':'1','main_node':'nil','native':'{bad json'})]:
+    before=f.config();result=f.client(request)
+    self.assertNotEqual(result.returncode,0);self.assertIn('error',json.loads(result.stdout));self.assertEqual(f.config(),before);self.assertEqual(f.actions(),[])

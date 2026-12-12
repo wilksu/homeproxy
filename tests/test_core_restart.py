@@ -10,8 +10,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class CoreRestartTests(unittest.TestCase):
     def test_restart_updates_only_client_instance_without_touching_firewall_or_server(self):
-        source = (ROOT / 'root/etc/init.d/homeproxy').read_text()
-        helpers = source[source.index('load_homeproxy_config()'):source.index("# we don't know")] + source[source.index('start_client_instance()'):source.index('start_service()')]
+        source = (ROOT / 'root/etc/init.d/sfo').read_text()
+        helpers = source[source.index('load_sfo_config()'):source.index("# we don't know")] + source[source.index('start_client_instance()'):source.index('start_service()')]
         for failure in ['', 'generate', 'validate']:
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as work:
                 work = pathlib.Path(work)
@@ -23,19 +23,19 @@ class CoreRestartTests(unittest.TestCase):
                 (work / 'run/sing-box-s.json').write_text('server')
                 (work / 'run/fw4_post.nft').write_text('firewall')
                 shell = '''set -eu
-CONF=homeproxy
-HP_DIR="$FIXTURE"
+CONF=sfo
+SFO_DIR="$FIXTURE"
 RUN_DIR="$FIXTURE/run"
 PROG=sing-box
-initscript=homeproxy
+initscript=sfo
 config_load() { :; }
 config_get_bool() { eval "$1=0"; }
 ucode() {
  case "$1" in
   *generate_client.uc)
    [ "$FAILURE" != generate ] || return 1
-   echo 'after' > "$HP_OUTPUT_DIR/sing-box-c.json"
-   echo '{}' > "$HP_OUTPUT_DIR/client-profile.json";;
+   echo 'after' > "$SFO_OUTPUT_DIR/sing-box-c.json"
+   echo '{}' > "$SFO_OUTPUT_DIR/client-profile.json";;
   *validate.uc) [ "$FAILURE" != validate ];;
   *) return 99;;
  esac
@@ -67,6 +67,6 @@ start() { return 99; }
                     self.assertEqual((work / 'run/sing-box-c.json').read_text(), 'before')
                 else:
                     self.assertEqual((work / 'actions').read_text().splitlines(), [
-                        'delete:homeproxy sing-box-c', 'service:homeproxy homeproxy',
+                        'delete:sfo sing-box-c', 'service:sfo sfo',
                         'instance:sing-box-c', 'close:add'])
                     self.assertEqual((work / 'run/sing-box-c.json').read_text().strip(), 'after')

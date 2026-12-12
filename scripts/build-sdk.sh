@@ -13,15 +13,15 @@ cd "$sdk_dir"
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 # Override only the core feed link in this disposable build environment.
-rm -f package/feeds/packages/sing-box package/feeds/luci/luci-app-homeproxy
-[ ! -e package/homeproxy-paired ] || { echo 'Existing homeproxy-paired build directory; use a fresh SDK' >&2; exit 1; }
-mkdir package/homeproxy-paired
-cp -a "$source_dir/Makefile" "$source_dir/pairing.mk" "$source_dir/root" "$source_dir/htdocs" "$source_dir/po" "$source_dir/scripts" "$source_dir/packages" package/homeproxy-paired/
+rm -f package/feeds/packages/sing-box package/feeds/luci/luci-app-sfo
+[ ! -e package/sfo-paired ] || { echo 'Existing sfo-paired build directory; use a fresh SDK' >&2; exit 1; }
+mkdir package/sfo-paired
+cp -a "$source_dir/Makefile" "$source_dir/pairing.mk" "$source_dir/root" "$source_dir/htdocs" "$source_dir/po" "$source_dir/scripts" "$source_dir/packages" package/sfo-paired/
 # The top-level recipe and nested companion recipes remain in one checkout.
 cat >> .config <<'CONFIG'
-CONFIG_PACKAGE_luci-app-homeproxy=m
+CONFIG_PACKAGE_luci-app-sfo=m
 CONFIG_LUCI_LANG_zh_Hans=y
-CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=m
+CONFIG_PACKAGE_luci-i18n-sfo-zh-cn=m
 CONFIG_PACKAGE_sing-box=m
 # CONFIG_PACKAGE_sing-box-tiny is not set
 CONFIG_ALL_KMODS=n
@@ -29,5 +29,5 @@ CONFIG_ALL_NONSHARED=n
 CONFIG_ALL=n
 CONFIG
 make defconfig
-make package/homeproxy-paired/compile -j"${JOBS:-2}" V=s
-make package/homeproxy-paired/packages/sing-box/compile -j"${JOBS:-2}" V=s
+make package/sfo-paired/compile -j"${JOBS:-2}" V=s
+make package/sfo-paired/packages/sing-box/compile -j"${JOBS:-2}" V=s

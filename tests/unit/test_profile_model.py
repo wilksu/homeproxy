@@ -6,7 +6,7 @@ class ProfileModelTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    p=pathlib.Path(tmp);source=p/'source.json';source.write_text(json.dumps(config or self.config()));script=p/'probe.uc'
    script.write_text("import {cursor} from 'uci';import {catalog,readProfile,activeProfile,coreConfig,coreDefaults,validateCore,coreApply,profileApply,validateProfile,writeProfile,effectiveProfile,same} from 'profile_model';const u=cursor();"+code)
-   r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/homeproxy/scripts/*.uc'),str(script)],capture_output=True,text=True,env={**os.environ,'HP_TEST_UCI':str(source)},timeout=10)
+   r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),str(script)],capture_output=True,text=True,env={**os.environ,'SFO_TEST_UCI':str(source)},timeout=10)
    self.assertEqual(r.returncode,0,r.stderr);return json.loads(r.stdout)
  def config(self):
   c=copy.deepcopy(BASE);c['profile_custom']['template']='custom'
@@ -22,7 +22,7 @@ class ProfileModelTests(unittest.TestCase):
   r=self.probe("print(sprintf('%J',{catalog:catalog(u),core:coreConfig(u)}));",c)
   self.assertEqual(len(r['core']),9);self.assertNotIn('sniff',r['core'])
  def test_sniff_changes_are_local_and_never_copy_global_core_settings(self):
-  r=self.probe("const p=readProfile(u,'profile_custom');p.sniff='0';writeProfile(u,validateProfile(u,p));print(sprintf('%J',{profile:readProfile(u,p.id),other:readProfile(u,'preset_global'),core:coreConfig(u),raw:u.get_all('homeproxy',p.id)}));")
+  r=self.probe("const p=readProfile(u,'profile_custom');p.sniff='0';writeProfile(u,validateProfile(u,p));print(sprintf('%J',{profile:readProfile(u,p.id),other:readProfile(u,'preset_global'),core:coreConfig(u),raw:u.get_all('sfo',p.id)}));")
   self.assertEqual(r['profile']['sniff'],'0');self.assertEqual(r['other']['sniff'],'1');self.assertNotIn('core',r['raw']);self.assertEqual(r['core']['proxy_mode'],'redirect_tproxy')
  def test_builtin_rules_and_profile_ids_are_immutable(self):
   r=self.probe("const p=readProfile(u,'preset_global');const failures=[];for(let patch in [{native:'{}'},{template:'custom'},{id:'node1'},{label:'changed'}]){try{validateProfile(u,{...p,...patch});push(failures,false);}catch(e){push(failures,true);}}print(sprintf('%J',failures));")
@@ -48,7 +48,7 @@ class ProfileModelTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    p=pathlib.Path(tmp);source=p/'source.json';source.write_text(json.dumps(cfg));original=source.read_bytes()
    for profile in ['global','custom']:
-    r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/homeproxy/scripts/*.uc'),str(ROOT/'root/etc/homeproxy/scripts/policy_preview.uc'),profile,'{}'],capture_output=True,text=True,env={**os.environ,'HP_TEST_UCI':str(source)},timeout=10)
+    r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),str(ROOT/'root/etc/sfo/scripts/policy_preview.uc'),profile,'{}'],capture_output=True,text=True,env={**os.environ,'SFO_TEST_UCI':str(source)},timeout=10)
     self.assertEqual(r.returncode,0,r.stderr);result=json.loads(r.stdout)['policy']
     if profile=='custom':self.assertEqual(result,custom)
     else:self.assertEqual(result['dns']['servers'][1]['server'],'1.0.0.1')
@@ -63,12 +63,12 @@ class ProfileModelTests(unittest.TestCase):
   self.assertEqual(result,[True,True,True])
 
  def test_activation_checks_node_resolvers_through_groups_and_detours(self):
-  result=self.probe("const p=readProfile(u,'profile_custom');u.set('homeproxy','node1','node_domain_resolver','missing-dns');u.set('homeproxy','group','node');u.set('homeproxy','group','type','selector');u.set('homeproxy','group','group_nodes',['node1']);p.main_node='group';const failures=[];try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}try{validateProfile(u,p,false);push(failures,false);}catch(e){push(failures,true);}print(sprintf('%J',failures));")
+  result=self.probe("const p=readProfile(u,'profile_custom');u.set('sfo','node1','node_domain_resolver','missing-dns');u.set('sfo','group','node');u.set('sfo','group','type','selector');u.set('sfo','group','group_nodes',['node1']);p.main_node='group';const failures=[];try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}try{validateProfile(u,p,false);push(failures,false);}catch(e){push(failures,true);}print(sprintf('%J',failures));")
   self.assertEqual(result,[True,False])
 
  def test_activation_checks_detour_resolver_and_implicit_strategy_resolver(self):
   c=self.config();c['node1']['node_detour']='upstream';c['upstream']={'.type':'node','type':'socks','node_domain_resolver':'gone','address':'192.0.2.2','port':'1080'}
-  result=self.probe("const p=readProfile(u,'profile_custom'),failures=[];try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}u.delete('homeproxy','node1','node_detour');u.set('homeproxy','node1','node_domain_strategy','prefer_ipv4');const native=json(p.native);native.dns={servers:[{type:'local',tag:'d'}],final:'d'};native.route.default_domain_resolver='d';p.native=sprintf('%J',native);try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}validateProfile(u,p,false);print(sprintf('%J',failures));",c)
+  result=self.probe("const p=readProfile(u,'profile_custom'),failures=[];try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}u.delete('sfo','node1','node_detour');u.set('sfo','node1','node_domain_strategy','prefer_ipv4');const native=json(p.native);native.dns={servers:[{type:'local',tag:'d'}],final:'d'};native.route.default_domain_resolver='d';p.native=sprintf('%J',native);try{validateProfile(u,p,true);push(failures,false);}catch(e){push(failures,true);}validateProfile(u,p,false);print(sprintf('%J',failures));",c)
   self.assertEqual(result,[True,True])
 
  def test_inactive_dns_http_client_resolver_cycle_is_rejected(self):

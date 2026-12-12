@@ -1,5 +1,7 @@
 # Stage 2 — Gate 2 review
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 Stage 2 is complete on `feat/sfo-rebrand`, based on Gate 1 commit `e48da32`. Production package names, UCI, paths, RPC and UI remain `homeproxy`. Stage 3 has not started; Gate 2 approval is pending.
 
 ## Resulting behavior

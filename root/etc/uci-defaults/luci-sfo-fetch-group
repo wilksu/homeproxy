@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+. /lib/functions.sh
+gid=$(cat /usr/share/sfo/fetch-gid)
+existing=$(awk -F: '$1 == "sfo-fetch" { print $3; exit }' /etc/group)
+[ -z "$existing" ] || { [ "$existing" = "$gid" ]; exit $?; }
+# Refuse a collision rather than bypass another service's interception.
+awk -F: -v gid="$gid" '$3 == gid { found=1 } END { exit found ? 1 : 0 }' /etc/group || exit 1
+group_add sfo-fetch "$gid"

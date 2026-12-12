@@ -7,7 +7,8 @@ import subprocess
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / 'root/etc/homeproxy/scripts'
+SCRIPTS = ROOT / 'root/etc/sfo/scripts'
+SHARED = ROOT / 'root/usr/share/ucode/sfo.uc'
 UCODE = os.environ.get('UCODE')
 
 def modules(directory):
@@ -18,7 +19,7 @@ def modules(directory):
  Only the copy's validation function changes; URL/command logic stays real.
  """
  destination = pathlib.Path(directory)/'modules'; destination.mkdir()
- source = (SCRIPTS/'homeproxy.uc').read_text()
+ source = SHARED.read_text()
  start = source.index('export function validation(')
  end = source.index('\n};', start)+3
  source = source[:start]+'''export function validation(kind, value) {
@@ -30,7 +31,7 @@ def modules(directory):
  if(kind==='port')return !!match(value,/^[0-9]+$/) && int(value)>0 && int(value)<=65535;
  return false;
 };'''+source[end:]
- (destination/'homeproxy.uc').write_text(source)
+ (destination/'sfo.uc').write_text(source)
  shutil.copy(SCRIPTS/'share_links.uc', destination/'share_links.uc')
  return destination
 
@@ -43,11 +44,11 @@ class ShareLinkProbe:
    features=features if features is not None else {'with_quic':True,'with_utls':True}
    prefix="import {readfile} from 'fs';\n"
    if rpc:
-    source=(ROOT/'root/usr/share/rpcd/ucode/luci.homeproxy').read_text().replace(
-     "'/etc/homeproxy/scripts/share_links.uc'",json.dumps(str(mods/'share_links.uc')))
-    source = source.replace("'/etc/homeproxy/scripts/client_rpc.uc'", json.dumps(str(ROOT/'root/etc/homeproxy/scripts/client_rpc.uc')))
+    source=(ROOT/'root/usr/share/rpcd/ucode/luci.sfo').read_text().replace(
+     "'/etc/sfo/scripts/share_links.uc'",json.dumps(str(mods/'share_links.uc')))
+    source = source.replace("'/etc/sfo/scripts/client_rpc.uc'", json.dumps(str(ROOT/'root/etc/sfo/scripts/client_rpc.uc')))
     source=source.removeprefix('#!/usr/bin/ucode\n');prefix=''
-    source=source.replace("return { 'luci.homeproxy': methods };",'')
+    source=source.replace("return { 'luci.sfo': methods };",'')
     code=source+"\nbuiltinFeatures=()=>("+json.dumps(features)+");\nprint(sprintf('%J',methods.share_links_parse.call({args:{content:readfile("+json.dumps(str(path/'input'))+")}})));"
    else:
     code="import {parseShareLink,parseShareLinks} from 'share_links';\nconst input=readfile("+json.dumps(str(path/'input'))+");const features="+json.dumps(features)+";print(sprintf('%J',{batch:parseShareLinks(input,features),individual:map(split(input,'\\n'),link=>parseShareLink(link,features))}));"

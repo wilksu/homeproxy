@@ -1,12 +1,14 @@
 # Releases and signed APK feed
 
+> SFO release recipe documentation. Stage 3 does not publish a release or install a package. The GitHub repository URL remains the existing source location; application assets and the public-key filename use SFO.
+
 Version tags matching `vYYYY.MM.DD` run the complete release workflow. A release
 is created only after the JavaScript and Python tests, standalone package build,
 package signing, index generation, and signature verification all succeed.
 
 The release contains:
 
-- `luci-app-homeproxy` and Simplified Chinese APK/IPK packages;
+- `luci-app-sfo` and Simplified Chinese APK/IPK packages;
 - a signed `packages.adb` APK repository index;
 - the public signing key and `SHA256SUMS`.
 
@@ -21,19 +23,19 @@ SHA256:d4f8ae549d80c9ab147309dfe8b44716a1f997aed528aa4d4ddade988be3252a
 Install the key once and configure the stable feed URL:
 
 ```sh
-wget -O /etc/apk/keys/homeproxy-apk.pem \
-  https://github.com/wilksu/homeproxy/releases/latest/download/homeproxy-apk.pem
+wget -O /etc/apk/keys/sfo-apk.pem \
+  https://github.com/wilksu/homeproxy/releases/latest/download/sfo-apk.pem
 
 echo 'https://github.com/wilksu/homeproxy/releases/latest/download/packages.adb' \
-  > /etc/apk/repositories.d/homeproxy.list
+  > /etc/apk/repositories.d/sfo.list
 
 apk update
-apk add luci-app-homeproxy luci-i18n-homeproxy-zh-cn
+apk add luci-app-sfo luci-i18n-sfo-zh-cn
 ```
 
-The release does not contain sing-box. A matching `sing-box 1.14.0-r1` package
+The release does not contain sing-box. A matching `sing-box 1.14.6-r1` package
 must already be installed or available from another configured repository.
-After the key and feed have been installed, HomeProxy appears as a normal
+After the key and feed have been installed, SFO appears as a normal
 trusted package; apk resolves the remaining dependencies from configured feeds.
 
 The LuCI package manager always shows a generic warning for a manually pasted
@@ -45,7 +47,7 @@ verification.
 
 The sing-box core has a separate, low-frequency release workflow. A push to
 `master` that changes `core_package_version` in
-`root/usr/share/homeproxy/compat.json` automatically builds the default
+`root/usr/share/sfo/compat.json` automatically builds the default
 `aarch64_cortex-a53` and `x86_64` packages. Changes to other compatibility
 metadata do not create a core release.
 
@@ -62,7 +64,7 @@ and linker flags. It does not download an OpenWrt or ImmortalWrt SDK. The APK
 contains sing-box only; dependencies remain metadata constraints resolved from
 the router's configured official repositories during installation.
 
-The resulting APK is signed with the HomeProxy key, then its package metadata,
+The resulting APK is signed with the SFO key, then its package metadata,
 build tags and native API symbols are checked before publishing an
 architecture-qualified APK, SHA256 file and provenance JSON. Manual runs can
 disable publishing for safe validation on `dev`.
@@ -80,7 +82,7 @@ APK metadata/schema or dependency package names become incompatible.
 
 1. Ensure `master` is green and points to the intended release commit.
 2. Push a tag such as `v2026.09.12`.
-3. The `Tagged signed HomeProxy release` workflow creates the GitHub Release only after
+3. The `Tagged signed SFO release` workflow creates the GitHub Release only after
    the complete build and verification pipeline succeeds.
 
 The private EC P-256 key is stored only in the repository Actions secret named

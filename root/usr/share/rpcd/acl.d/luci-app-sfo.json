@@ -1,0 +1,63 @@
+{
+	"luci-app-sfo": {
+		"description": "Grant access to sfo configuration",
+		"read": {
+			"file": {
+				"/var/run/sfo/sfo.log": [
+					"read"
+				],
+				"/var/run/sfo/sing-box-c.log": [
+					"read"
+				],
+				"/var/run/sfo/sing-box-s.log": [
+					"read"
+				]
+			},
+			"ubus": {
+				"service": [
+					"list"
+				],
+				"luci.sfo": [
+					"api_read",
+					"runtime",
+					"log_read",
+					"policy_get",
+					"client_get",
+					"client_status",
+					"singbox_get_features",
+					"resources_get_version",
+					"connection_check"
+				]
+			},
+			"uci": [
+				"sfo"
+			]
+		},
+		"write": {
+			"file": {
+				"/tmp/sfo_certificate.tmp": [
+					"write"
+				],
+				"/etc/sfo/scripts/update_subscriptions_ui.sh": [
+					"exec"
+				]
+			},
+			"uci": [
+				"sfo"
+			],
+			"ubus": {
+				"luci.sfo": [
+					"api_control",
+					"dashboard_launch",
+					"share_links_parse",
+					"client_update",
+					"api_secret",
+					"certificate_write",
+					"log_clean",
+					"singbox_generator",
+					"resources_update"
+				]
+			}
+		}
+	}
+}

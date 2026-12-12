@@ -11,12 +11,12 @@ class SubscriptionIntegrityTests(unittest.TestCase):
  def update(self, label_size=1000, encoded=False, trailer=True, status=0):
   with tempfile.TemporaryDirectory() as tmp:
    path=pathlib.Path(tmp);mods=share.modules(path)
-   helper=mods/'homeproxy.uc';helper.write_text(helper.read_text().replace('/var/run/homeproxy',str(path/'run')))
+   helper=mods/'sfo.uc';helper.write_text(helper.read_text().replace('/var/run/sfo',str(path/'run')))
    labels=['fixture-%04d-'%i+'x'*label_size for i in range(600)]
    group_hash=hashlib.md5(URL.encode()).hexdigest()
    hashes={URL:group_hash}
-   config={'config':{'.type':'homeproxy','active_policy':'profile_custom'},
-    'subscription':{'.type':'homeproxy','subscription_url':[URL]}}
+   config={'config':{'.type':'sfo','active_policy':'profile_custom'},
+    'subscription':{'.type':'sfo','subscription_url':[URL]}}
    for label in labels:
     identity=group_hash+'\n'+label;digest=hashlib.md5(identity.encode()).hexdigest();hashes[identity]=digest
     config['n'+digest]={'.type':'node','type':'socks','address':'192.0.2.1','port':'1080',
@@ -29,13 +29,13 @@ class SubscriptionIntegrityTests(unittest.TestCase):
    output=body+ ('\n200' if trailer else '')
    feed=path/'feed';feed.write_text(output)
    curl=path/'curl';curl.write_text('#!/bin/sh\ncat '+str(feed)+'\nexit '+str(status)+'\n');curl.chmod(0o755)
-   script=path/'update.uc';script.write_text((ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text().replace('/usr/bin/curl',str(curl)).replace('/etc/homeproxy/scripts/direct_fetch.sh','/usr/bin/env'))
+   script=path/'update.uc';script.write_text((ROOT/'root/etc/sfo/scripts/update_subscriptions.uc').read_text().replace('/usr/bin/curl',str(curl)).replace('/etc/sfo/scripts/direct_fetch.sh','/usr/bin/env'))
    result=subprocess.run([UCODE,'-L',str(mods/'*.uc'),'-L',str(ROOT/'tests/support/*.uc'),
-    '-L',str(ROOT/'root/etc/homeproxy/scripts/*.uc'),str(script)],capture_output=True,text=True,timeout=20,
-    env={**os.environ,'HP_UCI_CONF_DIR':str(path),'HP_TEST_UCI':str(original),'HP_TEST_UCI_SAVE':str(saved)})
+    '-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),str(script)],capture_output=True,text=True,timeout=20,
+    env={**os.environ,'SFO_UCI_CONF_DIR':str(path),'SFO_TEST_UCI':str(original),'SFO_TEST_UCI_SAVE':str(saved)})
    self.assertEqual(result.stderr,'',result.stderr)
    after=json.loads(saved.read_text()) if saved.exists() else json.loads(original.read_text())
-   log=(path/'run/homeproxy.log').read_text()
+   log=(path/'run/sfo.log').read_text()
    return result.returncode,config,after,log,len(output.encode()),saved.exists()
 
  def test_oversized_plain_subscription_preserves_all_old_nodes(self):
@@ -69,7 +69,7 @@ class SubscriptionIntegrityTests(unittest.TestCase):
     self.assertEqual(fresh-old,set())
 
  def test_updates_follow_feed_dial_defaults_unless_the_user_overrides_them(self):
-  source=(ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text()
+  source=(ROOT/'root/etc/sfo/scripts/update_subscriptions.uc').read_text()
   fields=source[source.index('const dialOptions ='):].split('\n',1)[0]
   helpers=source[source.index('function rememberDialDefaults'):source.index('function externalReferences')]
   body='''

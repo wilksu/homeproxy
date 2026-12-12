@@ -6,7 +6,7 @@ CORE=os.environ.get('SING_BOX',shutil.which('sing-box') or '')
 @unittest.skipUnless(UCODE and CORE,'UCODE and SING_BOX are required')
 class KeyGenerationTests(unittest.TestCase):
  def generate(self,kind,params=''):
-  s=(ROOT/'root/usr/share/rpcd/ucode/luci.homeproxy').read_text()
+  s=(ROOT/'root/usr/share/rpcd/ucode/luci.sfo').read_text()
   a=s.index('if (!(req.args?.type',s.index('singbox_generator:'))
   b=s.index('\n\t\t}\n\t},\n\n\tsingbox_get_features:',a)
   quote=s[s.index('function shellquote'):s.index('\nfunction hasKernelModule')]

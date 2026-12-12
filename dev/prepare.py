@@ -4,7 +4,7 @@ import hashlib, json, pathlib, secrets, shutil, tarfile, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ASSETS = ROOT / '.dev/assets'
 ASSETS.mkdir(parents=True, exist_ok=True)
-compat = json.loads((ROOT / 'root/usr/share/homeproxy/compat.json').read_text())
+compat = json.loads((ROOT / 'root/usr/share/sfo/compat.json').read_text())
 
 def fetch(url, digest, destination):
  def valid():
@@ -19,10 +19,10 @@ def fetch(url, digest, destination):
   raise SystemExit('Checksum mismatch: ' + str(destination))
 
 version = compat['core_version']
-if version != '1.14.0':
+if version != '1.14.6':
  raise SystemExit('Update the pinned musl release checksum before changing the development core version.')
 fetch(f'https://github.com/SagerNet/sing-box/releases/download/v{version}/sing-box-{version}-linux-amd64-musl.tar.gz',
-      'd2d6b4543d850269214ced70ffe41b13b1595baa1b6f9c016466abfba162c4d4', ASSETS / 'sing-box.tar.gz')
+      '002ddb6a750f9de0b4d3b6bfc57e4df1e94a14462754e9f3475ed3d2df95f0ab', ASSETS / 'sing-box.tar.gz')
 (ASSETS / 'core').mkdir(exist_ok=True)
 with tarfile.open(ASSETS / 'sing-box.tar.gz') as archive:
  for member in archive.getmembers():

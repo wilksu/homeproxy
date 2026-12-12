@@ -12,7 +12,7 @@ import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-RESOURCES = ROOT / 'root/etc/homeproxy/resources'
+RESOURCES = ROOT / 'root/etc/sfo/resources'
 MANIFEST = RESOURCES / 'seeds.json'
 FILES = {'cn.srs', 'geosite-gfw.srs', 'geosite-geolocation-cn.srs'}
 
@@ -33,7 +33,7 @@ def verify(directory=None):
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'HomeProxy-rule-seeds'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'SFO-rule-seeds'})
     with urllib.request.urlopen(request, timeout=45) as response:
         data = response.read(16 * 1024 * 1024 + 1)
     if len(data) > 16 * 1024 * 1024:
@@ -43,7 +43,7 @@ def fetch(url):
 
 def update(core):
     manifest = verify()
-    expected = json.loads((ROOT / 'root/usr/share/homeproxy/compat.json').read_text())['core_version']
+    expected = json.loads((ROOT / 'root/usr/share/sfo/compat.json').read_text())['core_version']
     version = subprocess.check_output([core, 'version'], text=True).splitlines()[0]
     if version != 'sing-box version ' + expected and not version.startswith('sing-box version ' + expected + '+'):
         raise ValueError('Use the paired sing-box ' + expected + ' to validate snapshots')

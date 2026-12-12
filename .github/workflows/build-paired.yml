@@ -20,15 +20,15 @@ jobs:
         run: |
           sdk_url="$(python3 scripts/pairing.py sdk_url)"
           sdk_hash="$(python3 scripts/pairing.py sdk_sha256)"
-          curl --fail --location --retry 3 "$sdk_url" -o /tmp/homeproxy-sdk.tar.zst
-          echo "$sdk_hash  /tmp/homeproxy-sdk.tar.zst" | sha256sum -c -
-          mkdir /tmp/homeproxy-sdk
-          tar --zstd -xf /tmp/homeproxy-sdk.tar.zst -C /tmp/homeproxy-sdk --strip-components=1
+          curl --fail --location --retry 3 "$sdk_url" -o /tmp/sfo-sdk.tar.zst
+          echo "$sdk_hash  /tmp/sfo-sdk.tar.zst" | sha256sum -c -
+          mkdir /tmp/sfo-sdk
+          tar --zstd -xf /tmp/sfo-sdk.tar.zst -C /tmp/sfo-sdk --strip-components=1
       - name: Build paired packages
-        run: scripts/build-sdk.sh /tmp/homeproxy-sdk
+        run: scripts/build-sdk.sh /tmp/sfo-sdk
       - uses: actions/upload-artifact@v7
         with:
-          name: homeproxy-immortalwrt-25.12-filogic
+          name: sfo-immortalwrt-25.12-filogic
           path: |
-            /tmp/homeproxy-sdk/bin/packages/**/*.apk
-            /tmp/homeproxy-sdk/bin/packages/**/*.ipk
+            /tmp/sfo-sdk/bin/packages/**/*.apk
+            /tmp/sfo-sdk/bin/packages/**/*.ipk

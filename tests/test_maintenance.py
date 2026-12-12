@@ -7,9 +7,9 @@ class MaintenanceTests(unittest.TestCase):
   for enabled in ['0','1']:
    with self.subTest(auto_update=enabled),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp)
-    for name,body in [('uci','#!/bin/sh\necho "$AUTO_UPDATE"\n'),('subscription-transaction.sh','#!/bin/sh\nprintf "%s %s" "$HP_SKIP_SUBSCRIPTIONS" "$HP_UPDATE_RESOURCES" > "$FIXTURE/flags"\n')]:
+    for name,body in [('uci','#!/bin/sh\necho "$AUTO_UPDATE"\n'),('subscription-transaction.sh','#!/bin/sh\nprintf "%s %s" "$SFO_SKIP_SUBSCRIPTIONS" "$SFO_UPDATE_RESOURCES" > "$FIXTURE/flags"\n')]:
      (p/name).write_text(body);(p/name).chmod(0o755)
-    source=(ROOT/'root/etc/homeproxy/scripts/update_crond.sh').read_text().replace('/etc/homeproxy/scripts',tmp)
+    source=(ROOT/'root/etc/sfo/scripts/update_crond.sh').read_text().replace('/etc/sfo/scripts',tmp)
     r=subprocess.run(['sh','-c',source],env={**os.environ,'PATH':tmp+':'+os.environ['PATH'],'FIXTURE':tmp,'AUTO_UPDATE':enabled},capture_output=True,text=True)
     self.assertEqual(r.returncode,0,r.stderr)
     self.assertEqual((p/'flags').read_text(),('0' if enabled=='1' else '1')+' 1')

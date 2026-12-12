@@ -9,9 +9,9 @@ class RuntimeTests(unittest.TestCase):
  def probe(self, expression, run_dir=None):
   with tempfile.TemporaryDirectory() as tmp:
    script = pathlib.Path(tmp) / 'probe.uc'
-   source = (ROOT / 'root/usr/share/ucode/homeproxy_runtime.uc').read_text()
+   source = (ROOT / 'root/usr/share/ucode/sfo_runtime.uc').read_text()
    if run_dir is not None:
-    source = source.replace("const RUN_DIR = '/var/run/homeproxy';", 'const RUN_DIR = ' + json.dumps(str(run_dir)) + ';')
+    source = source.replace("const RUN_DIR = '/var/run/sfo';", 'const RUN_DIR = ' + json.dumps(str(run_dir)) + ';')
    script.write_text(source.replace('export function', 'function') + '\nprint(sprintf("%J", ' + expression + '));')
    p = subprocess.run([UCODE, '-L', str(ROOT / 'tests/support/*.uc'), str(script)], capture_output=True, text=True)
    self.assertEqual(p.returncode, 0, p.stderr)

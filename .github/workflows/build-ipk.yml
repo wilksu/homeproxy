@@ -1,4 +1,4 @@
-name: Build ipk for HomeProxy
+name: Build ipk for SFO
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -118,7 +118,7 @@ jobs:
       - name: Publishing APK files to GitHub Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: homeproxy-apk
+          name: sfo-apk
           path: .github/*.apk
           include-hidden-files: true
           if-no-files-found: error
@@ -126,7 +126,7 @@ jobs:
       - name: Publishing IPK files to GitHub Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: homeproxy-ipk
+          name: sfo-ipk
           path: .github/*.ipk
           include-hidden-files: true
           if-no-files-found: error

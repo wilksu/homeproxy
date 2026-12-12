@@ -28,8 +28,8 @@ class CertificateUploadTests(unittest.TestCase):
    if blocked:destination.mkdir()
    else:destination.write_text(self.cert)
    options={'upload':str(source),'directory':str(target),'owner':os.getuid(),'group':os.getgid()}
-   if owner_failure:options['owner']='hp-nonexistent-test-account'
-   script="import {installCertificate} from 'homeproxy_certificates'; print(sprintf('%J',installCertificate("+json.dumps(name)+','+json.dumps(options)+")));"
+   if owner_failure:options['owner']='sfo-nonexistent-test-account'
+   script="import {installCertificate} from 'sfo_certificates'; print(sprintf('%J',installCertificate("+json.dumps(name)+','+json.dumps(options)+")));"
    r=subprocess.run([UCODE,'-L',str(ROOT/'root/usr/share/ucode/*.uc'),'-L',str(ROOT/'tests/support/*.uc'),'-e',script],capture_output=True,text=True)
    self.assertEqual(r.returncode,0,r.stderr)
    result=json.loads(r.stdout)

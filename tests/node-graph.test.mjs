@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { nodeViewSource } from './support/node-view.mjs';
-import { loadHomeproxy } from './support/luci-form.mjs';
+import { loadSfo } from './support/luci-form.mjs';
 
 function editor(nodes, source = nodeViewSource) {
 	let reads = 0, lookups = 0, size = Infinity;
@@ -17,7 +17,7 @@ function editor(nodes, source = nodeViewSource) {
 		if (callback) records.forEach(callback);
 		return records;
 	} };
-	const { hp, form, L, E } = loadHomeproxy({ uci });
+	const { sfo, form, L, E } = loadSfo({ uci });
 	for (const type of ['Value', 'Flag', 'DummyValue', 'Button'])
 		form[type] = {};
 	const section = { children: [], option(_kind, name) {
@@ -29,7 +29,7 @@ function editor(nodes, source = nodeViewSource) {
 		this.children.push(field);
 		return field;
 	} };
-	const context = vm.createContext({ form, uci, hp, L, E, fs: {}, ui: {}, widgets: { DeviceSelect: {} },
+	const context = vm.createContext({ form, uci, sfo, L, E, fs: {}, ui: {}, widgets: { DeviceSelect: {} },
 		countLookup() {
 			if (++lookups > 16 * size)
 				throw new Error('Node validation exceeded its collection lookup budget');
@@ -46,7 +46,7 @@ function editor(nodes, source = nodeViewSource) {
 	const end = source.indexOf('return view.extend');
 	assert.ok(end > 0);
 	const render = vm.runInContext(source.slice(0, end) + '\nrenderNodeSettings;', context);
-	render(section, ['homeproxy'], {}, null, 'custom', {});
+	render(section, ['sfo'], {}, null, 'custom', {});
 	return {
 		section, values,
 		validate(id, field = 'group_nodes') {

@@ -74,7 +74,7 @@ class TransactionConcurrencyTests(unittest.TestCase):
 
  def test_fetch_and_service_locks_reject_reversed_order(self):
   with TransactionFixture() as f:
-   for function,marker in [('hp_lock_fetch','HP_SERVICE_LOCKED'),('hp_lock_service','HP_FETCH_LOCKED'),('hp_lock_commit','HP_FETCH_LOCKED')]:
+   for function,marker in [('sfo_lock_fetch','SFO_SERVICE_LOCKED'),('sfo_lock_service','SFO_FETCH_LOCKED'),('sfo_lock_commit','SFO_FETCH_LOCKED')]:
     with self.subTest(function=function):
      result=subprocess.run(['sh','-c','. "$1"; '+function,'lock-check',str(f.scripts/'transaction_common.sh')],env={**f.env,marker:'1'},capture_output=True,text=True)
      self.assertNotEqual(result.returncode,0,result.stderr)

@@ -1,5 +1,7 @@
 # 2026-10-02 发布包与页面功能验收
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 目标为本地 ImmortalWrt 开发容器 `homeproxy-baseline-openwrt-1`，入口 `http://127.0.0.1:8080`。应用和中文包来自 GitHub Release `v2026.09.21`，配套核心为 `sing-box 1.14.0-r1`。本轮进一步执行真实浏览器交互、持久化配置、实际网络请求和失败路径测试，并将发现的修复应用到本地容器。**本地修复尚未发布为新的 APK/IPK。**
 
 证据、操作脚本和原始结果在 `.dev/full-ui-validation/`；首次安装资料在 `.dev/release-validation-20261002/`。这些目录包含本地配置、订阅与认证信息，不应公开。

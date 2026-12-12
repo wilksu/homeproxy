@@ -1,0 +1,5759 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:206
+msgid "%s log"
+msgstr "%s 日志"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1456
+msgid "%s nodes removed"
+msgstr "移除了 %s 个节点"
+
+#: htdocs/luci-static/resources/sfo.js:279
+msgid "/etc/sfo/certs/..., /etc/acme/..., /etc/ssl/..."
+msgstr "/etc/sfo/certs/...，/etc/acme/...，/etc/ssl/..."
+
+#: htdocs/luci-static/resources/view/sfo/client.js:609
+msgid "4 or 6. Not limited if empty."
+msgstr "4 或 6。留空不限制。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:775
+#: htdocs/luci-static/resources/view/sfo/client.js:1210
+msgid ""
+"<code>%s</code> will be temporarily overwritten to <code>%s</code> after 50 "
+"triggers in 30s if not enabled."
+msgstr ""
+"<code>%s</code> 在未启用的情况下，50 次触发后会在 30 秒内临时覆盖为 "
+"<code>%s</code>。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1086
+#: htdocs/luci-static/resources/view/sfo/node.js:1105
+#: htdocs/luci-static/resources/view/sfo/server.js:768
+#: htdocs/luci-static/resources/view/sfo/server.js:787
+msgid "<strong>Save your configuration before uploading files!</strong>"
+msgstr "<strong>上传文件前请先保存配置！</strong>"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:664
+msgid "API token"
+msgstr "API 令牌"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:670
+msgid "Accept any if empty."
+msgstr "留空则不校验。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1138
+msgid "Accept empty query response"
+msgstr "接受空查询响应"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1399
+msgid "Access Control"
+msgstr "访问控制"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:647
+msgid "Access key ID"
+msgstr "访问密钥 ID"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:653
+msgid "Access key secret"
+msgstr "访问密钥"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:669
+#: htdocs/luci-static/resources/view/sfo/client.js:1146
+msgid "Action"
+msgstr "操作"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1056
+msgid "Add a DNS rule"
+msgstr "新增 DNS 规则"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:933
+msgid "Add a DNS server"
+msgstr "新增 DNS 服务器"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:396
+msgid "Add a node"
+msgstr "新增节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:405
+msgid "Add a routing node"
+msgstr "新增路由节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:576
+msgid "Add a routing rule"
+msgstr "新增路由规则"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1320
+msgid "Add a rule set"
+msgstr "新增规则集"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:156
+msgid "Add a server"
+msgstr "新增服务器"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:975
+msgid "Additional headers to be sent to the DNS server."
+msgstr "发送到 DNS 服务器的附加标头。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:957
+#: htdocs/luci-static/resources/view/sfo/node.js:448
+msgid "Address"
+msgstr "地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:988
+msgid "Address resolver"
+msgstr "地址解析器"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1020
+msgid "Address strategy"
+msgstr "地址解析策略"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:640
+msgid "Alibaba Cloud DNS"
+msgstr "阿里云 DNS"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:186
+#: htdocs/luci-static/resources/view/sfo/client.js:220
+msgid "Aliyun Public DNS (223.5.5.5)"
+msgstr "阿里云公共 DNS（223.5.5.5）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:266
+msgid "All ports"
+msgstr "所有端口"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:172
+msgid "Allow access from the Internet."
+msgstr "允许来自互联网的访问。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1040
+#: htdocs/luci-static/resources/view/sfo/node.js:1382
+msgid "Allow insecure"
+msgstr "允许不安全连接"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1041
+msgid "Allow insecure connection at TLS client."
+msgstr "允许 TLS 客户端侧的不安全连接。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1383
+msgid "Allow insecure connection by default when add nodes from subscriptions."
+msgstr "从订阅获取节点时，默认允许不安全连接。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:874
+#: htdocs/luci-static/resources/view/sfo/server.js:482
+msgid "Allowed payload size is in the request."
+msgstr "请求中允许的载荷大小。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:95
+msgid "Already at the latest version."
+msgstr "已是最新版本。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:92
+msgid "Already in updating."
+msgstr "已在更新中。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:742
+#: htdocs/luci-static/resources/view/sfo/server.js:391
+msgid "Alter ID"
+msgstr "额外 ID"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:678
+msgid "Alternative HTTP port"
+msgstr "替代 HTTP 端口"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:684
+msgid "Alternative TLS port"
+msgstr "替代 HTTPS 端口"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1419
+msgid "An error occurred during updating subscriptions: %s"
+msgstr "更新订阅时发生错误：%s"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1227
+msgid "Answer"
+msgstr "回答"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:429
+#: htdocs/luci-static/resources/view/sfo/server.js:176
+msgid "AnyTLS"
+msgstr "AnyTLS"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:245
+msgid "AnyTLS padding scheme in array."
+msgstr "AnyTLS 填充方案。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:799
+#: htdocs/luci-static/resources/view/sfo/client.js:909
+#: htdocs/luci-static/resources/view/sfo/client.js:1195
+msgid ""
+"Append a <code>edns0-subnet</code> OPT extra record with the specified IP "
+"prefix to every query by default.<br/>If value is an IP address instead of "
+"prefix, <code>/32</code> or <code>/128</code> will be appended automatically."
+msgstr ""
+"将带有指定 IP 前缀的 <code>edns0-subnet</code> OPT 记录附加到每个查询。如果值"
+"是 IP 地址而不是前缀，则会自动添加 <code>/32</code> 或 <code>/128</code>。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1072
+msgid "Append self-signed certificate"
+msgstr "追加自签名证书"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:407
+msgid "Applied"
+msgstr "已应用"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:400
+#: htdocs/luci-static/resources/view/sfo/node.js:410
+msgid "Apply"
+msgstr "应用"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:18
+msgid "Are you sure to allow insecure?"
+msgstr "确定要允许不安全连接吗？"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:363
+msgid "Auth timeout"
+msgstr "认证超时"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:766
+msgid "Authenticated length"
+msgstr "认证长度"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:561
+#: htdocs/luci-static/resources/view/sfo/server.js:282
+msgid "Authentication payload"
+msgstr "认证载荷"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:554
+#: htdocs/luci-static/resources/view/sfo/server.js:275
+msgid "Authentication type"
+msgstr "认证类型"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1335
+msgid "Auto update"
+msgstr "自动更新"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1336
+msgid "Auto update subscriptions and geodata."
+msgstr "自动更新订阅和地理数据。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:702
+msgid "BBR"
+msgstr "BBR"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:235
+msgid "BaiDu"
+msgstr "百度"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:556
+#: htdocs/luci-static/resources/view/sfo/server.js:277
+msgid "Base64"
+msgstr "Base64"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:323
+msgid "Based on google/gvisor."
+msgstr "基于 google/gvisor。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1341
+msgid "Binary file"
+msgstr "二进制文件"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:453
+#: htdocs/luci-static/resources/view/sfo/client.js:1412
+#: htdocs/luci-static/resources/view/sfo/server.js:874
+msgid "Bind interface"
+msgstr "绑定接口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1413
+msgid ""
+"Bind outbound traffic to specific interface. Leave empty to auto detect."
+msgstr "绑定出站流量至指定端口。留空自动检测。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:617
+#: htdocs/luci-static/resources/view/sfo/client.js:1106
+msgid "BitTorrent"
+msgstr "BitTorrent"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1369
+msgid "Blacklist mode"
+msgstr "黑名单模式"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:365
+msgid "Block"
+msgstr "封锁"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:612
+#: htdocs/luci-static/resources/view/sfo/client.js:640
+#: htdocs/luci-static/resources/view/sfo/client.js:1092
+#: htdocs/luci-static/resources/view/sfo/client.js:1102
+#: htdocs/luci-static/resources/view/sfo/server.js:869
+msgid "Both"
+msgstr "全部"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:343
+msgid "Bypass CN traffic"
+msgstr "绕过中国流量"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:253
+msgid "Bypass mainland China"
+msgstr "绕过中国大陆"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:344
+msgid "Bypass mainland China traffic via firewall rules by default."
+msgstr "默认使用防火墙规则绕过中国大陆流量。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:627
+msgid "CA provider"
+msgstr "CA 颁发机构"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:221
+msgid "CNNIC Public DNS (210.2.4.8)"
+msgstr "CNNIC 公共 DNS（210.2.4.8）"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:700
+msgid "CUBIC"
+msgstr "CUBIC"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1239
+msgid "Cancel"
+msgstr "取消"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1077
+#: htdocs/luci-static/resources/view/sfo/server.js:756
+msgid "Certificate path"
+msgstr "证书路径"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:57
+msgid "Check"
+msgstr "检查"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:105
+msgid "Check update"
+msgstr "检查更新"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:217
+msgid "China DNS server"
+msgstr "国内 DNS 服务器"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:244
+msgid "China IPv4 list version"
+msgstr "国内 IPv4 库版本"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:248
+msgid "China IPv6 list version"
+msgstr "国内 IPv6 库版本"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:252
+msgid "China list version"
+msgstr "国内域名列表版本"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:629
+msgid "Chromium / Cronet"
+msgstr "Chromium / Cronet"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1064
+#: htdocs/luci-static/resources/view/sfo/server.js:586
+msgid "Cipher suites"
+msgstr "密码套件"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:183
+msgid "Cisco Public DNS (208.67.222.222)"
+msgstr "思科公共 DNS（208.67.222.222）"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:214
+msgid "Clean log"
+msgstr "清空日志"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:627
+msgid "Client"
+msgstr "客户端"
+
+#: root/usr/share/luci/menu.d/luci-app-sfo.json:14
+msgid "Client Settings"
+msgstr "客户端设置"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:664
+msgid "Client version"
+msgstr "客户端版本"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:182
+msgid "CloudFlare Public DNS (1.1.1.1)"
+msgstr "CloudFlare 公共 DNS（1.1.1.1）"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:641
+msgid "Cloudflare"
+msgstr "Cloudflare"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:114
+#: htdocs/luci-static/resources/view/sfo/server.js:142
+#: htdocs/luci-static/resources/view/sfo/status.js:176
+msgid "Collecting data..."
+msgstr "正在收集数据中..."
+
+#: htdocs/luci-static/resources/view/sfo/client.js:267
+msgid "Common ports only (bypass P2P traffic)"
+msgstr "仅常用端口（绕过 P2P 流量）"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:698
+#: htdocs/luci-static/resources/view/sfo/server.js:354
+msgid "Congestion control algorithm"
+msgstr "拥塞控制算法"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:232
+msgid "Connection check"
+msgstr "连接检查"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:255
+msgid "Custom routing"
+msgstr "自定义路由"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:618
+msgid "DNS"
+msgstr "DNS"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1047
+msgid "DNS Rules"
+msgstr "DNS 规则"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:924
+msgid "DNS Servers"
+msgstr "DNS 服务器"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:872
+msgid "DNS Settings"
+msgstr "DNS 设置"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:639
+msgid "DNS provider"
+msgstr "DNS 提供商"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1056
+msgid "DNS rule"
+msgstr "DNS 规则"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:179
+#: htdocs/luci-static/resources/view/sfo/client.js:749
+#: htdocs/luci-static/resources/view/sfo/client.js:933
+msgid "DNS server"
+msgstr "DNS 服务器"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:635
+msgid "DNS01 challenge"
+msgstr "DNS01 验证"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:619
+#: htdocs/luci-static/resources/view/sfo/client.js:1107
+msgid "DTLS"
+msgstr "DTLS"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:136
+msgid "Debug"
+msgstr "调试"
+
+#: htdocs/luci-static/resources/sfo.js:17
+#: htdocs/luci-static/resources/view/sfo/client.js:433
+#: htdocs/luci-static/resources/view/sfo/client.js:603
+#: htdocs/luci-static/resources/view/sfo/client.js:755
+#: htdocs/luci-static/resources/view/sfo/client.js:1083
+#: htdocs/luci-static/resources/view/sfo/client.js:1381
+#: htdocs/luci-static/resources/view/sfo/node.js:710
+msgid "Default"
+msgstr "默认"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:382
+#: htdocs/luci-static/resources/view/sfo/client.js:434
+#: htdocs/luci-static/resources/view/sfo/client.js:756
+#: htdocs/luci-static/resources/view/sfo/client.js:887
+#: htdocs/luci-static/resources/view/sfo/client.js:995
+#: htdocs/luci-static/resources/view/sfo/client.js:1161
+msgid "Default DNS (issued by WAN)"
+msgstr "默认 DNS（由 WAN 下发）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:882
+msgid "Default DNS server"
+msgstr "默认 DNS 服务器"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:377
+msgid "Default DNS server for resolving domain name in the server address."
+msgstr "用于解析服务器地址中的域名的默认 DNS 服务器。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:877
+msgid "Default DNS strategy"
+msgstr "默认 DNS 解析策略"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:357
+msgid "Default outbound"
+msgstr "默认出站"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:376
+msgid "Default outbound DNS"
+msgstr "默认出站 DNS"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:358
+msgid "Default outbound for connections not matched by any routing rules."
+msgstr "用于未被任何路由规则匹配的连接的默认出站。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1389
+msgid "Default packet encoding"
+msgstr "默认包封装格式"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:606
+msgid "Default server name"
+msgstr "默认服务器名称"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:364
+#: htdocs/luci-static/resources/view/sfo/client.js:466
+#: htdocs/luci-static/resources/view/sfo/client.js:684
+#: htdocs/luci-static/resources/view/sfo/client.js:1033
+#: htdocs/luci-static/resources/view/sfo/client.js:1382
+#: htdocs/luci-static/resources/view/sfo/node.js:428
+msgid "Direct"
+msgstr "直连"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1514
+msgid "Direct Domain List"
+msgstr "直连域名列表"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1428
+#: htdocs/luci-static/resources/view/sfo/client.js:1473
+msgid "Direct IPv4 IP-s"
+msgstr "直连 IPv4 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1431
+#: htdocs/luci-static/resources/view/sfo/client.js:1476
+msgid "Direct IPv6 IP-s"
+msgstr "直连 IPv6 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1434
+msgid "Direct MAC-s"
+msgstr "直连 MAC 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:123
+#: htdocs/luci-static/resources/view/sfo/client.js:151
+#: htdocs/luci-static/resources/view/sfo/client.js:1422
+#: htdocs/luci-static/resources/view/sfo/node.js:499
+#: htdocs/luci-static/resources/view/sfo/node.js:555
+#: htdocs/luci-static/resources/view/sfo/node.js:568
+#: htdocs/luci-static/resources/view/sfo/node.js:1115
+#: htdocs/luci-static/resources/view/sfo/node.js:1368
+#: htdocs/luci-static/resources/view/sfo/server.js:276
+#: htdocs/luci-static/resources/view/sfo/server.js:289
+msgid "Disable"
+msgstr "禁用"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:363
+msgid "Disable (the service)"
+msgstr "禁用（服务）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:787
+#: htdocs/luci-static/resources/view/sfo/client.js:899
+msgid "Disable DNS cache"
+msgstr "禁用 DNS 缓存"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:788
+msgid "Disable DNS cache in this query."
+msgstr "在本次查询中禁用 DNS 缓存。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:670
+msgid "Disable HTTP challenge"
+msgstr "禁用 HTTP 验证"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:605
+#: htdocs/luci-static/resources/view/sfo/server.js:321
+msgid "Disable Path MTU discovery"
+msgstr "禁用路径 MTU 探测"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:674
+msgid "Disable TLS ALPN challenge"
+msgstr "禁用 TLS ALPN 认证"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:710
+msgid "Disable UDP domain unmapping"
+msgstr "禁用 UDP 域名映射"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1182
+msgid "Disable cache and save cache in this query."
+msgstr "在本次查询中禁用缓存。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:901
+msgid "Disable cache expire"
+msgstr "缓存永不过期"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1181
+msgid "Disable dns cache"
+msgstr "禁用 DNS 缓存"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:606
+#: htdocs/luci-static/resources/view/sfo/server.js:322
+msgid ""
+"Disables Path MTU Discovery (RFC 8899). Packets will then be at most 1252 "
+"(IPv4) / 1232 (IPv6) bytes in size."
+msgstr ""
+"禁用路径 MTU 发现 (RFC 8899)。 数据包的大小最多为 1252 (IPv4) / 1232 (IPv6) "
+"字节。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:814
+#: htdocs/luci-static/resources/view/sfo/client.js:1251
+msgid "Domain keyword"
+msgstr "域名关键词"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:805
+#: htdocs/luci-static/resources/view/sfo/client.js:1242
+msgid "Domain name"
+msgstr "域名"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:818
+#: htdocs/luci-static/resources/view/sfo/client.js:1255
+msgid "Domain regex"
+msgstr "域名正则表达式"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:427
+msgid "Domain resolver"
+msgstr "域名解析器"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:347
+#: htdocs/luci-static/resources/view/sfo/client.js:446
+#: htdocs/luci-static/resources/view/sfo/client.js:1174
+msgid "Domain strategy"
+msgstr "域名解析策略"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:781
+msgid "Domain strategy for resolving the domain names."
+msgstr "目标域名的解析策略。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:810
+#: htdocs/luci-static/resources/view/sfo/client.js:1247
+msgid "Domain suffix"
+msgstr "域名后缀"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:600
+msgid "Domains"
+msgstr "域名"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:774
+msgid "Don't drop packets"
+msgstr "不丢弃数据包"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1209
+msgid "Don't drop requests"
+msgstr "不丢弃请求"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:989
+#: htdocs/luci-static/resources/view/sfo/server.js:517
+msgid "Download bandwidth"
+msgstr "下载带宽"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:990
+#: htdocs/luci-static/resources/view/sfo/server.js:518
+msgid "Download bandwidth in Mbps."
+msgstr "下载带宽（单位：Mbps）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:770
+#: htdocs/luci-static/resources/view/sfo/client.js:776
+msgid "Drop packets"
+msgstr "丢弃数据包"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1204
+#: htdocs/luci-static/resources/view/sfo/client.js:1211
+msgid "Drop requests"
+msgstr "丢弃请求"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1375
+msgid ""
+"Drop/keep nodes that contain the specific keywords. Regex is supported."
+msgstr "丢弃/保留包含指定关键词的节点，支持正则表达式。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1367
+msgid "Drop/keep specific nodes from subscriptions."
+msgstr "从订阅中 丢弃/保留 指定节点"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:691
+msgid ""
+"EAB (External Account Binding) contains information necessary to bind or map "
+"an ACME account to some other account known by the CA.<br/>External account "
+"bindings are \"used to associate an ACME account with an existing account in "
+"a non-ACME system, such as a CA customer database."
+msgstr ""
+"EAB（外部帐户绑定）包含将 ACME 帐户绑定或映射到 CA 已知的其他帐户所需的信息。"
+"<br/>外部帐户绑定“用于将 ACME 帐户与非 ACME 系统中的现有帐户相关联，例如 CA "
+"客户数据库。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1094
+msgid ""
+"ECH (Encrypted Client Hello) is a TLS extension that allows a client to "
+"encrypt the first part of its ClientHello message."
+msgstr ""
+"ECH（Encrypted Client Hello）是一个 TLS 扩展，它允许客户端加密其 ClientHello "
+"信息的第一部分。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1109
+#: htdocs/luci-static/resources/view/sfo/server.js:835
+msgid "ECH config"
+msgstr "ECH 配置"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1098
+msgid "ECH config path"
+msgstr "ECH 配置路径"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:794
+msgid "ECH key"
+msgstr "ECH 密钥"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:798
+#: htdocs/luci-static/resources/view/sfo/client.js:908
+#: htdocs/luci-static/resources/view/sfo/client.js:1194
+msgid "EDNS Client subnet"
+msgstr "EDNS 客户端子网"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:873
+#: htdocs/luci-static/resources/view/sfo/server.js:481
+msgid "Early data"
+msgstr "前置数据"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:880
+#: htdocs/luci-static/resources/view/sfo/server.js:488
+msgid "Early data header name"
+msgstr "前置数据标头"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:489
+msgid "Early data is sent in path instead of header by default."
+msgstr "前置数据默认发送在路径而不是标头中。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1211
+msgid "Edit nodes"
+msgstr "修改节点"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:612
+msgid "Email"
+msgstr "Email"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:414
+#: htdocs/luci-static/resources/view/sfo/client.js:590
+#: htdocs/luci-static/resources/view/sfo/client.js:942
+#: htdocs/luci-static/resources/view/sfo/client.js:1070
+#: htdocs/luci-static/resources/view/sfo/client.js:1329
+#: htdocs/luci-static/resources/view/sfo/server.js:148
+#: htdocs/luci-static/resources/view/sfo/server.js:166
+msgid "Enable"
+msgstr "启用"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:722
+#: htdocs/luci-static/resources/view/sfo/server.js:371
+msgid ""
+"Enable 0-RTT QUIC connection handshake on the client side. This is not "
+"impacting much on the performance, as the protocol is fully multiplexed.<br/"
+">Disabling this is highly recommended, as it is vulnerable to replay attacks."
+msgstr ""
+"在客户端启用 0-RTT QUIC 连接握手。由于协议是完全复用的，这对性能影响不大。"
+"<br/>强烈建议禁用此功能，因为它容易受到重放攻击。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:721
+#: htdocs/luci-static/resources/view/sfo/server.js:370
+msgid "Enable 0-RTT handshake"
+msgstr "启用 0-RTT 握手"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:595
+msgid "Enable ACME"
+msgstr "启用 ACME"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1093
+msgid "Enable ECH"
+msgstr "启用 ECH"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:984
+#: htdocs/luci-static/resources/view/sfo/server.js:512
+msgid "Enable TCP Brutal"
+msgstr "启用 TCP Brutal"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:985
+#: htdocs/luci-static/resources/view/sfo/server.js:513
+msgid "Enable TCP Brutal congestion control algorithm"
+msgstr "启用 TCP Brutal 拥塞控制算法。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1168
+#: htdocs/luci-static/resources/view/sfo/server.js:855
+msgid "Enable UDP fragmentation."
+msgstr "启用 UDP 分片。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:328
+msgid "Enable endpoint-independent NAT"
+msgstr "启用端点独立 NAT"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:980
+#: htdocs/luci-static/resources/view/sfo/server.js:507
+msgid "Enable padding"
+msgstr "启用填充"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:846
+msgid "Enable tcp fast open for listener."
+msgstr "为监听器启用 TCP 快速打开。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1172
+msgid ""
+"Enable the SUoT protocol, requires server support. Conflict with multiplex."
+msgstr "启用 SUoT 协议，需要服务端支持。与多路复用冲突。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:612
+#: htdocs/luci-static/resources/view/sfo/node.js:748
+#: htdocs/luci-static/resources/view/sfo/server.js:338
+msgid "Encrypt method"
+msgstr "加密方式"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:139
+msgid "Error"
+msgstr "错误"
+
+#: htdocs/luci-static/resources/sfo.js:237
+#: htdocs/luci-static/resources/sfo.js:271
+#: htdocs/luci-static/resources/sfo.js:279
+#: htdocs/luci-static/resources/sfo.js:297
+#: htdocs/luci-static/resources/sfo.js:306
+#: htdocs/luci-static/resources/sfo.js:317
+#: htdocs/luci-static/resources/sfo.js:326
+#: htdocs/luci-static/resources/sfo.js:328
+#: htdocs/luci-static/resources/view/sfo/client.js:195
+#: htdocs/luci-static/resources/view/sfo/client.js:207
+#: htdocs/luci-static/resources/view/sfo/client.js:211
+#: htdocs/luci-static/resources/view/sfo/client.js:230
+#: htdocs/luci-static/resources/view/sfo/client.js:241
+#: htdocs/luci-static/resources/view/sfo/client.js:245
+#: htdocs/luci-static/resources/view/sfo/client.js:274
+#: htdocs/luci-static/resources/view/sfo/client.js:504
+#: htdocs/luci-static/resources/view/sfo/client.js:518
+#: htdocs/luci-static/resources/view/sfo/client.js:521
+#: htdocs/luci-static/resources/view/sfo/client.js:1357
+#: htdocs/luci-static/resources/view/sfo/client.js:1362
+#: htdocs/luci-static/resources/view/sfo/client.js:1365
+#: htdocs/luci-static/resources/view/sfo/client.js:1507
+#: htdocs/luci-static/resources/view/sfo/client.js:1539
+#: htdocs/luci-static/resources/view/sfo/node.js:488
+#: htdocs/luci-static/resources/view/sfo/node.js:1131
+#: htdocs/luci-static/resources/view/sfo/node.js:1302
+#: htdocs/luci-static/resources/view/sfo/node.js:1356
+#: htdocs/luci-static/resources/view/sfo/node.js:1359
+#: htdocs/luci-static/resources/view/sfo/server.js:235
+#: htdocs/luci-static/resources/view/sfo/server.js:618
+#: htdocs/luci-static/resources/view/sfo/server.js:620
+msgid "Expecting: %s"
+msgstr "请输入：%s"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:690
+msgid "External Account Binding"
+msgstr "外部账户绑定"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:702
+msgid "External account MAC key"
+msgstr "外部账户 MAC 密钥"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:696
+msgid "External account key ID"
+msgstr "外部账户密钥标识符"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1237
+msgid "Extra records"
+msgstr "附加记录"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:86
+msgid "Failed to generate %s, error: %s."
+msgstr "生成 %s 失败，错误：%s。"
+
+#: htdocs/luci-static/resources/sfo.js:261
+msgid "Failed to upload %s, error: %s."
+msgstr "上传 %s 失败，错误：%s。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:140
+msgid "Fatal"
+msgstr "致命"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1374
+msgid "Filter keywords"
+msgstr "过滤关键词"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1366
+msgid "Filter nodes"
+msgstr "过滤节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:630
+msgid "Firefox / uquic firefox"
+msgstr "Firefox / uquic firefox"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:171
+msgid "Firewall"
+msgstr "防火墙"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:736
+#: htdocs/luci-static/resources/view/sfo/server.js:385
+msgid "Flow"
+msgstr "流控"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:428
+msgid "For resolving domain name in the server address."
+msgstr "用于解析服务器地址中的域名。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1340
+msgid "Format"
+msgstr "格式"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:730
+msgid "Fragment TLS handshake into multiple TLS records."
+msgstr "将 TLS 握手分片为多个 TLS 记录"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:736
+msgid ""
+"Fragment TLS handshakes. Due to poor performance, try <code>%s</code> first."
+msgstr "分片 TLS 握手。由于性能较差，请先尝试 <code>%s</code>。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:742
+msgid "Fragment fallback delay"
+msgstr "分片回退延迟"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:842
+msgid "GET"
+msgstr "GET"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:256
+msgid "GFW list version"
+msgstr "GFW 域名列表版本"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:252
+msgid "GFWList"
+msgstr "GFWList"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1446
+msgid "Gaming mode IPv4 IP-s"
+msgstr "游戏模式 IPv4 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1448
+msgid "Gaming mode IPv6 IP-s"
+msgstr "游戏模式 IPv6 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1451
+msgid "Gaming mode MAC-s"
+msgstr "游戏模式 MAC 地址"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:36
+#: htdocs/luci-static/resources/view/sfo/server.js:38
+#: htdocs/luci-static/resources/view/sfo/server.js:827
+msgid "Generate"
+msgstr "生成"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:260
+msgid "GitHub token"
+msgstr "GitHub 令牌"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:256
+msgid "Global"
+msgstr "全局"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:759
+msgid "Global padding"
+msgstr "全局填充"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1453
+msgid "Global proxy IPv4 IP-s"
+msgstr "全局代理 IPv4 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1456
+msgid "Global proxy IPv6 IP-s"
+msgstr "全局代理 IPv6 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1459
+msgid "Global proxy MAC-s"
+msgstr "全局代理 MAC 地址"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:146
+msgid "Global settings"
+msgstr "全局设置"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:238
+msgid "Google"
+msgstr "谷歌"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:184
+msgid "Google Public DNS (8.8.8.8)"
+msgstr "谷歌公共 DNS（8.8.8.8）"
+
+#: root/usr/share/rpcd/acl.d/luci-app-sfo.json:3
+msgid "Grant access to sfo configuration"
+msgstr "授予 sfo 访问 UCI 配置的权限"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:620
+#: htdocs/luci-static/resources/view/sfo/client.js:1108
+#: htdocs/luci-static/resources/view/sfo/node.js:430
+#: htdocs/luci-static/resources/view/sfo/node.js:777
+#: htdocs/luci-static/resources/view/sfo/server.js:177
+#: htdocs/luci-static/resources/view/sfo/server.js:403
+msgid "HTTP"
+msgstr "HTTP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:952
+msgid "HTTP/3"
+msgstr "HTTP/3"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:332
+msgid ""
+"HTTP3 server behavior when authentication fails.<br/>A 404 page will be "
+"returned if empty."
+msgstr "身份验证失败时的 HTTP3 服务器响应。默认返回 404 页面。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:951
+msgid "HTTPS"
+msgstr "HTTPS"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:778
+#: htdocs/luci-static/resources/view/sfo/server.js:404
+msgid "HTTPUpgrade"
+msgstr "HTTPUpgrade"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:744
+msgid "Handshake server address"
+msgstr "握手服务器地址"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:750
+msgid "Handshake server port"
+msgstr "握手服务器端口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:974
+msgid "Headers"
+msgstr "标头"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:727
+#: htdocs/luci-static/resources/view/sfo/server.js:376
+msgid "Heartbeat interval"
+msgstr "心跳间隔"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:55
+#: htdocs/luci-static/resources/view/sfo/client.js:57
+#: htdocs/luci-static/resources/view/sfo/client.js:101
+#: htdocs/luci-static/resources/view/sfo/status.js:282
+#: root/usr/share/luci/menu.d/luci-app-sfo.json:3
+msgid "SFO"
+msgstr "SFO"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:58
+#: htdocs/luci-static/resources/view/sfo/server.js:60
+#: htdocs/luci-static/resources/view/sfo/server.js:129
+msgid "SFO Server"
+msgstr "SFO 服务端"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:535
+msgid "Hop interval"
+msgstr "跳跃间隔"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:529
+msgid "Hopping port"
+msgstr "跳跃端口"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:826
+#: htdocs/luci-static/resources/view/sfo/node.js:831
+#: htdocs/luci-static/resources/view/sfo/node.js:865
+#: htdocs/luci-static/resources/view/sfo/server.js:437
+#: htdocs/luci-static/resources/view/sfo/server.js:442
+#: htdocs/luci-static/resources/view/sfo/server.js:473
+msgid "Host"
+msgstr "主机名"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:669
+msgid "Host key"
+msgstr "主机密钥"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:674
+msgid "Host key algorithms"
+msgstr "主机密钥算法"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:581
+#: htdocs/luci-static/resources/view/sfo/client.js:1061
+msgid "Host/IP fields"
+msgstr "主机/IP 字段"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:364
+msgid ""
+"How long the server should wait for the client to send the authentication "
+"command (in seconds)."
+msgstr "服务器等待客户端发送认证命令的时间（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:432
+#: htdocs/luci-static/resources/view/sfo/server.js:179
+msgid "Hysteria"
+msgstr "Hysteria"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:433
+#: htdocs/luci-static/resources/view/sfo/server.js:180
+msgid "Hysteria2"
+msgstr "Hysteria2"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:830
+#: htdocs/luci-static/resources/view/sfo/client.js:1267
+msgid "IP CIDR"
+msgstr "IP CIDR"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:608
+#: htdocs/luci-static/resources/view/sfo/client.js:1089
+msgid "IP version"
+msgstr "IP 版本"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:610
+#: htdocs/luci-static/resources/view/sfo/client.js:1090
+msgid "IPv4"
+msgstr "IPv4"
+
+#: htdocs/luci-static/resources/sfo.js:20
+msgid "IPv4 only"
+msgstr "仅 IPv4"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:611
+#: htdocs/luci-static/resources/view/sfo/client.js:1091
+msgid "IPv6"
+msgstr "IPv6"
+
+#: htdocs/luci-static/resources/sfo.js:21
+msgid "IPv6 only"
+msgstr "仅 IPv6"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:297
+msgid "IPv6 support"
+msgstr "IPv6 支持"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:506
+msgid "Idle session check interval"
+msgstr "空闲会话检查间隔"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:513
+msgid "Idle session check timeout"
+msgstr "空闲会话检查超时"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:553
+#: htdocs/luci-static/resources/view/sfo/node.js:847
+#: htdocs/luci-static/resources/view/sfo/server.js:456
+msgid "Idle timeout"
+msgstr "空闲超时"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:717
+msgid ""
+"If enabled, attempts to connect UDP connection to the destination instead of "
+"listen."
+msgstr "如果启用，尝试主动连接到目标的 UDP 而不是监听。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:711
+msgid ""
+"If enabled, for UDP proxy requests addressed to a domain, the original "
+"packet address will be sent in the response instead of the mapped domain."
+msgstr ""
+"如果启用，对于发送到域名的 UDP 代理请求，响应中将发送原始数据包地址而不是映射"
+"的域名。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:819
+msgid ""
+"If enabled, the client transport sends keepalive pings even with no active "
+"connections."
+msgstr "如果启用，客户端传输即使没有活动连接也会发送 keepalive ping。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:348
+msgid ""
+"If set, the requested domain name will be resolved to IP before routing."
+msgstr "如果设置，请求的域名将在路由前被解析为 IP 地址。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:804
+#: htdocs/luci-static/resources/view/sfo/server.js:425
+msgid ""
+"If the transport doesn't see any activity after a duration of this time (in "
+"seconds), it pings the client to check if the connection is still active."
+msgstr ""
+"如果传输在此时间段（单位：秒）后没有看到任何活动，它会向客户端发送 ping 请求"
+"以检查连接是否仍然活动。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1073
+msgid ""
+"If you have the root certificate, use this option instead of allowing "
+"insecure."
+msgstr "如果你拥有根证书，使用此选项而不是允许不安全连接。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:326
+msgid "Ignore client bandwidth"
+msgstr "忽略客户端带宽"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1285
+msgid "Import"
+msgstr "导入"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1232
+#: htdocs/luci-static/resources/view/sfo/node.js:1311
+#: htdocs/luci-static/resources/view/sfo/node.js:1313
+msgid "Import share links"
+msgstr "导入分享链接"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:336
+#: htdocs/luci-static/resources/view/sfo/server.js:860
+msgid "In seconds."
+msgstr "单位：秒。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:937
+msgid "In seconds. Disabled by default."
+msgstr "单位：秒。默认禁用。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:521
+msgid ""
+"In the check, at least the first <code>n</code> idle sessions are kept open."
+msgstr "在检查中，至少保持前 <code>n</code> 个空闲会话处于打开状态。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:514
+msgid ""
+"In the check, close sessions that have been idle for longer than this, in "
+"seconds."
+msgstr "在检查中，关闭空闲时间超过此值的会话（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:904
+msgid "Independent cache per server"
+msgstr "独立缓存"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:137
+msgid "Info"
+msgstr "信息"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1405
+msgid "Interface Control"
+msgstr "接口控制"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:560
+msgid "Interrupt existing connections"
+msgstr "中断现有连接"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:561
+msgid "Interrupt existing connections when the selected outbound has changed."
+msgstr "当选择的出站发生变化时中断现有连接。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:507
+msgid "Interval checking for idle sessions, in seconds."
+msgstr "空闲会话检查间隔（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:728
+#: htdocs/luci-static/resources/view/sfo/server.js:377
+msgid ""
+"Interval for sending heartbeat packets for keeping the connection alive (in "
+"seconds)."
+msgstr "发送心跳包以保持连接存活的时间间隔（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:665
+#: htdocs/luci-static/resources/view/sfo/client.js:1142
+msgid "Invert"
+msgstr "反转"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:666
+#: htdocs/luci-static/resources/view/sfo/client.js:1143
+msgid "Invert match result."
+msgstr "反转匹配结果"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:775
+msgid "Key path"
+msgstr "证书路径"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1419
+msgid "LAN IP Policy"
+msgstr "LAN IP 策略"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:409
+#: htdocs/luci-static/resources/view/sfo/client.js:585
+#: htdocs/luci-static/resources/view/sfo/client.js:937
+#: htdocs/luci-static/resources/view/sfo/client.js:1065
+#: htdocs/luci-static/resources/view/sfo/client.js:1324
+#: htdocs/luci-static/resources/view/sfo/node.js:422
+#: htdocs/luci-static/resources/view/sfo/server.js:160
+msgid "Label"
+msgstr "标签"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:743
+#: htdocs/luci-static/resources/view/sfo/server.js:392
+msgid ""
+"Legacy protocol support (VMess MD5 Authentication) is provided for "
+"compatibility purposes only, use of alterId > 1 is not recommended."
+msgstr ""
+"提供旧协议支持（VMess MD5 身份验证）仅出于兼容性目的，不建议使用 alterId > "
+"1。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:325
+msgid "Less compatibility and sometimes better performance."
+msgstr "有时性能更好。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:629
+msgid "Let's Encrypt"
+msgstr "Let's Encrypt"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:897
+msgid ""
+"List of IP (v4 or v6) addresses prefixes to be assigned to the interface."
+msgstr "分配给接口的 IP（v4 或 v6）地址前缀列表。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:132
+#: htdocs/luci-static/resources/view/sfo/client.js:161
+#: htdocs/luci-static/resources/view/sfo/client.js:497
+msgid "List of nodes to test."
+msgstr "要测试的节点列表。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1036
+#: htdocs/luci-static/resources/view/sfo/server.js:566
+msgid "List of supported application level protocols, in order of preference."
+msgstr "支持的应用层协议协商列表，按顺序排列。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1228
+msgid "List of text DNS record to respond as answers."
+msgstr "要响应的 DNS 记录列表。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1238
+msgid "List of text DNS record to respond as extra records."
+msgstr "要响应的附加 DNS 记录列表。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1233
+msgid "List of text DNS record to respond as name servers."
+msgstr "要响应的域名服务器（NS） DNS 记录列表。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:193
+msgid "Listen address"
+msgstr "监听地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1407
+msgid "Listen interfaces"
+msgstr "监听接口"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:198
+msgid "Listen port"
+msgstr "监听端口"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:174
+msgid "Loading"
+msgstr "加载中"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1335
+msgid "Local"
+msgstr "本地"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:896
+msgid "Local address"
+msgstr "本地地址"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:191
+msgid "Log file does not exist."
+msgstr "日志文件不存在。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:184
+msgid "Log is empty."
+msgstr "日志为空。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:930
+msgid "MTU"
+msgstr "MTU"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:150
+msgid "Main UDP node"
+msgstr "主 UDP 节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:122
+msgid "Main node"
+msgstr "主节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:662
+msgid "Make IP CIDR in rule set used to match the source IP."
+msgstr "使规则集中的 IP CIDR 用于匹配源 IP。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1135
+msgid "Make IP CIDR in rule sets match the source IP."
+msgstr "使规则集中的 IP CIDR 匹配源 IP。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1139
+msgid "Make IP CIDR in rule-sets accept empty query response."
+msgstr "使规则集中的 IP CIDR 接受空查询响应。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:905
+msgid ""
+"Make each DNS server's cache independent for special purposes. If enabled, "
+"will slightly degrade performance."
+msgstr "独立缓存每个 DNS 服务器的结果以供特殊用途。启用后会略微降低性能。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:331
+msgid "Masquerade"
+msgstr "伪装"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1268
+msgid ""
+"Match IP CIDR with query response. Current rule will be skipped if not match."
+msgstr "使用查询响应匹配 IP CIDR。如果不匹配，则跳过当前规则。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:831
+msgid "Match IP CIDR."
+msgstr "匹配 IP CIDR。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:811
+#: htdocs/luci-static/resources/view/sfo/client.js:1248
+msgid "Match domain suffix."
+msgstr "匹配域名后缀。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:815
+#: htdocs/luci-static/resources/view/sfo/client.js:1252
+msgid "Match domain using keyword."
+msgstr "使用关键词匹配域名。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:819
+#: htdocs/luci-static/resources/view/sfo/client.js:1256
+msgid "Match domain using regular expression."
+msgstr "使用正则表达式匹配域名。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:806
+#: htdocs/luci-static/resources/view/sfo/client.js:1243
+msgid "Match full domain."
+msgstr "匹配完整域名。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:854
+#: htdocs/luci-static/resources/view/sfo/client.js:1292
+msgid "Match port range. Format as START:/:END/START:END."
+msgstr "匹配端口范围。格式为 START:/:END/START:END。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:849
+#: htdocs/luci-static/resources/view/sfo/client.js:1287
+msgid "Match port."
+msgstr "匹配端口。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:835
+#: htdocs/luci-static/resources/view/sfo/client.js:1272
+msgid "Match private IP"
+msgstr "匹配私有 IP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1273
+msgid "Match private IP with query response."
+msgstr "使用查询响应匹配私有 IP。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:827
+#: htdocs/luci-static/resources/view/sfo/client.js:1264
+msgid "Match private source IP"
+msgstr "匹配私有源 IP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:859
+#: htdocs/luci-static/resources/view/sfo/client.js:1297
+msgid "Match process name."
+msgstr "匹配进程名。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:867
+#: htdocs/luci-static/resources/view/sfo/client.js:1305
+msgid "Match process path using regular expression."
+msgstr "使用正则表达式匹配进程路径。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:863
+#: htdocs/luci-static/resources/view/sfo/client.js:1301
+msgid "Match process path."
+msgstr "匹配进程路径。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1096
+msgid "Match query type."
+msgstr "匹配请求类型。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:647
+#: htdocs/luci-static/resources/view/sfo/client.js:1120
+msgid "Match rule set."
+msgstr "匹配规则集。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:823
+#: htdocs/luci-static/resources/view/sfo/client.js:1260
+msgid "Match source IP CIDR."
+msgstr "匹配源 IP CIDR。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:844
+#: htdocs/luci-static/resources/view/sfo/client.js:1282
+msgid "Match source port range. Format as START:/:END/START:END."
+msgstr "匹配源端口范围。格式为 START:/:END/START:END。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:839
+#: htdocs/luci-static/resources/view/sfo/client.js:1277
+msgid "Match source port."
+msgstr "匹配源端口。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:643
+#: htdocs/luci-static/resources/view/sfo/client.js:1116
+msgid "Match user name."
+msgstr "匹配用户名。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:579
+#: htdocs/luci-static/resources/view/sfo/server.js:261
+msgid "Max download speed"
+msgstr "最大下载速度"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:580
+#: htdocs/luci-static/resources/view/sfo/server.js:262
+msgid "Max download speed in Mbps."
+msgstr "最大下载速度（Mbps）。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:739
+msgid "Max time difference"
+msgstr "最大时间差"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:586
+#: htdocs/luci-static/resources/view/sfo/server.js:268
+msgid "Max upload speed"
+msgstr "最大上传速度"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:587
+#: htdocs/luci-static/resources/view/sfo/server.js:269
+msgid "Max upload speed in Mbps."
+msgstr "最大上传速度（Mbps）。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1056
+#: htdocs/luci-static/resources/view/sfo/server.js:578
+msgid "Maximum TLS version"
+msgstr "最大 TLS 版本"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:961
+#: htdocs/luci-static/resources/view/sfo/node.js:975
+msgid "Maximum connections"
+msgstr "最大连接数"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:973
+msgid ""
+"Maximum multiplexed streams in a connection before opening a new connection."
+"<br/>Conflict with <code>%s</code> and <code>%s</code>."
+msgstr ""
+"在打开新连接之前，连接中的最大多路复用流数量。与 <code>%s</code> 和 "
+"<code>%s</code> 冲突。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:972
+msgid "Maximum streams"
+msgstr "最大流数量"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:768
+#: htdocs/luci-static/resources/view/sfo/client.js:776
+#: htdocs/luci-static/resources/view/sfo/client.js:1202
+#: htdocs/luci-static/resources/view/sfo/client.js:1211
+#: htdocs/luci-static/resources/view/sfo/node.js:841
+#: htdocs/luci-static/resources/view/sfo/server.js:452
+msgid "Method"
+msgstr "方式"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1048
+#: htdocs/luci-static/resources/view/sfo/server.js:570
+msgid "Minimum TLS version"
+msgstr "最低 TLS 版本"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:520
+msgid "Minimum idle sessions"
+msgstr "最小空闲会话数"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:967
+msgid ""
+"Minimum multiplexed streams in a connection before opening a new connection."
+msgstr "在打开新连接之前，连接中的最小多路复用流数量。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:966
+#: htdocs/luci-static/resources/view/sfo/node.js:975
+msgid "Minimum streams"
+msgstr "最小流数量"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:310
+#: htdocs/luci-static/resources/view/sfo/server.js:183
+msgid "Mixed"
+msgstr "混合"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:321
+msgid "Mixed <code>system</code> TCP stack and <code>gVisor</code> UDP stack."
+msgstr "混合<code>系统</code> TCP 栈和 <code>gVisor</code> UDP 栈。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:595
+#: htdocs/luci-static/resources/view/sfo/client.js:1075
+msgid "Mode"
+msgstr "模式"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1164
+#: htdocs/luci-static/resources/view/sfo/server.js:850
+msgid "MultiPath TCP"
+msgstr "多路径 TCP（MPTCP）"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:944
+#: htdocs/luci-static/resources/view/sfo/server.js:500
+msgid "Multiplex"
+msgstr "多路复用"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:952
+msgid "Multiplex protocol."
+msgstr "多路复用协议。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:57
+#: htdocs/luci-static/resources/view/sfo/server.js:60
+msgid "NOT RUNNING"
+msgstr "未运行"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1395
+msgid "NOTE: Save current settings before updating subscriptions."
+msgstr "注意：更新订阅前先保存当前配置。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1232
+msgid "NS"
+msgstr "NS"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:711
+msgid "Native"
+msgstr "原生"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:181
+msgid "NaïveProxy"
+msgstr "NaïveProxy"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:637
+#: htdocs/luci-static/resources/view/sfo/client.js:1099
+#: htdocs/luci-static/resources/view/sfo/server.js:866
+msgid "Network"
+msgstr "网络"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:701
+msgid "New Reno"
+msgstr "New Reno"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:774
+#: htdocs/luci-static/resources/view/sfo/node.js:791
+#: htdocs/luci-static/resources/view/sfo/server.js:400
+#: htdocs/luci-static/resources/view/sfo/server.js:417
+msgid "No TCP transport, plain HTTP is merged into the HTTP transport."
+msgstr "无 TCP 传输层, 纯 HTTP 已合并到 HTTP 传输层。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:789
+#: htdocs/luci-static/resources/view/sfo/server.js:415
+msgid "No additional encryption support: It's basically duplicate encryption."
+msgstr "无额外加密支持：它基本上是重复加密。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1412
+msgid "No subscription available"
+msgstr "无可用订阅"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1437
+msgid "No subscription node"
+msgstr "无订阅节点"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1271
+msgid "No valid share link found."
+msgstr "找不到有效分享链接。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:419
+#: htdocs/luci-static/resources/view/sfo/node.js:396
+msgid "Node"
+msgstr "节点"
+
+#: root/usr/share/luci/menu.d/luci-app-sfo.json:22
+msgid "Node Settings"
+msgstr "节点设置"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1217
+msgid "Nodes"
+msgstr "节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:994
+#: htdocs/luci-static/resources/view/sfo/node.js:737
+#: htdocs/luci-static/resources/view/sfo/node.js:775
+#: htdocs/luci-static/resources/view/sfo/server.js:386
+#: htdocs/luci-static/resources/view/sfo/server.js:401
+msgid "None"
+msgstr "无"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:573
+#: htdocs/luci-static/resources/view/sfo/server.js:294
+msgid "Obfuscate password"
+msgstr "混淆密码"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:567
+#: htdocs/luci-static/resources/view/sfo/server.js:288
+msgid "Obfuscate type"
+msgstr "混淆类型"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1408
+msgid "Only process traffic from specific interfaces. Leave empty for all."
+msgstr "只处理来自指定接口的流量。留空表示全部。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:254
+msgid "Only proxy mainland China"
+msgstr "仅代理中国大陆"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:580
+#: htdocs/luci-static/resources/view/sfo/client.js:1060
+msgid "Other fields"
+msgstr "其他字段"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:460
+#: htdocs/luci-static/resources/view/sfo/client.js:678
+#: htdocs/luci-static/resources/view/sfo/client.js:1027
+#: htdocs/luci-static/resources/view/sfo/client.js:1375
+msgid "Outbound"
+msgstr "出站"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:420
+msgid "Outbound node"
+msgstr "出站节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:696
+msgid "Override address"
+msgstr "覆盖地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:352
+msgid "Override destination"
+msgstr "覆盖目标地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:703
+msgid "Override port"
+msgstr "覆盖端口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:353
+msgid "Override the connection destination address with the sniffed domain."
+msgstr "使用嗅探到的域名覆盖连接目标。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:697
+msgid "Override the connection destination address."
+msgstr "覆盖目标连接地址。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:704
+msgid "Override the connection destination port."
+msgstr "覆盖目标连接端口。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:843
+msgid "PUT"
+msgstr "PUT"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:886
+msgid "Packet encoding"
+msgstr "数据包编码"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:244
+msgid "Padding scheme"
+msgstr "填充方案"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:141
+msgid "Panic"
+msgstr "崩溃"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:464
+#: htdocs/luci-static/resources/view/sfo/server.js:210
+msgid "Password"
+msgstr "密码"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:967
+#: htdocs/luci-static/resources/view/sfo/client.js:1346
+#: htdocs/luci-static/resources/view/sfo/node.js:836
+#: htdocs/luci-static/resources/view/sfo/node.js:869
+#: htdocs/luci-static/resources/view/sfo/server.js:447
+#: htdocs/luci-static/resources/view/sfo/server.js:477
+msgid "Path"
+msgstr "路径"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:911
+msgid "Peer pubkic key"
+msgstr "对端公钥"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:329
+msgid ""
+"Performance may degrade slightly, so it is not recommended to enable on when "
+"it is not needed."
+msgstr "性能可能会略有下降，建议仅在需要时开启。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:936
+msgid "Persistent keepalive interval"
+msgstr "持久 keepalive 间隔"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:855
+#: htdocs/luci-static/resources/view/sfo/server.js:464
+msgid "Ping timeout"
+msgstr "Ping 超时"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:630
+msgid "Plugin"
+msgstr "插件"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:637
+msgid "Plugin opts"
+msgstr "插件参数"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:848
+#: htdocs/luci-static/resources/view/sfo/client.js:962
+#: htdocs/luci-static/resources/view/sfo/client.js:1286
+#: htdocs/luci-static/resources/view/sfo/node.js:453
+msgid "Port"
+msgstr "端口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:276
+msgid "Port %s alrealy exists!"
+msgstr "端口 %s 已存在！"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:582
+#: htdocs/luci-static/resources/view/sfo/client.js:1062
+msgid "Port fields"
+msgstr "端口字段"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:536
+msgid "Port hopping interval in seconds."
+msgstr "端口跳跃间隔（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:853
+#: htdocs/luci-static/resources/view/sfo/client.js:1291
+msgid "Port range"
+msgstr "端口范围"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:918
+msgid "Pre-shared key"
+msgstr "预共享密钥"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1150
+msgid "Predefined"
+msgstr "预定义"
+
+#: htdocs/luci-static/resources/sfo.js:18
+msgid "Prefer IPv4"
+msgstr "优先 IPv4"
+
+#: htdocs/luci-static/resources/sfo.js:19
+msgid "Prefer IPv6"
+msgstr "优先 IPv6"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:678
+#: htdocs/luci-static/resources/view/sfo/node.js:903
+msgid "Private key"
+msgstr "私钥"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:683
+msgid "Private key passphrase"
+msgstr "私钥指纹"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:583
+#: htdocs/luci-static/resources/view/sfo/client.js:1063
+msgid "Process fields"
+msgstr "进程字段"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:858
+#: htdocs/luci-static/resources/view/sfo/client.js:1296
+msgid "Process name"
+msgstr "进程名"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:862
+#: htdocs/luci-static/resources/view/sfo/client.js:1300
+msgid "Process path"
+msgstr "进程路径"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:866
+#: htdocs/luci-static/resources/view/sfo/client.js:1304
+msgid "Process path (regex)"
+msgstr "进程路径（正则表达式）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:615
+#: htdocs/luci-static/resources/view/sfo/client.js:1104
+#: htdocs/luci-static/resources/view/sfo/node.js:543
+#: htdocs/luci-static/resources/view/sfo/node.js:951
+#: htdocs/luci-static/resources/view/sfo/server.js:250
+msgid "Protocol"
+msgstr "协议"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:767
+msgid "Protocol parameter. Enable length block encryption."
+msgstr "协议参数。启用长度块加密。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:760
+msgid ""
+"Protocol parameter. Will waste traffic randomly if enabled (enabled by "
+"default in v2ray and cannot be disabled)."
+msgstr "协议参数。 如启用会随机浪费流量（在 v2ray 中默认启用并且无法禁用）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1482
+msgid "Proxy Domain List"
+msgstr "代理域名列表"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1437
+#: htdocs/luci-static/resources/view/sfo/client.js:1466
+msgid "Proxy IPv4 IP-s"
+msgstr "代理 IPv4 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1440
+#: htdocs/luci-static/resources/view/sfo/client.js:1469
+msgid "Proxy IPv6 IP-s"
+msgstr "代理 IPv6 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1443
+msgid "Proxy MAC-s"
+msgstr "代理 MAC 地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1424
+msgid "Proxy all except listed"
+msgstr "仅允许列表外"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1421
+msgid "Proxy filter mode"
+msgstr "代理过滤模式"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1423
+msgid "Proxy listed only"
+msgstr "仅允许列表内"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:284
+msgid "Proxy mode"
+msgstr "代理模式"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:497
+msgid "Proxy protocol"
+msgstr "代理协议"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:621
+#: htdocs/luci-static/resources/view/sfo/client.js:953
+#: htdocs/luci-static/resources/view/sfo/client.js:1109
+#: htdocs/luci-static/resources/view/sfo/node.js:712
+#: htdocs/luci-static/resources/view/sfo/node.js:779
+#: htdocs/luci-static/resources/view/sfo/server.js:405
+msgid "QUIC"
+msgstr "QUIC"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:699
+#: htdocs/luci-static/resources/view/sfo/server.js:355
+msgid "QUIC congestion control algorithm."
+msgstr "QUIC 拥塞控制算法。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:599
+#: htdocs/luci-static/resources/view/sfo/server.js:307
+msgid "QUIC connection receive window"
+msgstr "QUIC 连接窗口"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:314
+msgid "QUIC maximum concurrent bidirectional streams"
+msgstr "QUIC 最大双向并发流"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:593
+#: htdocs/luci-static/resources/view/sfo/server.js:300
+msgid "QUIC stream receive window"
+msgstr "QUIC 流接收窗口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1095
+msgid "Query type"
+msgstr "请求类型"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1215
+msgid "RCode"
+msgstr "RCode"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:622
+#: htdocs/luci-static/resources/view/sfo/client.js:1110
+msgid "RDP"
+msgstr "RDP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:917
+msgid "RDRC timeout"
+msgstr "RDRC 超时"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1142
+#: htdocs/luci-static/resources/view/sfo/server.js:709
+msgid "REALITY"
+msgstr "REALITY"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:714
+msgid "REALITY private key"
+msgstr "REALITY 私钥"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1147
+#: htdocs/luci-static/resources/view/sfo/server.js:730
+msgid "REALITY public key"
+msgstr "REALITY 公钥"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1153
+#: htdocs/luci-static/resources/view/sfo/server.js:734
+msgid "REALITY short ID"
+msgstr "REALITY 标识符"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:55
+#: htdocs/luci-static/resources/view/sfo/server.js:58
+msgid "RUNNING"
+msgstr "运行中"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:665
+msgid "Random version will be used if empty."
+msgstr "如留空，则使用随机版本。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:488
+msgid "Recursive outbound detected!"
+msgstr "检测到递归出站！"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1013
+msgid "Recursive resolver detected!"
+msgstr "检测到递归解析器！"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:285
+msgid "Redirect TCP"
+msgstr "Redirect TCP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:287
+msgid "Redirect TCP + TProxy UDP"
+msgstr "Redirect TCP + TProxy UDP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:289
+msgid "Redirect TCP + Tun UDP"
+msgstr "Redirect TCP + Tun UDP"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:219
+msgid "Refresh every %s seconds."
+msgstr "每 %s 秒刷新。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:659
+msgid "Region ID"
+msgstr "区域 ID"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:672
+#: htdocs/luci-static/resources/view/sfo/client.js:1149
+msgid "Reject"
+msgstr "拒绝"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1336
+msgid "Remote"
+msgstr "远程"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1434
+msgid "Remove %s nodes"
+msgstr "移除 %s 个节点"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1424
+msgid "Remove all nodes from subscriptions"
+msgstr "移除所有订阅节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1203
+msgid "Reply with REFUSED"
+msgstr "回复 REFUSED"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:769
+msgid "Reply with TCP RST / ICMP port unreachable"
+msgstr "回复 TCP RST / ICMP 端口不可达"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:925
+msgid "Reserved field bytes"
+msgstr "保留字段字节"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:673
+msgid "Resolve"
+msgstr "解析"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:780
+msgid "Resolve strategy"
+msgstr "解析策略"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:241
+msgid "Resources management"
+msgstr "资源管理"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:880
+msgid "Reuse address"
+msgstr "复用地址"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:881
+msgid "Reuse listener address."
+msgstr "复用监听地址。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:792
+#: htdocs/luci-static/resources/view/sfo/client.js:1187
+msgid "Rewrite TTL"
+msgstr "重写 TTL"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:793
+#: htdocs/luci-static/resources/view/sfo/client.js:1188
+msgid "Rewrite TTL in DNS responses."
+msgstr "在 DNS 响应中重写 TTL。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:670
+#: htdocs/luci-static/resources/view/sfo/client.js:1147
+msgid "Route"
+msgstr "路由"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:671
+#: htdocs/luci-static/resources/view/sfo/client.js:1148
+msgid "Route options"
+msgstr "路由选项"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:396
+msgid "Routing Nodes"
+msgstr "路由节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:567
+msgid "Routing Rules"
+msgstr "路由规则"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:120
+msgid "Routing Settings"
+msgstr "路由设置"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:251
+msgid "Routing mode"
+msgstr "路由模式"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:405
+msgid "Routing node"
+msgstr "路由节点"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:264
+msgid "Routing ports"
+msgstr "路由端口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:576
+msgid "Routing rule"
+msgstr "路由规则"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1311
+msgid "Rule Set"
+msgstr "规则集"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:646
+#: htdocs/luci-static/resources/view/sfo/client.js:1119
+#: htdocs/luci-static/resources/view/sfo/client.js:1320
+msgid "Rule set"
+msgstr "规则集"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:661
+#: htdocs/luci-static/resources/view/sfo/client.js:1134
+msgid "Rule set IP CIDR as source IP"
+msgstr "规则集 IP CIDR 作为源 IP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1353
+msgid "Rule set URL"
+msgstr "规则集 URL"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:623
+#: htdocs/luci-static/resources/view/sfo/client.js:1111
+#: htdocs/luci-static/resources/view/sfo/node.js:438
+msgid "SSH"
+msgstr "SSH"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:624
+#: htdocs/luci-static/resources/view/sfo/client.js:1112
+msgid "STUN"
+msgstr "STUN"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1177
+msgid "SUoT version"
+msgstr "SUoT 版本"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:632
+msgid "Safari / Apple Network API"
+msgstr "Safari / Apple Network API"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:569
+#: htdocs/luci-static/resources/view/sfo/server.js:290
+msgid "Salamander"
+msgstr "Salamander"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:152
+msgid "Same as main node"
+msgstr "保持与主节点一致"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:267
+#: htdocs/luci-static/resources/view/sfo/status.js:273
+msgid "Save"
+msgstr "保存"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1397
+msgid "Save current settings"
+msgstr "保存当前设置"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1394
+msgid "Save subscriptions settings"
+msgstr "保存订阅设置"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1155
+#: htdocs/luci-static/resources/view/sfo/server.js:156
+msgid "Server"
+msgstr "服务器"
+
+#: root/usr/share/luci/menu.d/luci-app-sfo.json:30
+msgid "Server Settings"
+msgstr "服务器设置"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:607
+msgid ""
+"Server name to use when choosing a certificate if the ClientHello's "
+"ServerName field is empty."
+msgstr "当 ClientHello 的 ServerName 字段为空时，选择证书所使用的服务器名称。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:151
+msgid "Server settings"
+msgstr "服务器设置"
+
+#: root/usr/share/luci/menu.d/luci-app-sfo.json:38
+msgid "Service Status"
+msgstr "服务状态"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1175
+msgid "Set domain strategy for this query."
+msgstr "为此查询设置域名策略。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:436
+msgid "ShadowTLS"
+msgstr "ShadowTLS"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:644
+msgid "ShadowTLS version"
+msgstr "ShadowTLS 版本"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:435
+#: htdocs/luci-static/resources/view/sfo/server.js:184
+msgid "Shadowsocks"
+msgstr "Shadowsocks"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:628
+msgid "Sniffed client type (QUIC client type or SSH client name)."
+msgstr "嗅探到的客户端类型（QUIC 客户端类型或 SSH 客户端名称）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:616
+#: htdocs/luci-static/resources/view/sfo/client.js:1105
+msgid ""
+"Sniffed protocol, see <a target=\"_blank\" href=\"https://sing-box.sagernet."
+"org/configuration/route/sniff/\">Sniff</a> for details."
+msgstr ""
+"嗅探协议，具体参见 <a target=\"_blank\" href=\"https://sing-box.sagernet.org/"
+"configuration/route/sniff/\">Sniff</a>。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:437
+#: htdocs/luci-static/resources/view/sfo/server.js:185
+msgid "Socks"
+msgstr "Socks"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:654
+msgid "Socks version"
+msgstr "Socks 版本"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:655
+msgid "Socks4"
+msgstr "Socks4"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:656
+msgid "Socks4A"
+msgstr "Socks4A"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:657
+msgid "Socks5"
+msgstr "Socks5"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:822
+#: htdocs/luci-static/resources/view/sfo/client.js:1259
+msgid "Source IP CIDR"
+msgstr "源 IP CIDR"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1342
+msgid "Source file"
+msgstr "源文件"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:838
+#: htdocs/luci-static/resources/view/sfo/client.js:1276
+msgid "Source port"
+msgstr "源端口"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:843
+#: htdocs/luci-static/resources/view/sfo/client.js:1281
+msgid "Source port range"
+msgstr "源端口范围"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:750
+msgid ""
+"Specifies DNS server tag to use instead of selecting through DNS routing."
+msgstr "指定使用的 DNS 服务器，而不是通过 DNS 规则选择。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:796
+#: htdocs/luci-static/resources/view/sfo/node.js:848
+msgid ""
+"Specifies the period of time (in seconds) after which a health check will be "
+"performed using a ping frame if no frames have been received on the "
+"connection.<br/>Please note that a ping response is considered a received "
+"frame, so if there is no other traffic on the connection, the health check "
+"will be executed every interval."
+msgstr ""
+"如果连接上没有收到任何帧，指定一段时间（单位：秒）后将使用 PING 帧执行健康检"
+"查。<br/>需要注意的是，PING 响应被视为已接收的帧，因此如果连接上没有其他流"
+"量，则健康检查将在每个间隔执行一次。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:422
+#: htdocs/luci-static/resources/view/sfo/server.js:457
+msgid ""
+"Specifies the time (in seconds) until idle clients should be closed with a "
+"GOAWAY frame. PING frames are not considered as activity."
+msgstr ""
+"指定闲置客户端应在多长时间（单位：秒）内使用 GOAWAY 帧关闭。PING 帧不被视为活"
+"动。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:800
+#: htdocs/luci-static/resources/view/sfo/node.js:856
+msgid ""
+"Specifies the timeout duration (in seconds) after sending a PING frame, "
+"within which a response must be received.<br/>If a response to the PING "
+"frame is not received within the specified timeout duration, the connection "
+"will be closed."
+msgstr ""
+"指定发送 PING 帧后，在指定的超时时间（单位：秒）内必须接收到响应。<br/>如果在"
+"指定的超时时间内没有收到 PING 帧的响应，则连接将关闭。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:265
+msgid ""
+"Specify target ports to be proxied. Multiple ports must be separated by "
+"commas."
+msgstr "指定需要被代理的目标端口。多个端口必须用逗号隔开。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:913
+msgid "Store RDRC"
+msgstr "存储 RDRC"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:914
+msgid ""
+"Store rejected DNS response cache.<br/>The check results of <code>Address "
+"filter DNS rule items</code> will be cached until expiration."
+msgstr ""
+"存储被拒绝的 DNS 响应缓存。<br/><code>地址过滤 DNS 规则</code> 的检查结果将被"
+"缓存直到过期。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:557
+#: htdocs/luci-static/resources/view/sfo/server.js:278
+msgid "String"
+msgstr "字符串"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1322
+msgid "Sub (%s)"
+msgstr "订阅（%s）"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1349
+msgid "Subscription URL-s"
+msgstr "订阅地址"
+
+msgid "Subscription URLs must be unique; changing the fragment does not create a new source."
+msgstr "订阅地址不能重复；修改片段名称不会创建新的订阅源。"
+
+msgid "valid HTTP or HTTPS URL"
+msgstr "有效的 HTTP 或 HTTPS 地址"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1333
+msgid "Subscriptions"
+msgstr "订阅"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1273
+msgid "Successfully imported %s nodes of total %s."
+msgstr "成功导入 %s 个节点，共 %s 个。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:86
+msgid "Successfully updated."
+msgstr "更新成功。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1233
+#: htdocs/luci-static/resources/view/sfo/node.js:1350
+msgid ""
+"Support Hysteria, Shadowsocks, Trojan, v2rayN (VMess), and XTLS (VLESS) "
+"online configuration delivery standard."
+msgstr ""
+"支持 Hysteria、Shadowsocks、Trojan、v2rayN（VMess）和 XTLS（VLESS）在线配置交"
+"付标准。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:180
+msgid ""
+"Support UDP, TCP, DoH, DoQ, DoT. TCP protocol will be used if not specified."
+msgstr "支持 UDP、TCP、DoH、DoQ、DoT。如未指定则使用 TCP 协议。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:313
+msgid "System"
+msgstr "系统"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:383
+#: htdocs/luci-static/resources/view/sfo/client.js:435
+#: htdocs/luci-static/resources/view/sfo/client.js:757
+#: htdocs/luci-static/resources/view/sfo/client.js:888
+#: htdocs/luci-static/resources/view/sfo/client.js:996
+#: htdocs/luci-static/resources/view/sfo/client.js:1162
+msgid "System DNS"
+msgstr "系统 DNS"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:638
+#: htdocs/luci-static/resources/view/sfo/client.js:949
+#: htdocs/luci-static/resources/view/sfo/client.js:1100
+#: htdocs/luci-static/resources/view/sfo/server.js:867
+msgid "TCP"
+msgstr "TCP"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1161
+#: htdocs/luci-static/resources/view/sfo/server.js:845
+msgid "TCP fast open"
+msgstr "TCP 快速打开"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:307
+msgid "TCP/IP stack"
+msgstr "TCP/IP 协议栈"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:308
+msgid "TCP/IP stack."
+msgstr "TCP/IP 协议栈。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:625
+#: htdocs/luci-static/resources/view/sfo/client.js:950
+#: htdocs/luci-static/resources/view/sfo/client.js:1113
+#: htdocs/luci-static/resources/view/sfo/node.js:1003
+#: htdocs/luci-static/resources/view/sfo/server.js:532
+msgid "TLS"
+msgstr "TLS"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1035
+#: htdocs/luci-static/resources/view/sfo/server.js:565
+msgid "TLS ALPN"
+msgstr "TLS ALPN"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:980
+#: htdocs/luci-static/resources/view/sfo/node.js:1030
+#: htdocs/luci-static/resources/view/sfo/server.js:560
+msgid "TLS SNI"
+msgstr "TLS SNI"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:735
+msgid "TLS fragment"
+msgstr "TLS 分片"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:787
+#: htdocs/luci-static/resources/view/sfo/server.js:413
+msgid "TLS is not enforced. If TLS is not configured, plain HTTP 1.1 is used."
+msgstr "不强制执行 TLS。如未配置 TLS，将使用纯 HTTP 1.1。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:729
+#: htdocs/luci-static/resources/view/sfo/client.js:737
+msgid "TLS record fragment"
+msgstr "TLS 记录分片"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:989
+msgid ""
+"Tag of a another server to resolve the domain name in the address. Required "
+"if address contains domain."
+msgstr ""
+"用于解析本 DNS 服务器的域名的另一个 DNS 服务器的标签。如果服务器地址包括域名"
+"则必须。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1028
+msgid "Tag of an outbound for connecting to the dns server."
+msgstr "用于连接到 DNS 服务器的出站标签。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1376
+msgid "Tag of the outbound to download rule set."
+msgstr "用于下载规则集的出站标签。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1156
+msgid "Tag of the target dns server."
+msgstr "目标 DNS 服务器标签。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:679
+msgid "Tag of the target outbound."
+msgstr "目标出站标签。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:327
+msgid ""
+"Tell the client to use the BBR flow control algorithm instead of Hysteria CC."
+msgstr "让客户端使用 BBR 流控算法。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:187
+#: htdocs/luci-static/resources/view/sfo/client.js:222
+msgid "Tencent Public DNS (119.29.29.29)"
+msgstr "腾讯公共 DNS（119.29.29.29）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:510
+msgid "Test URL"
+msgstr "测试 URL"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:138
+#: htdocs/luci-static/resources/view/sfo/client.js:167
+#: htdocs/luci-static/resources/view/sfo/client.js:530
+msgid "Test interval"
+msgstr "测试间隔"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:538
+msgid "Test interval must be less or equal than idle timeout."
+msgstr "测试间隔时间必须小于或等于空闲超时时间。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:144
+#: htdocs/luci-static/resources/view/sfo/client.js:173
+#: htdocs/luci-static/resources/view/sfo/client.js:546
+msgid "Test tolerance"
+msgstr "测试容差"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:628
+msgid "The ACME CA provider to use."
+msgstr "使用的 ACME CA 颁发机构。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:878
+msgid "The DNS strategy for resolving the domain name in the address."
+msgstr "解析域名的默认策略。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:600
+#: htdocs/luci-static/resources/view/sfo/server.js:308
+msgid "The QUIC connection-level flow control window for receiving data."
+msgstr "用于接收数据的 QUIC 连接级流控制窗口。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:594
+#: htdocs/luci-static/resources/view/sfo/server.js:301
+msgid "The QUIC stream-level flow control window for receiving data."
+msgstr "用于接收数据的 QUIC 流级流控制窗口。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:511
+msgid "The URL to test."
+msgstr "用于测试的 URL。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:958
+msgid "The address of the dns server."
+msgstr "DNS 服务器的地址。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:679
+msgid ""
+"The alternate port to use for the ACME HTTP challenge; if non-empty, this "
+"port will be used instead of 80 to spin up a listener for the HTTP challenge."
+msgstr ""
+"用于 ACME HTTP 质询的备用端口；如果非空，将使用此端口而不是 80 来启动 HTTP 质"
+"询的侦听器。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:685
+msgid ""
+"The alternate port to use for the ACME TLS-ALPN challenge; the system must "
+"forward 443 to this port for challenge to succeed."
+msgstr ""
+"用于 ACME TLS-ALPN 质询的备用端口； 系统必须将 443 转发到此端口以使质询成功。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:596
+msgid ""
+"The default rule uses the following matching logic:<br/><code>(domain || "
+"domain_suffix || domain_keyword || domain_regex || ip_cidr || "
+"ip_is_private)</code> &&<br/><code>(port || port_range)</code> &&<br/"
+"><code>(source_ip_cidr || source_ip_is_private)</code> &&<br/"
+"><code>(source_port || source_port_range)</code> &&<br/><code>other fields</"
+"code>.<br/>Additionally, included rule sets can be considered merged rather "
+"than as a single rule sub-item."
+msgstr ""
+"默认规则使用以下匹配逻辑：<br/><code>(domain || domain_suffix || "
+"domain_keyword || domain_regex || ip_cidr || ip_is_private)</code> &&<br/"
+"><code>(port || port_range)</code> &&<br/><code>(source_ip_cidr || "
+"source_ip_is_private)</code> &&<br/><code>(source_port || "
+"source_port_range)</code> &&<br/><code>其他字段</code>。此外，包含的所有规则"
+"集会被合并而不是独立生效。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1076
+msgid ""
+"The default rule uses the following matching logic:<br/><code>(domain || "
+"domain_suffix || domain_keyword || domain_regex)</code> &&<br/><code>(port "
+"|| port_range)</code> &&<br/><code>(source_ip_cidr || source_ip_is_private)</"
+"code> &&<br/><code>(source_port || source_port_range)</code> &&<br/"
+"><code>other fields</code>.<br/>Additionally, included rule sets can be "
+"considered merged rather than as a single rule sub-item."
+msgstr ""
+"默认规则使用以下匹配逻辑：<br/><code>(domain || domain_suffix || "
+"domain_keyword || domain_regex)</code> &&<br/><code>(port || port_range)</"
+"code> &&<br/><code>(source_ip_cidr || source_ip_is_private)</code> &&<br/"
+"><code>(source_port || source_port_range)</code> &&<br/><code>其他字段</"
+"code>。此外，包含的所有规则集会被合并而不是独立生效。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:218
+msgid ""
+"The dns server for resolving China domains. Support UDP, TCP, DoH, DoQ, DoT."
+msgstr "用于解析国内域名的 DNS 服务器。支持 UDP、TCP、DoH、DoQ、DoT。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:447
+#: htdocs/luci-static/resources/view/sfo/client.js:1021
+msgid "The domain strategy for resolving the domain name in the address."
+msgstr "用于解析本 DNS 服务器的域名的策略。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1065
+#: htdocs/luci-static/resources/view/sfo/server.js:587
+msgid ""
+"The elliptic curves that will be used in an ECDHE handshake, in preference "
+"order. If empty, the default will be used."
+msgstr "将在 ECDHE 握手中使用的椭圆曲线，按优先顺序排列。留空使用默认值。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:613
+msgid ""
+"The email address to use when creating or selecting an existing ACME server "
+"account."
+msgstr "创建或选择现有 ACME 服务器帐户时使用的电子邮件地址。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:743
+msgid ""
+"The fallback value in milliseconds used when TLS segmentation cannot "
+"automatically determine the wait time."
+msgstr "当 TLS 分段无法自动确定等待时间时使用的回退值（单位：毫秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:554
+msgid "The idle timeout in seconds."
+msgstr "空闲超时时间（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1057
+#: htdocs/luci-static/resources/view/sfo/server.js:579
+msgid "The maximum TLS version that is acceptable."
+msgstr "可接受的最高 TLS 版本。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:315
+msgid ""
+"The maximum number of QUIC concurrent bidirectional streams that a peer is "
+"allowed to open."
+msgstr "允许对等点打开的 QUIC 并发双向流的最大数量。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:740
+msgid "The maximum time difference between the server and the client."
+msgstr "服务器和客户端之间的最大时间差。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1049
+#: htdocs/luci-static/resources/view/sfo/server.js:571
+msgid "The minimum TLS version that is acceptable."
+msgstr "可接受的最低 TLS 版本。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:102
+#: htdocs/luci-static/resources/view/sfo/server.js:130
+msgid "The modern ImmortalWrt proxy platform for ARM64/AMD64."
+msgstr "为 ARM64/AMD64 设计的现代 ImmortalWrt 代理平台。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:454
+#: htdocs/luci-static/resources/view/sfo/server.js:875
+msgid "The network interface to bind to."
+msgstr "绑定到的网络接口。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:968
+msgid "The path of the DNS server."
+msgstr "DNS 服务器的路径。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1099
+msgid ""
+"The path to the ECH config, in PEM format. If empty, load from DNS will be "
+"attempted."
+msgstr "PEM 格式的 ECH 配置路径。如果为空，将尝试从 DNS 加载。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1078
+msgid "The path to the server certificate, in PEM format."
+msgstr "服务端证书路径，需要 PEM 格式。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:199
+msgid "The port must be unique."
+msgstr "必须是唯一端口。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:963
+msgid "The port of the DNS server."
+msgstr "DNS 服务器的端口。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1216
+msgid "The response code."
+msgstr "响应代码。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:776
+msgid "The server private key, in PEM format."
+msgstr "服务端私钥，需要 PEM 格式。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:757
+msgid "The server public key, in PEM format."
+msgstr "服务端公钥，需要 PEM 格式。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:461
+msgid ""
+"The tag of the upstream outbound.<br/>Other dial fields will be ignored when "
+"enabled."
+msgstr "上游出站的标签。<br/>启用时，其他拨号字段将被忽略。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:139
+#: htdocs/luci-static/resources/view/sfo/client.js:168
+#: htdocs/luci-static/resources/view/sfo/client.js:531
+msgid "The test interval in seconds."
+msgstr "测试间隔时间（单位：秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:145
+#: htdocs/luci-static/resources/view/sfo/client.js:174
+#: htdocs/luci-static/resources/view/sfo/client.js:547
+msgid "The test tolerance in milliseconds."
+msgstr "测试容差时间（单位：毫秒）。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:807
+#: htdocs/luci-static/resources/view/sfo/server.js:465
+msgid ""
+"The timeout (in seconds) that after performing a keepalive check, the client "
+"will wait for activity. If no activity is detected, the connection will be "
+"closed."
+msgstr ""
+"经过一段时间（单位：秒）之后，客户端将执行 keepalive 检查并等待活动。如果没有"
+"检测到任何活动，则会关闭连接。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1043
+#: htdocs/luci-static/resources/view/sfo/node.js:1385
+msgid ""
+"This is <strong>DANGEROUS</strong>, your traffic is almost like "
+"<strong>PLAIN TEXT</strong>! Use at your own risk!"
+msgstr ""
+"这是危险行为，您的流量将几乎等同于<strong>明文</strong>！使用风险自负！"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:717
+msgid ""
+"This is the TUIC port of the UDP over TCP protocol, designed to provide a "
+"QUIC stream based UDP relay mode that TUIC does not provide."
+msgstr ""
+"这是 TUIC 的 UDP over TCP 协议移植， 旨在提供 TUIC 不提供的基于 QUIC 流的 "
+"UDP 中继模式。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:188
+#: htdocs/luci-static/resources/view/sfo/client.js:223
+msgid "ThreatBook Public DNS (117.50.10.10)"
+msgstr "微步在线公共 DNS（117.50.10.10）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:723
+msgid ""
+"Timeout for UDP connections.<br/>Setting a larger value than the UDP timeout "
+"in inbounds will have no effect."
+msgstr "UDP 连接的超时时间。<br/>设置比入站的 UDP 超时更大的值将无效。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:918
+msgid ""
+"Timeout of rejected DNS response cache in seconds. <code>604800 (7d)</code> "
+"is used by default."
+msgstr ""
+"被拒绝的 DNS 响应缓存超时时间（单位：秒）。默认为 <code>604800（7 天）</"
+"code>。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:491
+msgid ""
+"To be compatible with Xray-core, set this to <code>Sec-WebSocket-Protocol</"
+"code>."
+msgstr ""
+"要与 Xray-core 兼容，请将其设置为 <code>Sec-WebSocket-Protocol</code>。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:292
+msgid ""
+"To enable Tun support, you need to install <code>ip-full</code> and "
+"<code>kmod-tun</code>"
+msgstr ""
+"要启用 Tun 支持，您需要安装 <code>ip-full</code> 和 <code>kmod-tun</code>。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:135
+msgid "Trace"
+msgstr "跟踪"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:773
+#: htdocs/luci-static/resources/view/sfo/server.js:399
+msgid "Transport"
+msgstr "传输层"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:439
+#: htdocs/luci-static/resources/view/sfo/server.js:186
+msgid "Trojan"
+msgstr "Trojan"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:441
+#: htdocs/luci-static/resources/view/sfo/server.js:188
+msgid "Tuic"
+msgstr "Tuic"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:290
+msgid "Tun TCP/UDP"
+msgstr "Tun TCP/UDP"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:947
+#: htdocs/luci-static/resources/view/sfo/client.js:1334
+#: htdocs/luci-static/resources/view/sfo/node.js:427
+#: htdocs/luci-static/resources/view/sfo/server.js:175
+msgid "Type"
+msgstr "类型"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:639
+#: htdocs/luci-static/resources/view/sfo/client.js:948
+#: htdocs/luci-static/resources/view/sfo/client.js:1101
+#: htdocs/luci-static/resources/view/sfo/server.js:868
+msgid "UDP"
+msgstr "UDP"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1167
+#: htdocs/luci-static/resources/view/sfo/server.js:854
+msgid "UDP Fragment"
+msgstr "UDP 分片"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:335
+#: htdocs/luci-static/resources/view/sfo/server.js:859
+msgid "UDP NAT expiration time"
+msgstr "UDP NAT 过期时间"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1171
+msgid "UDP over TCP"
+msgstr "UDP over TCP"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:716
+msgid "UDP over stream"
+msgstr "UDP over stream"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:709
+msgid "UDP packet relay mode."
+msgstr "UDP 包中继模式。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:708
+msgid "UDP relay mode"
+msgstr "UDP 中继模式"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:722
+msgid "UDP timeout"
+msgstr "UDP 超时"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:124
+#: htdocs/luci-static/resources/view/sfo/client.js:153
+#: htdocs/luci-static/resources/view/sfo/client.js:421
+msgid "URLTest"
+msgstr "URLTest"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:131
+#: htdocs/luci-static/resources/view/sfo/client.js:160
+#: htdocs/luci-static/resources/view/sfo/client.js:496
+msgid "URLTest nodes"
+msgstr "URLTest 节点"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:690
+#: htdocs/luci-static/resources/view/sfo/server.js:346
+msgid "UUID"
+msgstr "UUID"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:98
+msgid "Unknown error."
+msgstr "未知错误。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:195
+msgid "Unknown error: %s"
+msgstr "未知错误：%s"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1135
+msgid "Unsupported fingerprint!"
+msgstr "不支持的指纹！"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1409
+msgid "Update %s subscriptions"
+msgstr "更新 %s 个订阅"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:89
+msgid "Update failed."
+msgstr "更新失败。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1392
+msgid "Update interval"
+msgstr "更新间隔"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1393
+msgid "Update interval of rule set."
+msgstr "规则集更新间隔。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1404
+msgid "Update nodes from subscriptions"
+msgstr "从订阅更新节点"
+
+msgid "Update this subscription"
+msgstr "更新此订阅"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1346
+msgid "Update subscriptions via proxy."
+msgstr "使用代理更新订阅。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1339
+msgid "Update time"
+msgstr "更新时间"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1345
+msgid "Update via proxy"
+msgstr "使用代理更新"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1104
+msgid "Upload ECH config"
+msgstr "上传 ECH 配置"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:995
+#: htdocs/luci-static/resources/view/sfo/server.js:523
+msgid "Upload bandwidth"
+msgstr "上传带宽"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:996
+#: htdocs/luci-static/resources/view/sfo/server.js:524
+msgid "Upload bandwidth in Mbps."
+msgstr "上传带宽（单位：Mbps）。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1085
+#: htdocs/luci-static/resources/view/sfo/server.js:767
+msgid "Upload certificate"
+msgstr "上传证书"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:786
+msgid "Upload key"
+msgstr "上传密钥"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1088
+#: htdocs/luci-static/resources/view/sfo/node.js:1107
+#: htdocs/luci-static/resources/view/sfo/server.js:770
+#: htdocs/luci-static/resources/view/sfo/server.js:789
+msgid "Upload..."
+msgstr "上传..."
+
+#: htdocs/luci-static/resources/view/sfo/server.js:596
+msgid "Use ACME TLS certificate issuer."
+msgstr "使用 ACME TLS 证书颁发机构。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1031
+#: htdocs/luci-static/resources/view/sfo/server.js:561
+msgid ""
+"Used to verify the hostname on the returned certificates unless insecure is "
+"given."
+msgstr "用于验证返回证书上的主机名。如允许不安全连接，此配置无效。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:981
+msgid "Used to verify the hostname on the returned certificates."
+msgstr "用于验证返回证书上的主机名。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:642
+#: htdocs/luci-static/resources/view/sfo/client.js:1115
+msgid "User"
+msgstr "用户"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1379
+msgid "User-Agent"
+msgstr "用户代理"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:458
+#: htdocs/luci-static/resources/view/sfo/server.js:203
+msgid "Username"
+msgstr "用户名"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:444
+#: htdocs/luci-static/resources/view/sfo/server.js:189
+msgid "VLESS"
+msgstr "VLESS"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:445
+#: htdocs/luci-static/resources/view/sfo/server.js:190
+msgid "VMess"
+msgstr "VMess"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:181
+#: htdocs/luci-static/resources/view/sfo/client.js:219
+msgid "WAN DNS (read from interface)"
+msgstr "WAN DNS（从接口获取）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1464
+msgid "WAN IP Policy"
+msgstr "WAN IP 策略"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:138
+msgid "Warn"
+msgstr "警告"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:780
+#: htdocs/luci-static/resources/view/sfo/server.js:406
+msgid "WebSocket"
+msgstr "WebSocket"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1370
+msgid "Whitelist mode"
+msgstr "白名单模式"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:443
+msgid "WireGuard"
+msgstr "WireGuard"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:912
+msgid "WireGuard peer public key."
+msgstr "WireGuard 对端公钥。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:919
+msgid "WireGuard pre-shared key."
+msgstr "WireGuard 预共享密钥。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:904
+msgid "WireGuard requires base64-encoded private keys."
+msgstr "WireGuard 要求 base64 编码的私钥。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:498
+msgid "Write proxy protocol in the connection header."
+msgstr "在连接头中写入代理协议。"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:889
+#: htdocs/luci-static/resources/view/sfo/node.js:1392
+msgid "Xudp (Xray-core)"
+msgstr "Xudp (Xray-core)"
+
+#: htdocs/luci-static/resources/sfo.js:259
+msgid "Your %s was successfully uploaded. Size: %sB."
+msgstr "您的 %s 已成功上传。大小：%sB。"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:630
+msgid "ZeroSSL"
+msgstr "ZeroSSL"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1090
+#: htdocs/luci-static/resources/view/sfo/server.js:772
+msgid "certificate"
+msgstr "证书"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:716
+msgid "connect UDP connections"
+msgstr "主动连接 UDP"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1050
+#: htdocs/luci-static/resources/view/sfo/node.js:1058
+#: htdocs/luci-static/resources/view/sfo/server.js:572
+#: htdocs/luci-static/resources/view/sfo/server.js:580
+msgid "default"
+msgstr "默认"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:53
+msgid "failed"
+msgstr "失败"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:776
+#: htdocs/luci-static/resources/view/sfo/server.js:402
+msgid "gRPC"
+msgstr "gRPC"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:818
+msgid "gRPC permit without stream"
+msgstr "gRPC 允许无活动连接"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:813
+#: htdocs/luci-static/resources/view/sfo/server.js:430
+msgid "gRPC service name"
+msgstr "gRPC 服务名称"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:311
+msgid "gVisor"
+msgstr "gVisor"
+
+#: htdocs/luci-static/resources/sfo.js:306
+#: htdocs/luci-static/resources/sfo.js:326
+#: htdocs/luci-static/resources/view/sfo/client.js:195
+#: htdocs/luci-static/resources/view/sfo/client.js:230
+#: htdocs/luci-static/resources/view/sfo/client.js:504
+#: htdocs/luci-static/resources/view/sfo/client.js:1357
+#: htdocs/luci-static/resources/view/sfo/node.js:488
+#: htdocs/luci-static/resources/view/sfo/node.js:1131
+#: htdocs/luci-static/resources/view/sfo/server.js:235
+msgid "non-empty value"
+msgstr "非空值"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:631
+#: htdocs/luci-static/resources/view/sfo/node.js:887
+#: htdocs/luci-static/resources/view/sfo/node.js:1390
+msgid "none"
+msgstr "无"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:888
+#: htdocs/luci-static/resources/view/sfo/node.js:1391
+msgid "packet addr (v2ray-core v5+)"
+msgstr "packet addr (v2ray-core v5+)"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:50
+msgid "passed"
+msgstr "通过"
+
+#: htdocs/luci-static/resources/view/sfo/server.js:791
+msgid "private key"
+msgstr "私钥"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:631
+msgid "quic-go / uquic chrome"
+msgstr "quic-go / uquic chrome"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:285
+msgid "sing-box client"
+msgstr "sing-box 客户端"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:288
+msgid "sing-box server"
+msgstr "sing-box 服务端"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1113
+msgid "uTLS fingerprint"
+msgstr "uTLS 指纹"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:1114
+msgid ""
+"uTLS is a fork of \"crypto/tls\", which provides ClientHello fingerprinting "
+"resistance."
+msgstr ""
+"uTLS 是 \"crypto/tls\" 的一个分支，拥有抵抗 ClientHello 指纹识别的能力。"
+
+#: htdocs/luci-static/resources/view/sfo/status.js:59
+msgid "unchecked"
+msgstr "未检查"
+
+#: htdocs/luci-static/resources/sfo.js:237
+#: htdocs/luci-static/resources/view/sfo/node.js:1302
+msgid "unique UCI identifier"
+msgstr "独立 UCI 标识"
+
+#: htdocs/luci-static/resources/sfo.js:317
+msgid "unique value"
+msgstr "独立值"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:500
+#: htdocs/luci-static/resources/view/sfo/node.js:645
+#: htdocs/luci-static/resources/view/sfo/node.js:1178
+msgid "v1"
+msgstr "v1"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:501
+#: htdocs/luci-static/resources/view/sfo/node.js:646
+#: htdocs/luci-static/resources/view/sfo/node.js:1179
+msgid "v2"
+msgstr "v2"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:647
+msgid "v3"
+msgstr "v3"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:207
+#: htdocs/luci-static/resources/view/sfo/client.js:211
+#: htdocs/luci-static/resources/view/sfo/client.js:241
+#: htdocs/luci-static/resources/view/sfo/client.js:245
+msgid "valid DNS server address"
+msgstr "有效 DNS 服务器地址"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:518
+#: htdocs/luci-static/resources/view/sfo/client.js:521
+#: htdocs/luci-static/resources/view/sfo/client.js:1362
+#: htdocs/luci-static/resources/view/sfo/client.js:1365
+#: htdocs/luci-static/resources/view/sfo/node.js:1356
+#: htdocs/luci-static/resources/view/sfo/node.js:1359
+msgid "valid URL"
+msgstr "有效网址"
+
+#: htdocs/luci-static/resources/sfo.js:271
+msgid "valid base64 key with %d characters"
+msgstr "包含 %d 个字符的有效 base64 密钥"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:1507
+#: htdocs/luci-static/resources/view/sfo/client.js:1539
+msgid "valid hostname"
+msgstr "有效主机名"
+
+#: htdocs/luci-static/resources/sfo.js:297
+msgid "valid port range (port1:port2)"
+msgstr "有效端口范围（port1:port2）"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:274
+msgid "valid port value"
+msgstr "有效端口值"
+
+#: htdocs/luci-static/resources/sfo.js:328
+msgid "valid uuid"
+msgstr "有效 uuid"
+
+msgid "SFO observability"
+msgstr "SFO 观测"
+
+msgid "Observability"
+msgstr "观测"
+
+msgid "API and Dashboard"
+msgstr "API 与 Dashboard"
+
+msgid "API and Dashboard settings"
+msgstr "API 与 Dashboard 设置"
+
+msgid "API and official Dashboard"
+msgstr "API 与官方 Dashboard"
+
+msgid "Enable native API"
+msgstr "启用原生 API"
+
+msgid "Client API port"
+msgstr "客户端 API 端口"
+
+msgid "Server API port"
+msgstr "服务端 API 端口"
+
+msgid "Enable official Dashboard"
+msgstr "启用官方 Dashboard"
+
+msgid "Dashboard resources"
+msgstr "Dashboard 资源"
+
+msgid "API TLS certificate path"
+msgstr "API TLS 证书路径"
+
+msgid "API TLS private key path"
+msgstr "API TLS 私钥路径"
+
+msgid "Additional allowed origins"
+msgstr "额外允许的来源"
+
+msgid "Dashboard access secret"
+msgstr "Dashboard 访问密钥"
+
+msgid "Show secret"
+msgstr "显示密钥"
+
+msgid "API secret"
+msgstr "API 密钥"
+
+msgid "Open official Dashboard"
+msgstr "打开官方 Dashboard"
+
+msgid "Core"
+msgstr "核心"
+
+msgid "Required"
+msgstr "要求版本"
+
+msgid "Instance"
+msgstr "实例"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Outbound groups"
+msgstr "出站组"
+
+msgid "Configuration sources"
+msgstr "配置来源"
+
+msgid "Migration review"
+msgstr "迁移复核"
+
+msgid "Domain diagnostics"
+msgstr "域名诊断"
+
+msgid "Domain or URL"
+msgstr "域名或 URL"
+
+msgid "Start diagnosis"
+msgstr "开始诊断"
+
+msgid "Export result"
+msgstr "导出结果"
+
+msgid "Diagnostics"
+msgstr "诊断"
+
+msgid "Live logs"
+msgstr "实时日志"
+
+msgid "Pause display"
+msgstr "暂停显示"
+
+msgid "Resume display"
+msgstr "恢复显示"
+
+msgid "Filter logs"
+msgstr "筛选日志"
+
+msgid "Filter connections"
+msgstr "筛选连接"
+
+msgid "Filter domain, source, rule or outbound"
+msgstr "筛选域名、来源、规则或出站"
+
+msgid "Close connection"
+msgstr "关闭连接"
+
+msgid "Inspect"
+msgstr "查看详情"
+
+msgid "Test latency"
+msgstr "测试延迟"
+
+msgid "Untested"
+msgstr "未测试"
+
+msgid "Local list capped at 5000 connections"
+msgstr "本地列表最多保留 5000 条连接"
+
+msgid "Waiting for runtime metrics…"
+msgstr "等待运行指标…"
+
+msgid "Cannot load API client"
+msgstr "无法加载 API 客户端"
+
+msgid "Select the client instance for domain diagnostics."
+msgstr "请选择客户端实例进行域名诊断。"
+
+msgid "Core/API version is outside the supported pairing."
+msgstr "核心或 API 版本不在支持的配套范围内。"
+
+msgid "The paired core must be running with API enabled. Check API settings and the SFO startup log."
+msgstr "需要运行配套核心并启用 API。请检查 API 设置和 SFO 启动日志。"
+
+msgid "Client and server API ports must differ."
+msgstr "客户端与服务端 API 端口不能相同。"
+
+msgid "Enter an HTTP(S) origin without a path."
+msgstr "请输入不含路径的 HTTP(S) 来源。"
+
+msgid "Dashboard is listening on router loopback. Configure a LAN address to open it from this browser."
+msgstr "Dashboard 当前监听路由器回环地址。设置 LAN 地址后，才能从此浏览器直接打开。"
+
+msgid "LuCI uses an authenticated same-origin relay. The official Dashboard connects to the core API using its own secret. Applying these settings restarts the service."
+msgstr "LuCI 通过已鉴权的同源转发访问 API，官方 Dashboard 则使用密钥直接连接核心 API。应用这些设置会重启服务。"
+
+msgid "Empty uses the LAN IPv4 address. Use router loopback only when the standalone Dashboard is not needed."
+msgstr "留空使用 LAN IPv4 地址。不需要独立 Dashboard 时，可使用路由器回环地址。"
+
+msgid "Install the paired sfo-dashboard package using the system package manager. Static resources include the official fonts; no Node.js runtime is needed."
+msgstr "请通过系统软件包管理安装配套的 sfo-dashboard 包。静态资源保留官方字体，不需要 Node.js 运行环境。"
+
+msgid "Only needed for a Dashboard hosted on another origin. Use complete http:// or https:// origins."
+msgstr "仅在 Dashboard 位于其他来源时需要设置。请填写完整的 http:// 或 https:// 来源。"
+
+msgid "Paste this into the official Dashboard connection settings. This secret grants core control access."
+msgstr "将此密钥填入官方 Dashboard 的连接设置。持有该密钥可控制核心。"
+
+msgid "The latest 3000 received entries are kept locally; at most 1000 are displayed. API logs can include debug messages while the file log level remains warn."
+msgstr "本地保留最近收到的 3000 条日志，最多显示 1000 条。即使文件日志级别为 warn，API 日志仍可能包含 debug 消息。"
+
+msgid "Tests run from the router and the explicit proxy. LAN transparent interception needs traffic from the LAN device. Cancel stops subsequent stages; the active stage has a short timeout."
+msgstr "测试分别从路由器和显式代理发起。验证 LAN 透明代理需要由 LAN 设备发起流量。取消会停止后续阶段，当前阶段有较短的超时限制。"
+
+msgid "Disable Chrome QUIC handshake"
+msgstr "禁用 Chrome QUIC 握手模拟"
+
+msgid "Enable for Hysteria2 servers with Ed25519 certificates or to retain the older handshake behavior."
+msgstr "Hysteria2 服务端使用 Ed25519 证书，或需要保留旧握手行为时启用。"
+
+msgid "Hysteria2 BBR profile"
+msgstr "Hysteria2 BBR 参数方案"
+
+msgid "Maximum hop interval (seconds)"
+msgstr "最大端口跳跃间隔（秒）"
+
+msgid "Minimum obfuscation packet size"
+msgstr "最小混淆包大小"
+
+msgid "Maximum obfuscation packet size"
+msgstr "最大混淆包大小"
+
+msgid "TLS handshake timeout (seconds)"
+msgstr "TLS 握手超时（秒）"
+
+msgid "Cloudflare DoH"
+msgstr "Cloudflare DoH"
+
+msgid "AliDNS DoH"
+msgstr "阿里云 DoH"
+
+msgid "STUN server"
+msgstr "STUN 服务器"
+
+msgid "Checking…"
+msgstr "正在检查…"
+
+msgid "Start the paired core with API enabled first."
+msgstr "请先启动配套核心并启用 API。"
+
+msgid "No valid STUN response received."
+msgstr "未收到有效的 STUN 响应。"
+
+msgid "Timed out"
+msgstr "已超时"
+
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "Send STUN through the current UDP/default outbound and require a binding response. This does not test LAN interception or every UDP application."
+msgstr "通过当前 UDP／默认出站发送 STUN 请求，收到绑定响应才算通过。这不验证 LAN 透明代理或所有 UDP 应用。"
+
+msgid "Cancelling after the current stage…"
+msgstr "将在当前阶段结束后取消…"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connecting"
+msgstr "连接中"
+
+msgid "Connecting to the core…"
+msgstr "正在连接核心…"
+
+msgid "Connection details"
+msgstr "连接详情"
+
+msgid "Connections"
+msgstr "连接"
+
+msgid "Core DNS · HTTPS"
+msgstr "核心 DNS · HTTPS"
+
+msgid "Core DNS · IPv4"
+msgstr "核心 DNS · IPv4"
+
+msgid "Core DNS · IPv6"
+msgstr "核心 DNS · IPv6"
+
+msgid "Core configuration"
+msgstr "核心配置"
+
+msgid "Core memory usage"
+msgstr "核心内存用量"
+
+msgid "Current transfer rate"
+msgstr "当前传输速率"
+
+msgid "Destination"
+msgstr "目标"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Diagnosis finished"
+msgstr "诊断结束"
+
+msgid "Diagnosis progress"
+msgstr "诊断进度"
+
+msgid "Dismiss"
+msgstr "关闭"
+
+msgid "Display paused; new messages are still received."
+msgstr "已暂停显示，仍在接收新日志。"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Enter a domain or URL to inspect DNS, HTTP connectivity and routing."
+msgstr "输入域名或网址，检查 DNS、HTTP 连通性和路由。"
+
+msgid "Groups"
+msgstr "分组"
+
+msgid "Inbound / outbound"
+msgstr "入站／出站"
+
+msgid "Live display"
+msgstr "实时显示"
+
+msgid "Log level"
+msgstr "日志级别"
+
+msgid "Logs"
+msgstr "日志"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "Next"
+msgstr "下一页"
+
+msgid "No active connections. New connections will appear here automatically."
+msgstr "当前没有活动连接。新连接将自动显示在这里。"
+
+msgid "No connections match this filter."
+msgstr "没有符合筛选条件的连接。"
+
+msgid "No log messages match the current filters."
+msgstr "没有符合当前筛选条件的日志。"
+
+msgid "No outbound groups. A configuration using a single node may not create groups."
+msgstr "当前没有出站组。使用单个节点的配置可能不会创建出站组。"
+
+msgid "Not running"
+msgstr "未运行"
+
+msgid "Observability pages"
+msgstr "观测页面"
+
+msgid "Operation completed."
+msgstr "操作已完成。"
+
+msgid "Page"
+msgstr "页码"
+
+msgid "Previous"
+msgstr "上一页"
+
+msgid "Proxy HTTP connection"
+msgstr "代理 HTTP 连接"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Router HTTP connection"
+msgstr "路由器 HTTP 连接"
+
+msgid "Routing configuration"
+msgstr "路由配置"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Running…"
+msgstr "运行中…"
+
+msgid "Select"
+msgstr "选择"
+
+msgid "Selected"
+msgstr "已选择"
+
+msgid "Source"
+msgstr "来源"
+
+msgid "System DNS · HTTPS"
+msgstr "系统 DNS · HTTPS"
+
+msgid "System DNS · IPv4"
+msgstr "系统 DNS · IPv4"
+
+msgid "System DNS · IPv6"
+msgstr "系统 DNS · IPv6"
+
+msgid "System environment"
+msgstr "系统环境"
+
+msgid "Upload"
+msgstr "上传"
+
+msgid "Waiting for connections…"
+msgstr "正在等待连接…"
+
+msgid "Waiting for log messages…"
+msgstr "正在等待日志…"
+
+msgid "connections"
+msgstr "条连接"
+
+msgid "A profile name is required."
+msgstr "请输入配置名称。"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Add profile"
+msgstr "添加配置"
+
+msgid "Copy as local profile"
+msgstr "复制为本地配置"
+
+msgid "Delete profile"
+msgstr "删除配置"
+
+msgid "Edit profile"
+msgstr "编辑配置"
+
+msgid "Every 24 hours"
+msgstr "每 24 小时"
+
+msgid "Every 6 hours"
+msgstr "每 6 小时"
+
+msgid "Import a native profile first."
+msgstr "请先导入一份原生配置。"
+
+msgid "Local configuration"
+msgstr "本地配置"
+
+msgid "Manage complete sing-box configurations. SFO owns traffic interception, DNS ingress and the management API. Importing or updating a profile does not switch the running service."
+msgstr "管理完整的 sing-box 配置。SFO 负责流量接管、DNS 入口和管理 API。导入或更新配置不会切换正在运行的服务。"
+
+msgid "Manage native profiles"
+msgstr "管理原生配置"
+
+msgid "Manual updates"
+msgstr "手动更新"
+
+msgid "Maximum configuration size is 2 MiB"
+msgstr "配置文件最大为 2 MiB"
+
+msgid "Native configuration"
+msgstr "原生配置"
+
+msgid "Native profile"
+msgstr "原生配置"
+
+msgid "Native profiles"
+msgstr "原生配置"
+
+msgid "No native profiles. Add a subscription or import a JSON file."
+msgstr "暂无原生配置。请添加订阅或导入 JSON 文件。"
+
+msgid "Nodes / Groups"
+msgstr "节点／选择组"
+
+msgid "Profile updated. Apply it explicitly to restart the service."
+msgstr "配置已更新。需要手动应用，才会重启服务使用新配置。"
+
+msgid "Remote subscription"
+msgstr "远程订阅"
+
+msgid "Restore previous version"
+msgstr "恢复上一版"
+
+msgid "Saving checks the adapted configuration. Remote updates preserve your local interception settings."
+msgstr "保存时检查适配后的配置。订阅更新会保留本地接管设置。"
+
+msgid "Select a profile"
+msgstr "选择配置"
+
+msgid "Subscription URL"
+msgstr "订阅地址"
+
+msgid "Switch to native mode and restart SFO with this profile? Local interception and access controls are retained."
+msgstr "切换到原生模式并使用此配置重启 SFO？本地接管和访问控制设置会保留。"
+
+msgid "This is the original configuration, including credentials. Subscription inbounds are replaced when applied."
+msgstr "这是包含凭据的原始配置。应用时会替换订阅自带的入站。"
+
+msgid "This tag is not in the selected profile."
+msgstr "当前配置中没有此标记。"
+
+msgid "Updated"
+msgstr "更新时间"
+
+msgid "Use profile"
+msgstr "启用配置"
+
+msgid "Use profile default"
+msgstr "使用配置原值"
+
+msgid "Validate"
+msgstr "校验"
+
+msgid "Validate and save"
+msgstr "校验并保存"
+
+msgid "View"
+msgstr "查看"
+
+msgid "Use profile default (%s)"
+msgstr "使用配置原值（%s）"
+
+msgid "Not specified"
+msgstr "未指定"
+
+msgid "Select a profile first"
+msgstr "请先选择配置"
+
+msgid "Select the complete configuration to use. Manage subscriptions and imported files on the Native profiles page."
+msgstr "选择要使用的完整配置。订阅和导入文件可在“原生配置”页面管理。"
+
+msgid "Used for connections not matched by a routing rule. The value in parentheses comes from the selected profile; if no final outbound is specified, its first outbound is used. Explicit routing rules still take precedence."
+msgstr "用于未匹配路由规则的连接。括号内显示所选配置的默认出站；配置未指定默认出站时，使用第一个出站。明确匹配的路由规则仍优先生效。"
+
+msgid "Resolves domain names used by outbound connections, including proxy server addresses. The value in parentheses is the profile resolver tag, not the default DNS server for LAN queries. Individual outbounds may specify their own resolver. Not specified means no profile-wide resolver is configured."
+msgstr "用于解析出站连接使用的域名，包括代理服务器地址。括号内是配置中的解析器标记，不是局域网 DNS 查询的默认服务器。各出站可以指定自己的解析器。“未指定”表示配置没有统一设置默认解析器。"
+
+msgid "Controls UDP mappings in the core, not the router firewall NAT. Endpoint independent reuses one mapping for all destinations; address dependent separates destinations by IP; address and port dependent separates them by IP and port. The default is endpoint independent."
+msgstr "控制核心内部的 UDP 映射，不修改路由器防火墙 NAT。端点独立：访问不同目标时复用映射；地址相关：按目标 IP 分别建立映射；地址和端口相关：按目标 IP 和端口分别建立映射。默认为端点独立。"
+
+msgid "Controls which replies the core accepts for a UDP mapping. Endpoint independent accepts any remote endpoint; address dependent accepts IPs already contacted; address and port dependent accepts only IP and port pairs already contacted. This does not enable UDP support on a proxy node."
+msgstr "控制核心为 UDP 映射接收哪些回包。端点独立：接受任意远端；地址相关：只接受已发送过数据的远端 IP；地址和端口相关：只接受已发送过数据的远端 IP 与端口组合。此选项不能让不支持 UDP 的代理节点获得 UDP 能力。"
+
+msgid "Maximum UDP NAT sessions maintained by the core. When full, the least recently used session is closed. Empty or 0 lets sing-box choose a limit based on system memory; this does not change the router connection-tracking limit."
+msgstr "核心维护的 UDP NAT 会话数量上限。达到上限时关闭最久未使用的会话。留空或填写 0 时由 sing-box 根据系统内存自动选择；不修改路由器的连接跟踪数量上限。"
+
+msgid "Idle time in seconds before a UDP NAT session expires. Empty uses the core default of 300 seconds. This is not a connection-test timeout."
+msgstr "UDP NAT 会话空闲多久后回收，单位为秒。留空使用核心默认值 300 秒。这不是连接检查的超时时间。"
+
+msgid "UDP NAT mapping"
+msgstr "UDP NAT 映射方式"
+
+msgid "UDP NAT filtering"
+msgstr "UDP NAT 过滤方式"
+
+msgid "Maximum UDP sessions"
+msgstr "UDP 会话数上限"
+
+msgid "Endpoint independent"
+msgstr "端点独立"
+
+msgid "Address dependent"
+msgstr "地址相关"
+
+msgid "Address and port dependent"
+msgstr "地址和端口相关"
+
+msgid "No entries."
+msgstr "暂无条目。"
+
+msgid "Added"
+msgstr "新增"
+
+msgid "Removed"
+msgstr "移除"
+
+msgid "Removed sub (%s)"
+msgstr "已移除的订阅（%s）"
+
+msgid "Changed"
+msgstr "修改"
+
+msgid "Order"
+msgstr "顺序"
+
+msgid "Match conditions"
+msgstr "匹配条件"
+
+msgid "Target / options"
+msgstr "目标／选项"
+
+msgid "Selected · matches startup configuration"
+msgstr "已选用 · 与启动配置一致"
+
+msgid "Selected · pending configuration differs or runtime is unavailable"
+msgstr "已选用 · 待应用配置有差异或核心未运行"
+
+msgid "Not selected; viewing this profile does not activate it."
+msgstr "未选用；查看此配置不会启用它。"
+
+msgid "Configuration version"
+msgstr "配置版本"
+
+msgid "Original configuration"
+msgstr "原始配置"
+
+msgid "Pending configuration"
+msgstr "待应用配置"
+
+msgid "Current core startup configuration"
+msgstr "当前核心启动配置"
+
+msgid "Profile details"
+msgstr "配置详情"
+
+msgid "Item"
+msgstr "项目"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Proxy nodes"
+msgstr "代理节点"
+
+msgid "Configured default"
+msgstr "配置默认选择"
+
+msgid "Members"
+msgstr "成员"
+
+msgid "Automatic selection"
+msgstr "自动选择"
+
+msgid "Group defaults shown here are configuration values. Live choices and latency are available in Observability or Dashboard."
+msgstr "这里显示的是配置中的默认选择。实际选择和延迟可在观测页或 Dashboard 查看。"
+
+msgid "Other outbounds"
+msgstr "其他出站"
+
+msgid "Rules are listed in configuration order. Non-terminal actions may continue to later rules. Remote rule-set contents are not expanded here."
+msgstr "规则按配置顺序展示。非终止动作可以继续匹配后续规则。此处不展开远程规则集的内部内容。"
+
+msgid "Rule sets"
+msgstr "规则集"
+
+msgid "Tag"
+msgstr "标记"
+
+msgid "Download outbound / HTTP client"
+msgstr "下载出站／HTTP 客户端"
+
+msgid "DNS servers"
+msgstr "DNS 服务器"
+
+msgid "DNS rules"
+msgstr "DNS 规则"
+
+msgid "These read-only views redact credentials and URL paths. Use View/Edit or Download from the profile actions when you need the original file."
+msgstr "只读视图会隐藏凭据和 URL 路径。需要完整原文件时，请在配置操作中选择查看、编辑或下载。"
+
+msgid "Configuration text"
+msgstr "配置文本"
+
+msgid "Original → pending changes"
+msgstr "原始配置 → 待应用配置的差异"
+
+msgid "Field"
+msgstr "字段"
+
+msgid "Change"
+msgstr "变更"
+
+msgid "Original"
+msgstr "原始值"
+
+msgid "Pending"
+msgstr "待应用值"
+
+msgid "Pending → current startup changes"
+msgstr "待应用配置 → 当前启动配置的差异"
+
+msgid "Current startup"
+msgstr "当前启动值"
+
+msgid "This is the current core startup snapshot, which may belong to another profile. It does not show live selector changes."
+msgstr "这是当前核心的启动配置快照，可能来自另一份配置，不包含运行中切换选择组的变化。"
+
+msgid "Generated from this profile and saved local settings; not a live configuration or a connectivity test. Unsaved client form changes are not included."
+msgstr "根据此配置和已保存的本地设置生成，不代表正在运行或已经通过连通性测试，不包含客户端页面中尚未保存的修改。"
+
+msgid "Downloaded or imported content, before SFO adaptation."
+msgstr "下载或导入的原始内容，尚未经过 SFO 适配。"
+
+msgid "Nodes & groups"
+msgstr "节点与选择组"
+
+msgid "Routing rules"
+msgstr "路由规则"
+
+msgid "Configuration & changes"
+msgstr "配置与差异"
+
+msgid "Loading profile details…"
+msgstr "正在加载配置详情…"
+
+msgid "Refresh details"
+msgstr "刷新详情"
+
+msgid "Selected · changes pending"
+msgstr "已选用 · 有变更待应用"
+
+msgid "Selected · runtime unavailable"
+msgstr "已选用 · 核心未运行"
+
+msgid "Configuration details"
+msgstr "配置详情"
+
+msgid "View selected profile details"
+msgstr "查看所选配置详情"
+
+msgid "Opens the selected profile in a new tab without saving or applying this form. Details use saved local settings; unsaved changes are not included."
+msgstr "在新标签页打开所选配置，不会保存或应用此表单。详情使用已保存的本地设置，不包含未保存的修改。"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Tailscale auth key"
+msgstr "Tailscale 认证密钥"
+
+msgid "Tailscale hostname"
+msgstr "Tailscale 主机名"
+
+msgid "Tailscale control URL"
+msgstr "Tailscale 控制服务器"
+
+msgid "Tailscale exit node"
+msgstr "Tailscale 退出节点"
+
+msgid "Tailscale state directory"
+msgstr "Tailscale 状态目录"
+
+msgid "Taildrop directory"
+msgstr "Taildrop 接收目录"
+
+msgid "Tailscale interface name"
+msgstr "Tailscale 接口名称"
+
+msgid "Ephemeral Tailscale device"
+msgstr "临时 Tailscale 设备"
+
+msgid "Accept tailnet routes"
+msgstr "接受 Tailnet 路由"
+
+msgid "Allow LAN access with exit node"
+msgstr "使用退出节点时允许局域网直连"
+
+msgid "Advertise as exit node"
+msgstr "通告为退出节点"
+
+msgid "Create Tailscale system interface"
+msgstr "创建 Tailscale 系统接口"
+
+msgid "Enable Tailscale SSH"
+msgstr "启用 Tailscale SSH"
+
+msgid "Disable SSH PTY"
+msgstr "禁用 SSH 终端分配"
+
+msgid "Disable SSH SFTP"
+msgstr "禁用 SSH SFTP"
+
+msgid "Disable SSH forwarding"
+msgstr "禁用 SSH 转发"
+
+msgid "Advertised tailnet subnets"
+msgstr "通告的 Tailnet 子网"
+
+msgid "Advertised Tailscale tags"
+msgstr "通告的 Tailscale 标签"
+
+msgid "Relay static endpoints"
+msgstr "中继静态端点"
+
+msgid "Tailscale UDP port"
+msgstr "Tailscale UDP 端口"
+
+msgid "Tailscale relay port"
+msgstr "Tailscale 中继端口"
+
+msgid "Tailscale interface MTU"
+msgstr "Tailscale 接口 MTU"
+
+msgid "Tailscale UDP idle timeout"
+msgstr "Tailscale UDP 空闲超时"
+
+msgid "Selector group"
+msgstr "手动选择组"
+
+msgid "Automatic selection group"
+msgstr "自动选择组"
+
+msgid "Group members"
+msgstr "组成员"
+
+msgid "Default group member"
+msgstr "默认组成员"
+
+msgid "First member"
+msgstr "第一个成员"
+
+msgid "Default must be a group member."
+msgstr "默认节点必须属于该组。"
+
+msgid "Test interval (seconds)"
+msgstr "测试间隔（秒）"
+
+msgid "Tolerance (milliseconds)"
+msgstr "容差（毫秒）"
+
+msgid "Idle timeout (seconds)"
+msgstr "空闲超时（秒）"
+
+msgid "Interrupt existing connections on switch"
+msgstr "切换时中断现有连接"
+
+msgid "Use an HTTPS URL."
+msgstr "请使用 HTTPS 地址。"
+
+msgid "Use an absolute directory path."
+msgstr "请使用绝对目录路径。"
+
+msgid "Optional for first login. Without a key, obtain the login URL from core logs or the Dashboard Tailscale tools. Existing state is reused."
+msgstr "首次登录可选填密钥。未填写时可从核心日志或 Dashboard 的 Tailscale 工具中取得登录链接。已有状态会复用。"
+
+msgid "Name advertised to the tailnet. Empty uses the system hostname."
+msgstr "向 Tailnet 通告的设备名。留空使用系统主机名。"
+
+msgid "Empty uses the official coordination server. Set an HTTPS URL for another compatible control server."
+msgstr "留空使用官方协调服务器。使用其他兼容控制服务器时填写 HTTPS 地址。"
+
+msgid "Name or IP of the exit node. Without an exit node this endpoint provides tailnet access, not a general Internet proxy."
+msgstr "退出节点的名称或 IP。未指定退出节点时，此端点用于访问 Tailnet，不能作为通用互联网代理。"
+
+msgid "Empty uses a private persistent directory per node under /etc/sfo/tailscale/. Keep it to preserve device identity across restarts."
+msgstr "留空时在 /etc/sfo/tailscale/ 下为每个节点使用独立的私有持久目录。保留该目录可在重启后沿用设备身份。"
+
+msgid "Empty uses a Taildrop subdirectory of this node’s state directory. Received files consume router storage; choose external storage for large files."
+msgstr "留空使用该节点状态目录下的 Taildrop 子目录。接收文件会占用路由器存储，大文件建议使用外部存储。"
+
+msgid "Optional name for the system TUN interface. Avoid names already used by SFO or other services."
+msgstr "系统 TUN 接口名称，可选填。请避免与 SFO 或其他服务的接口重名。"
+
+msgid "Register a temporary device rather than a permanent tailnet member."
+msgstr "注册为临时设备，而非持久 Tailnet 成员。"
+
+msgid "Accept subnet routes advertised by other tailnet devices."
+msgstr "接受其他 Tailnet 设备通告的子网路由。"
+
+msgid "Allow locally accessible subnets to bypass the exit node. Availability also depends on advertised routes."
+msgstr "允许本地可达子网绕过退出节点。实际可达性还取决于通告的路由。"
+
+msgid "Offer this device as an exit node. Approval and access policy are managed in the Tailscale administration console."
+msgstr "将本设备通告为退出节点。批准和访问策略在 Tailscale 管理控制台配置。"
+
+msgid "Create an additional system TUN interface. This is separate from SFO traffic interception and requires kmod-tun."
+msgstr "创建额外的系统 TUN 接口，与 SFO 流量接管接口不同，需要 kmod-tun。"
+
+msgid "Serve SSH on tailnet port 22 using local system accounts and Tailscale SSH access policies."
+msgstr "在 Tailnet 的 22 端口提供 SSH，使用本地系统账户和 Tailscale SSH 访问策略。"
+
+msgid "Refuse terminal allocation for Tailscale SSH."
+msgstr "拒绝为 Tailscale SSH 分配终端。"
+
+msgid "Refuse SFTP over Tailscale SSH."
+msgstr "拒绝通过 Tailscale SSH 使用 SFTP。"
+
+msgid "Refuse TCP, Unix-socket and agent forwarding over Tailscale SSH."
+msgstr "拒绝通过 Tailscale SSH 进行 TCP、Unix 套接字和代理转发。"
+
+msgid "Empty or 0 selects an automatic peer-to-peer UDP port."
+msgstr "留空或填 0 时自动选择对等连接 UDP 端口。"
+
+msgid "Optional UDP port for peer relay connections. Leave empty to retain the default."
+msgstr "对等中继连接使用的 UDP 端口，可选填。留空保留默认行为。"
+
+msgid "Empty uses the Tailscale default MTU."
+msgstr "留空使用 Tailscale 默认 MTU。"
+
+msgid "Seconds. Empty uses 300 seconds."
+msgstr "单位为秒。留空使用 300 秒。"
+
+msgid "Select nodes and groups directly from the node library in routing rules. Existing routing-node overrides remain editable."
+msgstr "路由规则可直接选择节点库中的节点和组。已有路由节点的覆盖设置仍可编辑。"
+
+msgid "Supports sing-box JSON nodes and groups, SIP008, and proxy share-link subscriptions. DNS and routing rules are not imported."
+msgstr "支持 sing-box JSON 节点与组、SIP008 和代理分享链接订阅。不导入 DNS 与路由规则。"
+
+msgid "No members"
+msgstr "暂无成员"
+
+msgid "Missing node (%s)"
+msgstr "节点不存在（%s）"
+
+msgid "Not in this group (%s)"
+msgstr "不属于本组（%s）"
+
+msgid "Node / group details"
+msgstr "节点 / 组详情"
+
+msgid "%s members"
+msgstr "%s 个成员"
+
+msgid "Default: %s"
+msgstr "默认：%s"
+
+msgid "Automatic latency selection"
+msgstr "自动按延迟选择"
+
+msgid "Exit node: %s"
+msgstr "出口节点：%s"
+
+msgid "Tailnet access"
+msgstr "访问 Tailnet"
+
+msgid "Direct connection"
+msgstr "直接连接"
+
+msgid "Select existing nodes or groups. Nested groups are supported; self references and dependency cycles are not allowed."
+msgstr "选择已有节点或组。支持嵌套组，但不允许引用自身或循环依赖。"
+
+msgid "HTTP URL requested through each member to compare latency."
+msgstr "通过各成员请求此 HTTP 地址，以比较延迟。"
+
+msgid "Interval between automatic latency checks. Empty uses the core default."
+msgstr "自动检查延迟的间隔。留空使用核心默认值。"
+
+msgid "Latency difference tolerated before switching to a faster member. Empty uses the core default."
+msgstr "切换到更快成员前允许的延迟差值。留空使用核心默认值。"
+
+msgid "Pause periodic checks after the group is idle. Empty uses the core default."
+msgstr "组空闲达到此时间后暂停定期检查。留空使用核心默认值。"
+
+msgid "When enabled, switching members interrupts existing connections as well as affecting new connections."
+msgstr "启用后，切换成员也会中断已有连接。"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Core default"
+msgstr "核心默认值"
+
+msgid "Connection state"
+msgstr "连接状态"
+
+msgid "Connection sorting"
+msgstr "连接排序"
+
+msgid "Active"
+msgstr "活动"
+
+msgid "Closed"
+msgstr "已关闭"
+
+msgid "Newest first"
+msgstr "最新优先"
+
+msgid "Uploaded bytes"
+msgstr "上传总量"
+
+msgid "Downloaded bytes"
+msgstr "下载总量"
+
+msgid "Close all connections"
+msgstr "关闭全部连接"
+
+msgid "This closes all connections in the selected core instance, including those hidden by filters."
+msgstr "将关闭所选核心实例的全部连接，包括被筛选条件隐藏的连接。"
+
+msgid "STUN / NAT test"
+msgstr "STUN / NAT 检测"
+
+msgid "Network quality"
+msgstr "网络质量"
+
+msgid "Server / URL"
+msgstr "服务器 / URL"
+
+msgid "Start"
+msgstr "开始"
+
+msgid "External address"
+msgstr "外部地址"
+
+msgid "NAT mapping"
+msgstr "NAT 映射"
+
+msgid "NAT filtering"
+msgstr "NAT 过滤"
+
+msgid "Server does not support NAT classification"
+msgstr "服务器不支持 NAT 分类"
+
+msgid "Elapsed"
+msgstr "已用时间"
+
+msgid "Idle latency"
+msgstr "空闲延迟"
+
+msgid "Download capacity"
+msgstr "下载容量"
+
+msgid "Upload capacity"
+msgstr "上传容量"
+
+msgid "Download responsiveness"
+msgstr "下载负载响应能力"
+
+msgid "Upload responsiveness"
+msgstr "上传负载响应能力"
+
+msgid "Test ended without a final result."
+msgstr "测试结束，但未收到最终结果。"
+
+msgid "Completed"
+msgstr "已完成"
+
+msgid "Waiting for Tailscale status…"
+msgstr "正在等待 Tailscale 状态…"
+
+msgid "No running Tailscale endpoints."
+msgstr "没有运行中的 Tailscale 端点。"
+
+msgid "Log in to Tailscale"
+msgstr "登录 Tailscale"
+
+msgid "Online"
+msgstr "在线"
+
+msgid "Offline"
+msgstr "离线"
+
+msgid "Relay"
+msgstr "中继"
+
+msgid "Probe UDP connectivity, external address and NAT behavior through the selected outbound. NAT classification requires server support."
+msgstr "通过所选出站检测 UDP 连通性、外部地址和 NAT 行为。NAT 分类需要服务器支持。"
+
+msgid "This test generates download and upload traffic for up to 20 seconds. Start it only when you want to measure capacity and responsiveness under load."
+msgstr "此测试会产生下载和上传流量，测试时长最多 20 秒。需要测量容量及负载下的响应能力时再启动。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Observability settings"
+msgstr "观测设置"
+
+msgid "Allow LAN Dashboard connections"
+msgstr "允许局域网 Dashboard 连接"
+
+msgid "Local monitoring uses an internal API automatically. Applying connection settings restarts SFO."
+msgstr "本地观测自动使用内部 API。应用连接设置会重启 SFO。"
+
+msgid "Off: only this router can access the core API. On: trusted browsers on your LAN can connect directly."
+msgstr "关闭时仅允许路由器自身访问核心 API。开启后，局域网内受信任的浏览器可以直接连接。"
+
+msgid "LAN listen address"
+msgstr "局域网监听地址"
+
+msgid "Leave empty to use the LAN IPv4 address. This does not open WAN firewall access."
+msgstr "留空使用 LAN 的 IPv4 地址。此选项不会开放 WAN 防火墙访问。"
+
+msgid "Allowed Dashboard origins"
+msgstr "允许的 Dashboard 来源"
+
+msgid "Enter trusted Dashboard origins, for example https://sing-box-dashboard.sagernet.org. Browser HTTPS and local-network permissions still apply."
+msgstr "填写受信任的 Dashboard 来源，例如 https://sing-box-dashboard.sagernet.org。仍需满足浏览器的 HTTPS 和本地网络访问权限要求。"
+
+msgid "Connection secret"
+msgstr "连接密钥"
+
+msgid "Advanced connection settings"
+msgstr "高级连接设置"
+
+msgid "Provide both TLS certificate and private key, or leave both empty."
+msgstr "请同时填写 TLS 证书和私钥，或将两项均留空。"
+
+msgid "Excluded rule sets"
+msgstr "排除的规则集"
+
+msgid "Also require that none of these rule sets match. Combined with the other conditions using AND."
+msgstr "同时要求这些规则集均不匹配，与其他条件按 AND 组合。"
+
+msgid "Search groups or members"
+msgstr "搜索组或成员"
+
+msgid "Expand all"
+msgstr "全部展开"
+
+msgid "Collapse all"
+msgstr "全部折叠"
+
+msgid "No matching groups or members."
+msgstr "没有匹配的组或成员。"
+
+msgid "Manual selection"
+msgstr "手动选择"
+
+msgid "Testing…"
+msgstr "测试中…"
+
+msgid "Switching…"
+msgstr "切换中…"
+
+msgid "Latency test requested. Results update automatically."
+msgstr "已请求延迟测试，结果将自动更新。"
+
+msgid "Selection updated."
+msgstr "已更新选择。"
+
+msgid "Creation method"
+msgstr "创建方式"
+
+msgid "Configure directly"
+msgstr "直接配置"
+
+msgid "Reference an existing node"
+msgstr "引用已有节点"
+
+msgid "Base node"
+msgstr "基础节点"
+
+msgid "Inherited configuration"
+msgstr "继承的配置"
+
+msgid "Inherit server, authentication, TLS and transport settings. Local overrides are kept separately."
+msgstr "继承服务器、认证、TLS 和传输设置。本地覆盖项单独保存。"
+
+msgid "Protocol-specific fields follow the base node. Edit that node to change them; this entry only overrides how it is reached."
+msgstr "协议参数跟随基础节点更新。如需修改这些参数，请编辑基础节点；此处只覆盖连接方式。"
+
+msgid "Upstream outbound"
+msgstr "上游出站"
+
+msgid "Connect to this proxy through the selected outbound. An empty override inherits the original setting; direct connection clears an inherited upstream."
+msgstr "通过所选出站连接此代理。留空继承原设置；选择直接连接可清除继承的上游。"
+
+msgid "Inherit original setting"
+msgstr "继承原设置"
+
+msgid "Connect directly"
+msgstr "直接连接"
+
+msgid "Original upstream"
+msgstr "原始上游"
+
+msgid "Inherited from the base node"
+msgstr "继承基础节点的设置"
+
+msgid "Override interface"
+msgstr "覆盖绑定接口"
+
+msgid "Used for a direct connection to the proxy server. Leave empty to inherit. Dial fields such as interface binding are ignored when an upstream is set."
+msgstr "直接连接代理服务器时使用。留空继承原设置。指定上游后，接口绑定等拨号设置由上游处理。"
+
+msgid "Override server address resolver"
+msgstr "覆盖服务器地址解析器"
+
+msgid "Custom DNS servers are available only in custom routing mode. An unavailable resolver prevents applying the configuration."
+msgstr "自定义 DNS 服务器仅在自定义路由模式下可用。解析器不可用时将阻止应用配置。"
+
+msgid "Use routing default"
+msgstr "使用路由默认值"
+
+msgid "Override address strategy"
+msgstr "覆盖地址解析策略"
+
+msgid "Reference"
+msgstr "引用节点"
+
+msgid "Reference: %s"
+msgstr "引用：%s"
+
+msgid "Via %s"
+msgstr "经由 %s"
+
+msgid "Select a base node."
+msgstr "请选择基础节点。"
+
+msgid "Choose a proxy node as the base, not a group or endpoint."
+msgstr "请选择普通代理节点作为基础节点，不支持以组或端点作为基础。"
+
+msgid "Circular node dependency: %s"
+msgstr "节点循环依赖：%s"
+
+msgid "Group must contain at least one member."
+msgstr "组中至少需要一个成员。"
+
+#: client.js
+msgid "System uses the operating system network stack; mixed and gVisor require the corresponding core support."
+msgstr "系统使用操作系统网络栈；mixed 和 gVisor 需要核心包含相应支持。"
+
+#: client.js
+msgid "Automatic"
+msgstr "自动"
+
+#: client.js
+msgid "Optimistic DNS cache"
+msgstr "乐观 DNS 缓存"
+
+#: client.js
+msgid "Return expired cached answers while refreshing them in the background."
+msgstr "返回已过期的缓存应答，同时在后台刷新。"
+
+#: client.js
+msgid "DNS query timeout (seconds)"
+msgstr "DNS 查询超时（秒）"
+
+#: client.js
+msgid "Persist DNS cache"
+msgstr "持久化 DNS 缓存"
+
+#: client.js
+msgid "Store complete DNS responses until their TTL expires. Runtime storage is cleared on router reboot."
+msgstr "保存完整 DNS 应答直至 TTL 到期。运行时存储会在路由器重启后清空。"
+
+#: client.js
+msgid "Match DNS response"
+msgstr "匹配 DNS 应答"
+
+#: client.js
+msgid "Evaluate a DNS response before matching IP filters or IP rule sets."
+msgstr "先解析 DNS 应答，再匹配 IP 条件或 IP 规则集。"
+
+#: client.js
+msgid "Evaluation DNS server"
+msgstr "用于解析的 DNS 服务器"
+
+#: client.js
+msgid "UCI DNS server section or default-dns/system-dns. Defaults to this rule’s DNS server."
+msgstr "填写 UCI DNS 服务器标识或 default-dns/system-dns；默认使用本规则的 DNS 服务器。"
+
+#: client.js
+msgid "Return evaluated response"
+msgstr "返回解析结果"
+
+#: client.js
+msgid "Restrict DNS answers to one address family. Ordering preferences belong to the resolver settings."
+msgstr "将 DNS 应答限制为单一地址族。地址顺序偏好请在解析器中设置。"
+
+#: observe-settings.js
+msgid "Save & Apply"
+msgstr "保存并应用"
+
+#: observability.js
+msgid "Tailscale"
+msgstr "Tailscale"
+
+#: node.js
+msgid "Initial selection when the core starts. Runtime switching is available in Dashboard; the first member is used when unset."
+msgstr "核心启动时的初始选择。运行时可在 Dashboard 中切换；未设置时使用第一个成员。"
+
+#: node.js
+msgid "Gecko"
+msgstr "Gecko"
+
+#: node.js
+msgid "Pinned certificate public key SHA256"
+msgstr "固定证书公钥 SHA256"
+
+#: observability.js
+msgid "All"
+msgstr "全部"
+
+#: observability.js
+msgid "Latency"
+msgstr "延迟"
+
+#: observability.js
+msgid "Unknown"
+msgstr "未知"
+
+#: observability.js
+msgid "Ping"
+msgstr "Ping"
+
+msgid "The core sends its buffered logs first, then live updates. This page keeps up to 3000 entries and displays up to 1000. Reconnecting replaces the view with the core buffer; file logs are separate."
+msgstr "核心先发送缓冲日志，再推送实时更新。本页最多保留 3000 条、显示 1000 条；重连时用核心缓冲替换当前记录。文件日志独立保存。"
+
+msgid "API TLS server name"
+msgstr "API TLS 服务器名称"
+
+msgid "Certificate DNS name used by the internal relay; connects to the configured listen address. Leave empty for an IP certificate."
+msgstr "内部转发校验证书时使用的域名，实际连接配置的监听地址。使用 IP 证书时留空。"
+
+msgid "Another test is running."
+msgstr "已有测试正在运行。"
+
+msgid "Display paused; log subscription is stopped."
+msgstr "显示已暂停，日志订阅已停止。"
+
+msgid "Only traffic entering this core is listed. Internal node latency tests are not proxy connections. All includes closed connections retained by the core or this page."
+msgstr "仅显示进入当前核心的代理连接，核心内部的节点延迟测试不计入。“全部”包含核心或本页面仍保留的已关闭连接。"
+
+msgid "No retained closed connections."
+msgstr "没有保留的已关闭连接。"
+
+msgid "No connections have been reported by this core. Send traffic through its proxy entry to verify."
+msgstr "当前核心尚未报告连接。可通过它的代理入口发送请求进行验证。"
+
+msgid "Read-only access"
+msgstr "只读访问"
+
+msgid "These nodes are still referenced. Update these settings before removing them:"
+msgstr "这些节点仍被引用，请先处理以下设置再删除："
+
+msgid "These nodes are still referenced. Update these settings before removing the subscription:"
+msgstr "订阅中的节点仍被引用，请先处理以下设置再删除订阅："
+
+#: node.js
+msgid "Removing the node failed. The node is still present in the configuration."
+msgstr "节点删除失败，该节点仍保留在配置中。"
+
+msgid "Paste one proxy share link per line. Duplicate lines are ignored. For sing-box JSON or SIP008, use a subscription URL."
+msgstr "每行粘贴一个代理分享链接，重复行会被忽略。sing-box JSON 或 SIP008 请通过订阅 URL 导入。"
+
+msgid "Subscription update failed. Check the SFO log for details."
+msgstr "订阅更新失败，请查看 SFO 日志了解详情。"
+
+msgid "Host header"
+msgstr "Host 请求头"
+
+msgid "Expecting a valid HTTP Host, optionally including a port."
+msgstr "请输入有效的 HTTP Host，可包含端口。"
+
+#: observability.js
+msgid "Connection data unavailable"
+msgstr "无法获取连接数据"
+
+#: observability.js
+msgid "Core log"
+msgstr "核心日志"
+
+#: observability.js
+msgid "Current active connections"
+msgstr "当前活跃连接"
+
+#: observability.js
+msgid "Display paused."
+msgstr "显示已暂停。"
+
+#: observability.js
+msgid "Duration"
+msgstr "持续时间"
+
+#: observability.js
+msgid "Failed"
+msgstr "失败"
+
+#: observability.js
+msgid "SFO log"
+msgstr "SFO 维护日志"
+
+#: observability.js
+msgid "Latency test completed."
+msgstr "测速完成。"
+
+#: observability.js
+msgid "Loading…"
+msgstr "加载中…"
+
+#: observability.js
+msgid "Log source"
+msgstr "日志来源"
+
+#: observability.js
+msgid "Main UDP outbound"
+msgstr "UDP 主出站"
+
+#: observability.js
+msgid "Main outbound"
+msgstr "主出站"
+
+#: observability.js
+msgid "No closed connections recorded on this page yet."
+msgstr "本页尚未记录已关闭的连接。"
+
+#: observability.js
+msgid "No connections have been reported by this core."
+msgstr "核心尚未报告任何连接。"
+
+#: observability.js
+msgid "Rule"
+msgstr "规则"
+
+#: observability.js
+msgid "The paired core must be running with Clash API enabled. Check API settings and the SFO log."
+msgstr "需要运行支持 Clash API 的核心。请检查 API 设置和 SFO 日志。"
+
+#: observability.js
+msgid "This closes all active connections in the selected core instance."
+msgstr "关闭当前核心实例的所有活动连接。"
+
+#: observability.js
+msgid "Total"
+msgstr "总计"
+
+#: observability.js
+msgid "Total: —"
+msgstr "总计：—"
+
+#: observability.js
+msgid "Traffic"
+msgstr "流量"
+
+#: observability.js
+msgid "Unable to clean log."
+msgstr "无法清空日志。"
+
+#: observability.js
+msgid "lines"
+msgstr "行"
+
+#: observe-settings.js
+msgid "Enter trusted Dashboard origins, for example https://metacubex.github.io. Browser HTTPS and local-network permissions still apply."
+msgstr "填写受信任的 Dashboard 来源，例如 https://metacubex.github.io。浏览器仍会检查 HTTPS 和本地网络访问权限。"
+
+#: observe-settings.js
+msgid "Local monitoring uses an internal Clash API automatically. Applying connection settings restarts SFO."
+msgstr "本地监控自动使用内部 Clash API。应用连接设置会重启 SFO。"
+
+#: observe-settings.js
+msgid "Enable sing-box gRPC API"
+msgstr "启用 sing-box gRPC API"
+
+#: observe-settings.js
+msgid "Allows the official sing-box clients and Dashboard to connect directly with the API secret."
+msgstr "允许 sing-box 官方客户端和 Dashboard 使用 API 密钥直连。"
+
+#: observe-settings.js
+msgid "sing-box gRPC address"
+msgstr "sing-box gRPC 地址"
+
+#: observe-settings.js
+msgid "The address appears after applying settings and starting this instance."
+msgstr "应用设置并启动此实例后显示地址。"
+
+#: observe-settings.js
+msgid "Open official sing-box Dashboard"
+msgstr "打开 sing-box 官方 Dashboard"
+
+#: observe-settings.js
+msgid "Allow LAN API access"
+msgstr "允许局域网访问 API"
+
+#: observe-settings.js
+msgid "Enabled APIs listen on the LAN address. The default listen address is 127.0.0.1."
+msgstr "开启后，已启用的 API 监听局域网地址。默认监听地址为 127.0.0.1。"
+
+#: observe-settings.js
+msgid "Enter trusted Dashboard origins. The default origins are MetaCubeXD for Clash and the official sing-box Dashboard for gRPC."
+msgstr "填写受信任的 Dashboard 来源。Clash API 默认允许 MetaCubeXD，gRPC API 默认允许 sing-box 官方 Dashboard。"
+
+#: observe-settings.js
+msgid "Client gRPC port"
+msgstr "客户端 gRPC 端口"
+
+#: observe-settings.js
+msgid "Server gRPC port"
+msgstr "服务端 gRPC 端口"
+
+#: observe-settings.js
+msgid "API ports must be distinct."
+msgstr "API 端口不能重复。"
+
+#: observe-settings.js
+msgid "gRPC TLS certificate path"
+msgstr "gRPC TLS 证书路径"
+
+#: observe-settings.js
+msgid "gRPC TLS private key path"
+msgstr "gRPC TLS 私钥路径"
+
+#: observe-settings.js
+msgid "Client log level"
+msgstr "客户端日志级别"
+
+#: observe-settings.js
+msgid "Server log level"
+msgstr "服务端日志级别"
+
+#: observe-settings.js
+msgid "Info records core startup and connection activity. Warn records warnings and errors."
+msgstr "info 记录核心启动和连接活动。warn 记录警告和错误。"
+
+#: observability.js
+msgid "Unable to read the current connections."
+msgstr "无法读取当前连接。"
+
+#: observability.js
+msgid "No active connections. Traffic through this instance appears here while the connection is open."
+msgstr "当前没有活动连接。经过此实例且仍处于打开状态的连接会显示在这里。"
+
+#: observability.js
+msgid "Core log level"
+msgstr "核心日志级别"
+
+#: observability.js
+msgid "Unable to read the log."
+msgstr "无法读取日志。"
+
+#: observability.js
+msgid "Default route"
+msgstr "默认路由"
+
+#: observe-settings.js
+msgid "Serve the official Dashboard locally"
+msgstr "在本机托管官方 Dashboard"
+
+#: observe-settings.js
+msgid "Open the Dashboard directly from LuCI using this instance’s connection settings."
+msgstr "从 LuCI 直接打开 Dashboard，并使用此实例的连接设置。"
+
+#: observe-settings.js
+msgid "Open sing-box Dashboard"
+msgstr "打开 sing-box Dashboard"
+
+#: observe-settings.js
+msgid "Unable to open the sing-box Dashboard."
+msgstr "无法打开 sing-box Dashboard。"
+
+#: observability.js
+msgid "connection"
+msgstr "条连接"
+
+#: observability.js
+msgid "line"
+msgstr "行"
+
+#: observability.js
+msgid "Unavailable"
+msgstr "不可用"
+
+#: node.js
+msgid "Connect to this proxy through the selected outbound."
+msgstr "通过所选出站连接此代理。"
+
+#: node.js
+msgid "Server address resolver"
+msgstr "服务器地址解析器"
+
+#: node.js
+msgid "Server address strategy"
+msgstr "服务器地址策略"
+
+#: node.js
+msgid "Used for a direct connection to the proxy server. Dial fields such as interface binding are ignored when an upstream is set."
+msgstr "用于直连代理服务器。设置上游后，接口绑定等拨号字段将被忽略。"
+
+msgid "All source devices"
+msgstr "所有来源设备"
+
+msgid "Available node tags"
+msgstr "可用节点标签"
+
+msgid "Bind core-created outbound connections to this device. Empty enables automatic detection."
+msgstr "将核心建立的出站连接绑定到此接口。留空时自动检测出口。"
+
+msgid "Both route and dns require an object and an explicit final target."
+msgstr "route 和 dns 均须为对象，并明确指定 final 目标。"
+
+msgid "Bypass China IP ranges before core routing"
+msgstr "在核心路由前绕过中国 IP"
+
+msgid "Connection settings"
+msgstr "连接设置"
+
+msgid "Custom policy"
+msgstr "自定义方案"
+
+msgid "DNS server tags come from the native policy. An unavailable resolver prevents applying the configuration."
+msgstr "DNS 服务器标签来自原生方案。引用不存在的解析器时无法应用配置。"
+
+msgid "Default egress interface"
+msgstr "默认出口接口"
+
+msgid "Destination bypass"
+msgstr "目标地址绕过"
+
+msgid "Direct DNS address"
+msgstr "直连 DNS 地址"
+
+msgid "Domain rule sets"
+msgstr "域名规则集"
+
+msgid "Enable client"
+msgstr "启用客户端"
+
+msgid "Exclude listed source devices"
+msgstr "排除指定来源设备"
+
+msgid "Excluded traffic is forwarded by the operating system and never evaluated by sing-box rules. These settings apply to every policy."
+msgstr "被排除的流量由操作系统转发，不会进入 sing-box 规则。以下设置对所有方案生效。"
+
+msgid "Expected an object."
+msgstr "请输入 JSON 对象。"
+
+msgid "GFW domain list"
+msgstr "GFW 域名列表"
+
+msgid "Global proxy"
+msgstr "全局代理"
+
+msgid "Intercept router traffic"
+msgstr "接管路由器自身流量"
+
+msgid "Interception"
+msgstr "流量接管"
+
+msgid "Interception backend"
+msgstr "接管方式"
+
+msgid "Interception scope"
+msgstr "接管范围"
+
+msgid "Managed by sing-box. See the active native policy for sources and update intervals."
+msgstr "由 sing-box 管理，来源和更新间隔见当前原生方案。"
+
+msgid "Native policy"
+msgstr "原生方案"
+
+msgid "Native sing-box routing policies. Interception exclusions are applied before core rules."
+msgstr "使用 sing-box 原生路由方案。接管排除项先于核心规则生效。"
+
+msgid "Not selected"
+msgstr "未选择"
+
+msgid "Only listed source devices"
+msgstr "仅接管指定来源设备"
+
+msgid "Only route, dns and http_clients belong to a policy."
+msgstr "方案仅可包含 route、dns 和 http_clients。"
+
+msgid "Optional performance optimization. Uses the shared binary China IP resource. Domain proxy or reject rules cannot override this exclusion."
+msgstr "可选性能优化，使用共享的中国 IP 二进制资源。域名代理或拒绝规则无法覆盖此排除项。"
+
+msgid "Policy"
+msgstr "方案"
+
+msgid "Policy JSON"
+msgstr "方案 JSON"
+
+msgid "Preset parameter. The resolver connects through main-out. Custom policies define their own DNS servers."
+msgstr "预置方案参数，此解析器经 main-out 连接。自定义方案自行定义 DNS 服务器。"
+
+msgid "Presets and custom routing use the same native structure. Built-in rules are read only. Router DNS ingress and optional sniffing are added before these rules."
+msgstr "预置和自定义方案使用相同的原生结构。预置规则只读，路由器 DNS 入口和可选嗅探规则会加在这些规则之前。"
+
+msgid "Process forwarded traffic arriving through these devices. Empty means no interface restriction."
+msgstr "接管从这些设备进入的转发流量。留空表示不限制来源接口。"
+
+msgid "Protocol sniffing"
+msgstr "协议嗅探"
+
+msgid "Proxy DNS address"
+msgstr "代理 DNS 地址"
+
+msgid "Proxy node or group"
+msgstr "代理节点或分组"
+
+msgid "Read only"
+msgstr "只读"
+
+msgid "Recover domain information from supported protocols. DNS reverse mapping also supplies domains; encrypted or IP-only traffic may require IP rules."
+msgstr "从支持的协议恢复域名信息。DNS 反向映射也会提供域名；加密或仅含 IP 的流量可能仍需 IP 规则。"
+
+msgid "Repair the custom policy JSON before deleting nodes."
+msgstr "请先修复自定义方案的 JSON，再删除节点。"
+
+msgid "Routing policy"
+msgstr "路由方案"
+
+msgid "Rules must be arrays."
+msgstr "rules 必须为数组。"
+
+msgid "Shared China IP resource (IPv4/IPv6)"
+msgstr "共享中国 IP 资源（IPv4/IPv6）"
+
+msgid "Single IP addresses or CIDR networks. These destinations bypass all core rules."
+msgstr "支持单个 IP 或 CIDR 网段。这些目标地址绕过所有核心规则。"
+
+msgid "Source MAC addresses"
+msgstr "来源 MAC 地址"
+
+msgid "Source addresses"
+msgstr "来源地址"
+
+msgid "Source device selection"
+msgstr "来源设备策略"
+
+msgid "The selected node is available in native rules as main-out. Use a Selector or URLTest node for a proxy group."
+msgstr "原生规则通过 main-out 引用选中的节点。需要分组时请选择 Selector 或 URLTest 节点。"
+
+msgid "Transport settings"
+msgstr "传输设置"
+
+msgid "Unable to load policy. Reload the page."
+msgstr "无法加载方案，请刷新页面。"
+
+msgid "Use direct-out for direct connections, main-out for the selected proxy, or cfg-NODE_ID-out for a library node. Native nested logical rules and fields are preserved."
+msgstr "使用 direct-out 直连、main-out 引用选中的代理，或 cfg-节点ID-out 引用节点库。原生嵌套逻辑规则及字段会完整保留。"
+
+msgid "Preview uses saved DNS parameters. Save and reload after changing them."
+msgstr "预览使用已保存的 DNS 参数，修改后请保存并刷新页面。"
+
+msgid "Rules overview"
+msgstr "规则概览"
+
+msgid "Route rules"
+msgstr "路由规则"
+
+msgid "All traffic"
+msgstr "所有流量"
+
+msgid "Match"
+msgstr "匹配条件"
+
+msgid "Target"
+msgstr "目标"
+
+msgid "Show node tags"
+msgstr "显示节点标签"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Status unavailable"
+msgstr "状态不可用"
+
+msgid "Google DoH"
+msgstr "Google DoH"
+
+msgid "Cloudflare DNS (1.1.1.1)"
+msgstr "Cloudflare DNS（1.1.1.1）"
+
+msgid "Google DNS (8.8.8.8)"
+msgstr "Google DNS（8.8.8.8）"
+
+msgid "AliDNS (223.5.5.5)"
+msgstr "阿里 DNS（223.5.5.5）"
+
+msgid "Tencent DNS (119.29.29.29)"
+msgstr "腾讯 DNS（119.29.29.29）"
+
+msgid "Choose a routing policy, then set which traffic SFO intercepts."
+msgstr "选择路由方案，并设置 SFO 接管的流量范围。"
+
+msgid "Routing & Policy"
+msgstr "路由与方案"
+
+msgid "Interception & Scope"
+msgstr "流量接管与范围"
+
+msgid "Connection & Transport"
+msgstr "连接与传输"
+
+msgid "Use a Selector or URLTest group for automatic or manual proxy selection."
+msgstr "选择 Selector 或 URLTest 分组，以便手动切换或自动选择代理。"
+
+msgid "Connects through the selected proxy. Choose a suggestion or enter an address."
+msgstr "通过选中的代理连接。可选择建议项，也可自行输入地址。"
+
+msgid "Connects directly. Choose a suggestion or enter an IP address or DNS URL."
+msgstr "直接连接。可选择建议项，也可输入 IP 地址或 DNS URL。"
+
+msgid "View policy details"
+msgstr "查看方案详情"
+
+msgid "Built-in rules are read only. This preview uses saved DNS parameters."
+msgstr "预置规则只读。此预览使用已保存的 DNS 参数。"
+
+msgid "Native JSON"
+msgstr "原生 JSON"
+
+msgid "Preset policy JSON"
+msgstr "预置方案 JSON"
+
+msgid "Custom policy JSON"
+msgstr "自定义方案 JSON"
+
+msgid "Saved policy overview"
+msgstr "已保存方案概览"
+
+msgid "Interfaces & interception"
+msgstr "接口与全局接管"
+
+msgid "Only intercepted traffic reaches sing-box. Exclusions apply before every routing policy."
+msgstr "只有被接管的流量才会进入 sing-box。接管排除项先于所有路由方案生效。"
+
+msgid "Source devices"
+msgstr "来源设备"
+
+msgid "Select devices by name, or enter IP addresses, CIDR networks or MAC addresses."
+msgstr "可按名称选择设备，也可输入 IP 地址、CIDR 网段或 MAC 地址。"
+
+msgid "Destination bypass & performance"
+msgstr "目标绕过与性能优化"
+
+msgid "Excluded traffic is forwarded by the operating system and never evaluated by sing-box rules."
+msgstr "被排除的流量由操作系统转发，不会进入 sing-box 规则。"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Controls whether UDP mappings are shared across destinations."
+msgstr "控制发往不同目标的 UDP 连接是否共用 NAT 映射。"
+
+msgid "Controls which remote addresses may send replies through a UDP mapping."
+msgstr "控制哪些远端地址可以通过 UDP 映射发送回复。"
+
+msgid "Idle timeout in seconds. Empty uses 300 seconds."
+msgstr "空闲超时时间，单位为秒。留空使用 300 秒。"
+
+msgid "Empty or 0 lets the core choose a session limit."
+msgstr "留空或填写 0 时由核心决定会话上限。"
+
+msgid "SFO client"
+msgstr "SFO 客户端"
+
+msgid "Expected an array."
+msgstr "此字段须为数组。"
+
+msgid "Array entries must be objects."
+msgstr "数组中的每一项须为对象。"
+
+msgid "Each rule must be an object."
+msgstr "每一条规则须为对象。"
+
+msgid "Domain"
+msgstr "域名"
+
+msgid "Domain regular expression"
+msgstr "域名正则表达式"
+
+msgid "Destination IP / CIDR"
+msgstr "目标 IP／网段"
+
+msgid "Source IP / CIDR"
+msgstr "来源 IP／网段"
+
+msgid "Private destination IP"
+msgstr "目标为私有 IP"
+
+msgid "Private source IP"
+msgstr "来源为私有 IP"
+
+msgid "Transport protocol"
+msgstr "传输协议"
+
+msgid "Application protocol"
+msgstr "应用协议"
+
+msgid "Destination port"
+msgstr "目标端口"
+
+msgid "Destination port range"
+msgstr "目标端口范围"
+
+msgid "Inbound tag"
+msgstr "入站标签"
+
+msgid "DNS query type"
+msgstr "DNS 查询类型"
+
+msgid "Native condition (see JSON)"
+msgstr "原生条件（查看 JSON）"
+
+msgid "All of"
+msgstr "同时满足"
+
+msgid "Any of"
+msgstr "满足任一"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Other native conditions (see JSON)"
+msgstr "其他原生条件（查看 JSON）"
+
+msgid "Does not match"
+msgstr "不满足"
+
+msgid "No valid policy preview."
+msgstr "暂无有效的方案预览。"
+
+msgid "Sniff"
+msgstr "嗅探"
+
+msgid "Hijack DNS"
+msgstr "接管 DNS"
+
+msgid "View condition JSON"
+msgstr "查看条件 JSON"
+
+msgid "Rule overview"
+msgstr "规则概览"
+
+msgid "Expand to preview current DNS parameters."
+msgstr "展开后使用当前 DNS 参数生成预览。"
+
+msgid "Policy details"
+msgstr "方案详情"
+
+msgid "Updating preview…"
+msgstr "正在更新预览…"
+
+msgid "Preview unavailable"
+msgstr "预览不可用"
+
+msgid "Preview uses the current unsaved DNS parameters."
+msgstr "预览使用当前表单中的 DNS 参数（包含未保存的修改）。"
+
+msgid "JSON structure check passed. sing-box performs final validation when applying."
+msgstr "JSON 结构检查通过。应用时由 sing-box 核心执行最终校验。"
+
+msgid "JSON structure check failed"
+msgstr "JSON 结构检查未通过"
+
+msgid "Fix the JSON to update the overview."
+msgstr "请修复 JSON 后查看更新的规则概览。"
+
+msgid "Replace custom policy?"
+msgstr "覆盖自定义方案？"
+
+msgid "Replace"
+msgstr "覆盖"
+
+msgid "Preset template"
+msgstr "预置模板"
+
+msgid "DNS parameters changed. Import the template again."
+msgstr "DNS 参数已变化，请重新导入模板。"
+
+msgid "Import this preset using the current DNS parameters? This replaces the custom draft; you can undo the import."
+msgstr "使用当前 DNS 参数导入此预置？这会覆盖自定义草稿，可通过“撤销导入”恢复。"
+
+msgid "Template import failed"
+msgstr "模板导入失败"
+
+msgid "Import preset"
+msgstr "从预置导入"
+
+msgid "The imported draft has changed. Undoing will replace these edits with the draft from before import."
+msgstr "导入后的草稿已有修改。撤销将覆盖这些修改，恢复导入前的草稿。"
+
+msgid "Undo import"
+msgstr "撤销导入"
+
+msgid "Format JSON"
+msgstr "格式化 JSON"
+
+msgid "Live rule overview"
+msgstr "实时规则概览"
+
+msgid "Enter the native policy JSON."
+msgstr "请输入原生方案 JSON。"
+
+msgid "Edit route, DNS and rule sets in the Native policy tab."
+msgstr "路由、DNS 与规则集请到“原生方案”页编辑。"
+
+msgid "Edit custom policy"
+msgstr "编辑自定义方案"
+
+msgid "Loading policy preview…"
+msgstr "正在加载方案预览…"
+
+msgid "Configure custom DNS in DNS Settings and DNS Servers."
+msgstr "自定义 DNS 请在“DNS 设置”和“DNS 服务器”页配置。"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Read-only preview"
+msgstr "只读预览"
+
+msgid "View native policy"
+msgstr "查看原生方案"
+
+msgid "DNS strategy"
+msgstr "DNS 解析策略"
+
+msgid "DNS reverse mapping"
+msgstr "DNS 反向映射"
+
+msgid "Disable cache expiry"
+msgstr "禁用缓存过期"
+
+msgid "DNS cache capacity"
+msgstr "DNS 缓存容量"
+
+msgid "Independent DNS cache"
+msgstr "独立 DNS 缓存"
+
+msgid "DNS timeout"
+msgstr "DNS 超时"
+
+msgid "Server address"
+msgstr "服务器地址"
+
+msgid "Node domain resolver"
+msgstr "节点域名解析器"
+
+msgid "Rules"
+msgstr "规则"
+
+msgid "Source URL"
+msgstr "来源地址"
+
+msgid "HTTP client"
+msgstr "HTTP 客户端"
+
+msgid "IPv4 range"
+msgstr "IPv4 地址池"
+
+msgid "IPv6 range"
+msgstr "IPv6 地址池"
+
+msgid "Invert match"
+msgstr "反向匹配"
+
+msgid "Inline"
+msgstr "内联"
+
+msgid "Selected proxy"
+msgstr "所选代理"
+
+msgid "Local resolver"
+msgstr "本机解析器"
+
+msgid "No rules yet."
+msgstr "暂无规则"
+
+msgid "No DNS servers yet."
+msgstr "暂无 DNS 服务器"
+
+msgid "No rule sets yet."
+msgstr "暂无规则集"
+
+msgid "Inline rules"
+msgstr "内联规则"
+
+msgid "Setting"
+msgstr "设置项"
+
+msgid "No DNS settings yet."
+msgstr "暂无 DNS 设置"
+
+msgid "Empty list"
+msgstr "空列表"
+
+msgid "A local rule-set path is required."
+msgstr "请填写本地规则集路径。"
+
+msgid "A non-empty tag is required."
+msgstr "请填写非空标记。"
+
+msgid "A server address is required."
+msgstr "请填写服务器地址。"
+
+msgid "A valid HTTP or HTTPS rule-set URL is required."
+msgstr "请填写有效的 HTTP 或 HTTPS 规则集地址。"
+
+msgid "Add"
+msgstr "新增"
+
+msgid "Advanced conditions and fields are preserved."
+msgstr "高级匹配条件和原生字段将完整保留。"
+
+msgid "Cannot delete an item that is still referenced"
+msgstr "该项目仍被引用，无法删除"
+
+msgid "Cannot safely change a tag used by advanced fields or nodes"
+msgstr "该标记被高级字段或节点使用，无法安全修改"
+
+msgid "Clear the routing target before selecting reject."
+msgstr "选择拒绝操作时，请清空路由目标。"
+
+msgid "Configure custom DNS in"
+msgstr "自定义 DNS 请前往"
+
+msgid "Confirm"
+msgstr "确定"
+
+msgid "Confirm updates this draft only. Use the page Save button to persist changes."
+msgstr "确定仅更新当前草稿；请使用页面“保存”或“保存并应用”写入配置。"
+
+msgid "DNS resolver cycle"
+msgstr "DNS 解析器存在循环引用"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete policy item?"
+msgstr "删除策略项目？"
+
+msgid "Duplicate tag"
+msgstr "标记重复"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit DNS Settings"
+msgstr "编辑 DNS 设置"
+
+msgid "Enable TLS"
+msgstr "启用 TLS"
+
+msgid "Existing native value"
+msgstr "现有原生值"
+
+msgid "HTTP clients"
+msgstr "HTTP 客户端"
+
+msgid "Invalid field path."
+msgstr "字段路径无效。"
+
+msgid "Invalid or duplicate HTTP client tag."
+msgstr "HTTP 客户端标记无效或重复。"
+
+msgid "Invalid server port."
+msgstr "服务器端口无效。"
+
+msgid "Missing HTTP client"
+msgstr "HTTP 客户端不存在"
+
+msgid "Missing outbound"
+msgstr "出站不存在"
+
+msgid "Missing reference"
+msgstr "引用目标不存在"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Not set"
+msgstr "未设置"
+
+msgid "Original native fields"
+msgstr "原有原生字段"
+
+msgid "Required for routing actions. Leave empty for reject actions."
+msgstr "路由操作必须选择目标；拒绝操作请留空。"
+
+msgid "Select a target for the routing action."
+msgstr "请为路由操作选择目标。"
+
+msgid "TLS server name"
+msgstr "TLS 服务器名称"
+
+msgid "The policy changed. Reopen this editor."
+msgstr "策略已变化，请重新打开编辑窗口。"
+
+msgid "The row no longer exists."
+msgstr "该项目已不存在。"
+
+msgid "This changes the draft only. Referenced items cannot be deleted."
+msgstr "此操作仅修改草稿；仍被引用的项目无法删除。"
+
+msgid "This policy is read only."
+msgstr "此方案为只读方案。"
+
+msgid "Unknown policy table."
+msgstr "策略表类型未知。"
+
+msgid "Unsaved policy changes"
+msgstr "策略有未保存的修改"
+
+msgid "Checking JSON…"
+msgstr "正在检查 JSON…"
+
+msgid "Confirm preset import"
+msgstr "确认导入预置方案"
+
+msgid "Edit native content"
+msgstr "编辑原生内容"
+
+msgid "Edit native policy"
+msgstr "编辑原生方案"
+
+msgid "Global DNS settings"
+msgstr "DNS 全局设置"
+
+msgid "Global routing settings"
+msgstr "路由全局设置"
+
+msgid "JSON check failed"
+msgstr "JSON 检查未通过"
+
+msgid "JSON structure and references checked. sing-box validates the complete configuration when applied."
+msgstr "JSON 结构和已知引用检查通过；应用时由 sing-box 核心最终校验完整配置。"
+
+msgid "Logical rules are nested too deeply."
+msgstr "逻辑规则嵌套层级过深。"
+
+msgid "Logical rules require and/or mode and a rules array."
+msgstr "逻辑规则必须指定 and/or 模式和 rules 数组。"
+
+msgid "Missing node DNS resolver"
+msgstr "节点引用的 DNS 解析器不存在"
+
+msgid "Native content"
+msgstr "原生内容"
+
+msgid "Policy operations"
+msgstr "方案操作"
+
+msgid "Policy operations change the draft only. Save the page to persist changes."
+msgstr "方案操作仅修改草稿，请使用页面“保存”或“保存并应用”写入配置。"
+
+msgid "Replace draft"
+msgstr "覆盖草稿"
+
+msgid "Restore the draft from before the latest preset import?"
+msgstr "恢复最近一次导入之前的完整草稿？"
+
+msgid "Switch to Custom policy to edit or import a preset."
+msgstr "请切换到自定义方案后编辑或导入预置。"
+
+msgid "The preview uses the current unsaved proxy and direct DNS addresses."
+msgstr "预览使用当前表单中尚未保存的代理 DNS 和直连 DNS 地址。"
+
+msgid "There is no preset import to undo."
+msgstr "没有可撤销的预置导入。"
+
+msgid "This also discards edits made after the import and restores the draft from before it."
+msgstr "此操作也会丢弃导入后的修改，并恢复导入之前的完整草稿。"
+
+msgid "This replaces the entire custom draft, including DNS and HTTP clients. You can undo the latest import before saving."
+msgstr "此操作将覆盖完整自定义草稿，包括 DNS 和 HTTP 客户端。保存前可撤销最近一次导入。"
+
+msgid "Undo preset import"
+msgstr "撤销预置导入"
+
+msgid "View / edit native JSON"
+msgstr "查看／编辑原生 JSON"
+
+msgid "Access control applied. The core was not restarted."
+msgstr "访问控制已应用，核心未重启。"
+
+msgid "Applies independently without restarting the core. The scope stays the same when switching profiles."
+msgstr "独立应用，仅更新防火墙，不重启核心。切换策略时保留此接管范围。"
+
+msgid "Apply access control"
+msgstr "应用访问控制"
+
+msgid "Basic Settings"
+msgstr "基本设置"
+
+msgid "Built-in profiles"
+msgstr "预置策略"
+
+msgid "Built-in rules are read only."
+msgstr "预置规则只读；复制后可编辑规则。"
+
+msgid "Copy"
+msgstr "副本"
+
+msgid "Create profile"
+msgstr "创建策略"
+
+msgid "Current"
+msgstr "当前"
+
+msgid "Current profile"
+msgstr "当前策略"
+
+msgid "Delete profile?"
+msgstr "删除策略？"
+
+msgid "Domain proxy and reject rules cannot override these firewall exclusions."
+msgstr "域名代理和拒绝规则无法覆盖这些防火墙绕过项。"
+
+msgid "Duplicate"
+msgstr "复制"
+
+msgid "Duplicate profile"
+msgstr "复制策略"
+
+msgid "Global · firewall only"
+msgstr "全局 · 仅更新防火墙"
+
+msgid "Go to DNS Settings"
+msgstr "前往 DNS 设置"
+
+msgid "Invalid client response."
+msgstr "客户端响应无效。"
+
+msgid "My profiles"
+msgstr "我的策略"
+
+msgid "New profile"
+msgstr "新建策略"
+
+msgid "New profile is a local draft. Save it before leaving the page."
+msgstr "新策略尚为本地草稿，请在离开页面前保存。"
+
+msgid "Profile name"
+msgstr "策略名称"
+
+msgid "Profile no longer exists."
+msgstr "策略已不存在。"
+
+msgid "Profile saved and activated."
+msgstr "策略已保存并生效。"
+
+msgid "Profile saved. The running service was not restarted."
+msgstr "策略已保存，运行中的服务未重启。"
+
+msgid "Profile selected. Its core settings are included."
+msgstr "已选用策略及其核心设置。"
+
+msgid "Profile to view or edit"
+msgstr "查看或编辑策略"
+
+msgid "Profiles"
+msgstr "策略管理"
+
+msgid "Running profile unavailable"
+msgstr "无法读取运行中的策略"
+
+msgid "Save and activate"
+msgstr "保存并生效"
+
+msgid "Save and select this profile for the next start? The core will remain stopped."
+msgstr "保存并选用此策略，在下次启动时生效？核心将保持停止。"
+
+msgid "Save profile"
+msgstr "保存策略"
+
+msgid "Save this profile and restart the core with its rules, DNS and runtime settings?"
+msgstr "保存并选用此策略？将按其规则、DNS 和运行参数重启核心。"
+
+msgid "Saved profiles must be deleted through the server."
+msgstr "已保存的策略需通过服务端删除。"
+
+msgid "Saved with this profile. Empty enables automatic detection."
+msgstr "随此策略保存，留空则自动检测。"
+
+msgid "Select for next start"
+msgstr "选为下次启动策略"
+
+msgid "Template"
+msgstr "模板"
+
+msgid "The current profile and access control will remain unchanged."
+msgstr "当前策略和访问控制保持不变。"
+
+msgid "This profile has its own DNS configuration."
+msgstr "此策略使用独立的 DNS 配置，请在 DNS 设置或 DNS 服务器页面编辑。"
+
+msgid "Unable to load client profiles."
+msgstr "无法加载客户端策略。"
+
+msgid "Unapplied access control changes are kept separate."
+msgstr "尚未应用的访问控制草稿将单独保留。"
+
+msgid "Unsaved changes"
+msgstr "未保存"
+
+msgid "Use this profile"
+msgstr "使用此策略"
+
+msgid "Confirm updates this draft only. Use Save profile to persist changes."
+msgstr "确定仅更新当前草稿；请使用页面“保存策略”写入配置。"
+
+msgid "Policy operations change the draft only. Use Save profile to persist changes."
+msgstr "方案操作仅修改草稿；请使用“保存策略”写入配置。"
+
+msgid "Duplicate this profile to edit its rules."
+msgstr "复制此策略后，即可编辑规则。"
+
+msgid "Client power"
+msgstr "客户端启停"
+
+msgid "Starting client…"
+msgstr "正在启动客户端…"
+
+msgid "Stopping client…"
+msgstr "正在停止客户端…"
+
+msgid "Client started."
+msgstr "客户端已启动。"
+
+msgid "Client stopped."
+msgstr "客户端已停止。"
+
+msgid "Starting…"
+msgstr "正在启动…"
+
+msgid "Stopping…"
+msgstr "正在停止…"
+
+msgid "Stop client"
+msgstr "停止客户端"
+
+msgid "Start client"
+msgstr "启动客户端"
+
+msgid "Use this read-only preset and restart the core?"
+msgstr "选用此只读预置并重启核心？"
+
+msgid "Select this read-only preset for the next start? The core will remain stopped."
+msgstr "将此只读预置选为下次启动策略？核心将保持停止。"
+
+msgid "Profile defaults are unavailable. Reload the page."
+msgstr "无法读取新策略的默认参数，请刷新页面。"
+
+msgid "Use at most 160 characters."
+msgstr "策略名称最多 160 个字符。"
+
+msgid "A profile with this name already exists."
+msgstr "已有同名策略，请换一个名称。"
+
+msgid "Blank policy"
+msgstr "空白策略"
+
+msgid "Direct traffic by default, with no routing rules or rule sets."
+msgstr "默认直连，不添加路由规则和规则集。"
+
+msgid "Proxy all traffic."
+msgstr "所有流量通过代理。"
+
+msgid "Proxy GFW domains; direct other traffic."
+msgstr "GFW 域名通过代理，其他流量直连。"
+
+msgid "Direct China domains and IPs; proxy other traffic."
+msgstr "中国域名和 IP 直连，其他流量通过代理。"
+
+msgid "Proxy China domains and IPs; direct other traffic."
+msgstr "中国域名和 IP 通过代理，其他流量直连。"
+
+msgid "Starting point"
+msgstr "选择起点"
+
+msgid "Creates an unsaved draft and opens the editor. It does not switch the running profile."
+msgstr "创建后进入编辑，尚未保存，也不会切换当前运行策略。"
+
+msgid "Initial proxy node or group"
+msgstr "初始代理节点或分组"
+
+msgid "Copies all rules, DNS, nodes and core settings into an independent custom profile."
+msgstr "完整复制规则、DNS、代理节点及核心参数，生成独立的自定义策略。"
+
+msgid "Includes the unsaved changes currently shown in this profile."
+msgstr "包含当前策略尚未保存的修改。"
+
+msgid "Duplicate the current profile with a new name."
+msgstr "为当前策略创建独立副本，只需填写新名称。"
+
+msgid "Start with an empty policy or use one of the read-only presets as a template."
+msgstr "选择空白策略从头配置，或使用预置规则作为起点；运行参数使用默认值。"
+
+msgid "Select a proxy node or group for this template."
+msgstr "请为此模板选择初始代理节点或分组。"
+
+msgid "Copy created as an unsaved draft. Review it, then save when ready."
+msgstr "副本已创建为草稿。检查配置后，点击“保存策略”。"
+
+msgid "New profile created as an unsaved draft. Review it, then save when ready."
+msgstr "新策略已创建为草稿。配置完成后，点击“保存策略”。"
+
+msgid "Create copy"
+msgstr "创建副本"
+
+msgid "Create and edit"
+msgstr "创建并编辑"
+
+msgid "This preset is entirely read only. Duplicate it to change nodes, DNS, rules or core settings."
+msgstr "此预置整套只读。需要调整节点、DNS、规则或核心参数，请先复制为自己的策略。"
+
+msgid "Duplicate the preset first"
+msgstr "请先复制预置策略"
+
+msgid "The active preset is read only. Duplicate it in Client Settings before choosing another node."
+msgstr "当前预置策略只读。请先在客户端设置中复制为自己的策略，再更换节点。"
+
+msgid "Controls traffic initiated by the router itself. Apply access control to take effect."
+msgstr "控制路由器本机主动发起的流量，修改后点击“应用访问控制”生效。"
+
+msgid "Bind outbound"
+msgstr "绑定出站"
+
+msgid "Check and bind outbounds"
+msgstr "检查并绑定出站"
+
+msgid "Choose policy file"
+msgstr "选择策略文件"
+
+msgid "Configure DNS in the DNS Servers tab."
+msgstr "请在“DNS 服务器”页配置 DNS。"
+
+msgid "Contains route, dns and optional http_clients only. Nodes, interception and runtime settings are not included."
+msgstr "仅包含 route、dns 和可选的 http_clients，不包含节点、流量接管和运行设置。"
+
+msgid "Create imported draft"
+msgstr "创建导入草稿"
+
+msgid "DNS server address"
+msgstr "DNS 服务器地址"
+
+msgid "Download JSON"
+msgstr "下载 JSON"
+
+msgid "Edit direct DNS"
+msgstr "编辑直连 DNS"
+
+msgid "Edit proxy DNS"
+msgstr "编辑代理 DNS"
+
+msgid "Export native policy"
+msgstr "导出原生策略"
+
+msgid "Export policy"
+msgstr "导出策略"
+
+msgid "Go to DNS Servers"
+msgstr "前往 DNS 服务器"
+
+msgid "Import a native fragment containing route, dns and optional http_clients. Complete sing-box configurations must be reduced to these sections first."
+msgstr "导入包含 route、dns 和可选 http_clients 的原生策略片段。完整 sing-box 配置请先提取这几部分。"
+
+msgid "Import native policy"
+msgstr "导入原生策略"
+
+msgid "Import policy"
+msgstr "导入策略"
+
+msgid "Imported as an unsaved draft. Review it, then save when ready."
+msgstr "已导入为未保存的草稿，请检查后保存。"
+
+msgid "Imported policy"
+msgstr "导入的策略"
+
+msgid "Local resource files are not included. Provide these paths on this device before applying:"
+msgstr "文件不包含本地资源，应用前请确保本机存在以下路径："
+
+msgid "On another device, bind outbound tags and provide any referenced local resource files."
+msgstr "在其他设备使用时，请绑定出站标签，并提供引用的本地资源文件。"
+
+msgid "Only the DNS address can be changed. Its tag and outbound are fixed."
+msgstr "仅允许修改 DNS 地址，标签和出站方向保持固定。"
+
+msgid "Policy files must be at most 512 KiB."
+msgstr "策略文件不能超过 512 KiB。"
+
+msgid "Profile"
+msgstr "方案"
+
+msgid "Reset DNS addresses"
+msgstr "恢复默认 DNS"
+
+msgid "Reset DNS addresses?"
+msgstr "恢复默认 DNS 地址？"
+
+msgid "Reset draft"
+msgstr "恢复草稿"
+
+msgid "Restore only the proxy and direct DNS addresses. Nodes, runtime settings and access control stay unchanged."
+msgstr "仅恢复代理和直连 DNS 地址，不修改节点、运行设置和访问控制。"
+
+msgid "Review outbound bindings. Confirm creates an unsaved profile; the running service stays unchanged."
+msgstr "请检查出站绑定。确认后创建未保存的方案，不影响当前运行的服务。"
+
+msgid "Rules are fixed. You can change the proxy node, the two DNS addresses and runtime settings."
+msgstr "规则结构固定，可修改代理节点、两个 DNS 地址和运行设置。"
+
+msgid "Save and select the profile for the next start. The client remains stopped."
+msgstr "保存并选择下次启动的方案，客户端保持停止。"
+
+msgid "Select a local outbound for"
+msgstr "请为以下标签选择本机出站"
+
+msgid "Select local outbound"
+msgstr "选择本机出站"
+
+msgid "Start with an empty policy or use a preset as a template."
+msgstr "从空白策略开始，或使用预置作为模板。"
+
+msgid "Switch profile"
+msgstr "切换方案"
+
+msgid "The selected profile and its unsaved changes will be saved and activated. The core restarts only when required."
+msgstr "将保存目标方案及其未保存的修改并切换使用，仅在必要时重启核心。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:115
+msgid "Core environment saved."
+msgstr "核心环境已保存。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:115
+msgid "Save core environment"
+msgstr "保存核心环境"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:116
+msgid "Save access control"
+msgstr "保存访问控制"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:133
+msgid "Save current profile"
+msgstr "保存当前方案"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:137
+msgid "Saved"
+msgstr "已保存"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:154
+msgid "Profile selected."
+msgstr "方案已选定。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:160
+msgid "Save this profile and activate its policy and protocol sniffing?"
+msgstr "保存此方案并启用其策略与协议嗅探设置？"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:161
+msgid "Unsaved core environment and access control changes are kept in their own cards."
+msgstr "未保存的核心环境与访问控制修改会保留在各自卡片中。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:215
+msgid "Copies rules, DNS, node selections and protocol sniffing into an independent custom profile."
+msgstr "将规则、DNS、节点选择与协议嗅探设置复制到独立的自定义方案。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:271
+msgid "This profile has unsaved changes. Keep its draft and switch profiles?"
+msgstr "此方案有未保存的修改。保留草稿并切换方案？"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:334
+msgid "Rules are fixed. You can change the proxy node, the two DNS addresses and protocol sniffing."
+msgstr "规则固定，可修改代理节点、两个 DNS 地址与协议嗅探设置。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:344
+msgid "Applies to all profiles. Empty enables automatic detection."
+msgstr "对所有方案生效。留空以自动检测。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:374
+msgid "Core & Interception Environment"
+msgstr "核心与接管环境"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:374
+msgid "Global · all profiles"
+msgstr "全局 · 所有方案"
+
+#: htdocs/luci-static/resources/sfo/policy_editor.js:132
+#: htdocs/luci-static/resources/sfo/policy_editor.js:188
+msgid "Confirm updates this draft only. Use Save current profile to persist changes."
+msgstr "确定仅更新此草稿，点击“保存当前方案”才会写入配置。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js:143
+#: htdocs/luci-static/resources/view/sfo/client.js:291
+#: htdocs/luci-static/resources/sfo/policy_tables.js:43
+#: htdocs/luci-static/resources/sfo/policy_editor.js:110
+#: htdocs/luci-static/resources/sfo/policy_editor.js:113
+msgid "Node is missing — rebind required"
+msgstr "节点已失效，请重新绑定"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:61
+msgid "Remove nodes used by inactive profiles?"
+msgstr "删除未启用方案使用的节点？"
+
+#: htdocs/luci-static/resources/view/sfo/node.js:62
+msgid "These inactive profiles will keep their original node IDs and require rebinding before activation:"
+msgstr "以下未启用方案将保留原节点 ID，启用前需要重新绑定："

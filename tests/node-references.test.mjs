@@ -28,7 +28,7 @@ test('remove subscriptions detects selected nodes, groups and dial dependencies'
 });
 
 test('the UI and subscription updater protect the same reference fields', () => {
-	const updater = fs.readFileSync('root/etc/homeproxy/scripts/update_subscriptions.uc', 'utf8');
+	const updater = fs.readFileSync('root/etc/sfo/scripts/update_subscriptions.uc', 'utf8');
 	const readFields = source => {
 		const match = source.match(/const fields = (\{[\s\S]*?\n\s*\});/);
 		assert.ok(match, 'reference field table must remain discoverable');
@@ -48,8 +48,8 @@ test('a node from a removed subscription is not reclassified as manual', () => {
 	});
 	const subscriptions = [{ hash: 'old_hash', configured: false }];
 
-	assert.equal(isSubscriptionNode('homeproxy', 'orphan', subscriptions), true);
-	assert.equal(isSubscriptionNode('homeproxy', 'manual', subscriptions), false);
+	assert.equal(isSubscriptionNode('sfo', 'orphan', subscriptions), true);
+	assert.equal(isSubscriptionNode('sfo', 'manual', subscriptions), false);
 });
 
 test('subscriptionMatchesNode matches nodes by grouphash', () => {
@@ -63,9 +63,9 @@ test('subscriptionMatchesNode matches nodes by grouphash', () => {
 	const a = { hash: 'hash_a' };
 	const b = { hash: 'hash_b' };
 
-	assert.equal(subscriptionMatchesNode('homeproxy', 'owned_by_b', a), false);
-	assert.equal(subscriptionMatchesNode('homeproxy', 'owned_by_b', b), true);
-	assert.equal(subscriptionMatchesNode('homeproxy', 'owned_by_a', a), true);
+	assert.equal(subscriptionMatchesNode('sfo', 'owned_by_b', a), false);
+	assert.equal(subscriptionMatchesNode('sfo', 'owned_by_b', b), true);
+	assert.equal(subscriptionMatchesNode('sfo', 'owned_by_a', a), true);
 });
 
 test('bulk cleanup recognizes grouphash-owned nodes only', () => {
@@ -73,7 +73,7 @@ test('bulk cleanup recognizes grouphash-owned nodes only', () => {
 	assert.deepEqual(subscriptionNodeIDs([
 		{ '.name': 'sub1', '.type': 'node', grouphash: 'hash_one' },
 		{ '.name': 'manual', '.type': 'node' },
-		{ '.name': 'other', '.type': 'homeproxy', grouphash: 'not-a-node' }
+		{ '.name': 'other', '.type': 'sfo', grouphash: 'not-a-node' }
 	]), ['sub1']);
 });
 
@@ -94,7 +94,7 @@ test('bulk cleanup waits for other fields to validate before removing nodes', as
 	const { subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval } = loadNodeHelpers();
 	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'confirmInactiveRemoval', 'ui', 'E', '_', 'data',
 		`const o = {}; ${nodeViewSource.slice(start, end + 4)}; return o.onclick;`)(
-		uci, subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, { addNotification: () => {} }, () => {}, value => value, ['homeproxy']);
+		uci, subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, { addNotification: () => {} }, () => {}, value => value, ['sfo']);
 	const map = {
 		readonly: false,
 		invalid: true,
@@ -171,7 +171,7 @@ function removalFixture({ fail, readonly } = {}) {
 		requestAnimationFrame: callback => callback()
 	});
 	const section = {
-		map: { config: 'homeproxy', readonly: !!readonly, data }
+		map: { config: 'sfo', readonly: !!readonly, data }
 	};
 
 	return {
@@ -198,7 +198,7 @@ test('removal drops the row only after the direct save succeeded', async () => {
 	await remove('unused');
 
 	assert.deepEqual(calls, [
-		'data-remove:homeproxy:unused',
+		'data-remove:sfo:unused',
 		'data-save',
 		'row-remove',
 		'focus-next'
@@ -211,10 +211,10 @@ test('a failed removal reloads the package and keeps the row visible', async () 
 	await remove('unused');
 
 	assert.deepEqual(calls, [
-		'data-remove:homeproxy:unused',
+		'data-remove:sfo:unused',
 		'data-save',
-		'data-unload:homeproxy',
-		'data-load:homeproxy'
+		'data-unload:sfo',
+		'data-load:sfo'
 	]);
 	assert.ok(!calls.includes('row-remove'), 'the row must stay while the deletion never reached UCI');
 	assert.equal(notices.length, 1);
@@ -237,8 +237,8 @@ test('quick node apply changes only the active profile binding and respects read
  const uci={get:(_c,s,k)=>s==='config'&&k==='active_policy'?'preset_global':k==='template'?template:null,set:(...args)=>writes.push(args)};
  const option={map:{save:async()=>{saves++;}}};
  const load=new Function('s','form','uci','ui','E','_','data','main_node','let o;{'+nodeViewSource.slice(start,end)+'return o;');
- const field=load({option:()=>option},{Button:{}},uci,{addNotification(){},changes:{apply(){applies++;}}},()=>({}),v=>v,['homeproxy'],'current');
+ const field=load({option:()=>option},{Button:{}},uci,{addNotification(){},changes:{apply(){applies++;}}},()=>({}),v=>v,['sfo'],'current');
  assert.equal(field.inputtitle('other'),'Apply');assert.equal(field.readonly,false);
- await field.onclick(null,'other');assert.equal(saves,1);assert.equal(applies,1);assert.deepEqual(writes[0],['homeproxy','preset_global','main_node','other']);
+ await field.onclick(null,'other');assert.equal(saves,1);assert.equal(applies,1);assert.deepEqual(writes[0],['sfo','preset_global','main_node','other']);
  option.map.readonly=true;await field.onclick(null,'other');assert.equal(saves,1);assert.equal(writes.length,2);
 });

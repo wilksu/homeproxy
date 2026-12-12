@@ -1,5 +1,7 @@
 # 原版 HomeProxy 容器基线
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 当前运行环境已按后续授权挂载开发源码，见 [源码挂载说明](source-overlay.md)。下文记录的原版快照和新核心快照仍保留，镜像本身不包含源码挂载。
 
 建立日期：2026-09-09。这里只完成原版安装与恢复基线；没有替换开发代码或新核心，没有编译。

@@ -9,7 +9,7 @@ const allText = node => [node.text || '', ...node.children.flatMap(child => allT
 test('empty policy tables have explicit empty rows and separate fallback targets', () => {
  for (const tab of ['routing_rule', 'dns_server', 'dns_rule', 'ruleset']) {
   const view = tables.render(tab, baseline, {}, () => {});
-  const empty = view.all().find(node => node.attributes.class === 'td hp-empty-state');
+  const empty = view.all().find(node => node.attributes.class === 'td sfo-empty-state');
   assert.ok(empty, tab); assert.ok(Number(empty.attributes.colspan) > 1);
   assert.match(allText(empty), /No .* yet\./);
  }

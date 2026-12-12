@@ -6,7 +6,7 @@ UCODE=os.environ.get('UCODE')
 @unittest.skipUnless(UCODE,'UCODE required')
 class SubscriptionReferenceTests(unittest.TestCase):
  def check(self,records,removed,active='profile_custom'):
-  source=(ROOT/'root/etc/homeproxy/scripts/update_subscriptions.uc').read_text()
+  source=(ROOT/'root/etc/sfo/scripts/update_subscriptions.uc').read_text()
   body=source[source.index('function externalReferences'):source.index('\nfunction main')]
   code='''
 const records=%s;

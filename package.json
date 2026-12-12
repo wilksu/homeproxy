@@ -1,5 +1,5 @@
 {
-  "name": "homeproxy-observability",
+  "name": "sfo-observability",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",

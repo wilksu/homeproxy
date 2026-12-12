@@ -39,7 +39,7 @@ function fixture(overrides = {}) {
 				controls.push(args);
 				return overrides.controlResult ?? { result: true };
 			}
-			if (method === 'log_read') return { text: typeof logText === 'function' ? logText(`/var/run/homeproxy/${args[0]}.log`) : logText };
+			if (method === 'log_read') return { text: typeof logText === 'function' ? logText(`/var/run/sfo/${args[0]}.log`) : logText };
 			if (method === 'log_clean') { cleanedLogs.push(args); logText = ''; return { result: true }; }
 			return {};
 		}
@@ -50,7 +50,7 @@ function fixture(overrides = {}) {
 	};
 	const document = { hidden: false, body: E('body'), addEventListener: (k, fn) => { listeners[k] = fn; }, removeEventListener: () => {} };
 	const ui = { createHandlerFn: (scope, fn) => fn.bind(scope), addNotification: () => {}, showModal: () => {}, hideModal: () => {} };
-	const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/observability.js', 'utf8');
+	const source = fs.readFileSync('htdocs/luci-static/resources/view/sfo/observability.js', 'utf8');
 	const view = new Function('view', 'rpc', 'ui', 'poll', 'L', 'E', 'window', 'document', 'MutationObserver', 'requestAnimationFrame', '_', 'performance', 'setTimeout', 'clearTimeout', source)(
 		{ extend: v => v }, rpc, ui, poll, { url: p => '/' + p }, E, { addEventListener: () => {}, removeEventListener: () => {} }, document,
 		class { observe() {} disconnect() {} }, fn => queueMicrotask(fn), s => s, { now: () => Date.now() },
@@ -233,13 +233,13 @@ test('logs tab works when core is stopped, strips ANSI, pauses, cleans and stops
 });
 
 test('a quiet core opens the maintenance log, and the core source still shows its configured level', async () => {
-	const f = fixture({ log_level: 'warn', logText: path => path.endsWith('homeproxy.log') ? 'service started' : '' });
+	const f = fixture({ log_level: 'warn', logText: path => path.endsWith('sfo.log') ? 'service started' : '' });
 	await settle();
 	await f.button('Logs').click();
 	await settle();
 	assert.match(f.root.textContent, /service started/);
 	const source = walk(f.root).find(n => n.attrs['aria-label'] === 'Log source');
-	assert.equal(source.value, 'homeproxy');
+	assert.equal(source.value, 'sfo');
 	source.value = 'sing-box-c';
 	await source.attrs.change();
 	assert.match(f.root.textContent, /Core log level warn/);
@@ -267,7 +267,7 @@ test('tabs expose active state and only the selected tab is in the tab order', a
 	assert.equal(f.button('Logs').attrs['aria-selected'], 'true');
 	assert.equal(f.button('Groups').attrs['aria-selected'], 'false');
 	assert.equal(f.button('Groups').attrs.tabindex, '-1');
-	assert.equal(walk(f.root).find(n => n.attrs.role === 'tabpanel').attrs['aria-labelledby'], 'hp-tab-logs');
+	assert.equal(walk(f.root).find(n => n.attrs.role === 'tabpanel').attrs['aria-labelledby'], 'sfo-tab-logs');
 	const active = walk(f.root).find(n => n.attrs.class === 'cbi-tab');
 	assert.equal(active.firstChild, f.button('Logs'));
 });

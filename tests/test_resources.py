@@ -9,7 +9,7 @@ class ResourceTests(unittest.TestCase):
   module.verify()
   for change in ['corrupt','missing','legacy']:
    with self.subTest(change=change),tempfile.TemporaryDirectory() as tmp:
-    p=pathlib.Path(tmp)/'resources';shutil.copytree(ROOT/'root/etc/homeproxy/resources',p)
+    p=pathlib.Path(tmp)/'resources';shutil.copytree(ROOT/'root/etc/sfo/resources',p)
     if change=='corrupt':(p/'geosite-gfw.srs').write_bytes(b'bad data')
     elif change=='missing':(p/'geosite-geolocation-cn.srs').unlink()
     else:(p/'gfw_list.txt').write_text('old domain list')
@@ -19,13 +19,13 @@ class ResourceTests(unittest.TestCase):
   spec=importlib.util.spec_from_file_location('rule_seeds',ROOT/'scripts/rule-seeds.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
   for corrupt in [False,True]:
    with self.subTest(corrupt=corrupt),tempfile.TemporaryDirectory() as tmp:
-    target=pathlib.Path(tmp)/'resources';shutil.copytree(ROOT/'root/etc/homeproxy/resources',target)
+    target=pathlib.Path(tmp)/'resources';shutil.copytree(ROOT/'root/etc/sfo/resources',target)
     module.RESOURCES=target;module.MANIFEST=target/'seeds.json'
     before={p.name:p.read_bytes() for p in target.iterdir()};commits=[]
     def fetch(url):
      if 'api.github.com' in url:commits.append(url);return json.dumps({'sha':'a'*40}).encode()
      name=url.rsplit('/',1)[-1]
-     return (ROOT/'root/etc/homeproxy/resources'/('cn.srs' if corrupt and name.startswith('geosite') else name)).read_bytes()
+     return (ROOT/'root/etc/sfo/resources'/('cn.srs' if corrupt and name.startswith('geosite') else name)).read_bytes()
     module.fetch=fetch
     if corrupt:
      with self.assertRaisesRegex(ValueError,'Domain snapshots'):module.update(CORE)
@@ -35,8 +35,8 @@ class ResourceTests(unittest.TestCase):
  def test_bundled_seed_is_a_pure_dual_stack_srs(self):
   with tempfile.TemporaryDirectory() as tmp:
    p=pathlib.Path(tmp)
-   subprocess.run([CORE,'rule-set','decompile','--output',str(p/'source.json'),str(ROOT/'root/etc/homeproxy/resources/cn.srs')],check=True,capture_output=True)
-   r=subprocess.run([UCODE,str(ROOT/'root/etc/homeproxy/scripts/ip_resource.uc'),str(p/'source.json'),str(p/'addresses.json')],capture_output=True,text=True)
+   subprocess.run([CORE,'rule-set','decompile','--output',str(p/'source.json'),str(ROOT/'root/etc/sfo/resources/cn.srs')],check=True,capture_output=True)
+   r=subprocess.run([UCODE,str(ROOT/'root/etc/sfo/scripts/ip_resource.uc'),str(p/'source.json'),str(p/'addresses.json')],capture_output=True,text=True)
    self.assertEqual(r.returncode,0,r.stderr)
    data=json.loads((p/'addresses.json').read_text());self.assertTrue(data['ipv4']);self.assertTrue(data['ipv6'])
  def test_only_valid_complete_generations_replace_current(self):
@@ -46,7 +46,7 @@ class ResourceTests(unittest.TestCase):
    def fetch(rules,failure=''):
     (f.path/'input.json').write_text(json.dumps({'version':3,'rules':rules}))
     subprocess.run([CORE,'rule-set','compile','--output',str(f.path/'input.srs'),str(f.path/'input.json')],check=True,capture_output=True)
-    return f.subscription(HP_SKIP_SUBSCRIPTIONS='1',HP_UPDATE_RESOURCES='1',HP_FORCE_RESOURCE='1',FAILURE=failure)
+    return f.subscription(SFO_SKIP_SUBSCRIPTIONS='1',SFO_UPDATE_RESOURCES='1',SFO_FORCE_RESOURCE='1',FAILURE=failure)
    r=fetch([{'ip_cidr':['1.0.1.0/24','2400:3200::/32']}]);self.assertEqual(r.returncode,0,r.stdout+r.stderr)
    new=(resource/'current').readlink();generation=resource/new
    self.assertNotEqual(old,new);self.assertEqual(generation.stat().st_mode&0o777,0o755);self.assertEqual((generation/'rules.srs').stat().st_mode&0o777,0o644)
@@ -65,6 +65,6 @@ class ResourceActivationTests(unittest.TestCase):
     resource=f.path/'data/resources/cn-ip';old=(resource/'current').readlink();before=f.config()
     (f.path/'input.json').write_text(json.dumps({'version':3,'rules':[{'ip_cidr':['3.0.0.0/8']}]}))
     subprocess.run([CORE,'rule-set','compile','--output',str(f.path/'input.srs'),str(f.path/'input.json')],check=True,capture_output=True)
-    r=f.subscription(HP_UPDATE_RESOURCES='1',HP_FORCE_RESOURCE='1',FAILURE=failure)
+    r=f.subscription(SFO_UPDATE_RESOURCES='1',SFO_FORCE_RESOURCE='1',FAILURE=failure)
     self.assertNotEqual(r.returncode,0,r.stdout+r.stderr);self.assertEqual((resource/'current').readlink(),old);self.assertEqual(f.config(),before)
     self.assertNotIn('stop',f.actions());self.assertNotIn('restart',f.actions())

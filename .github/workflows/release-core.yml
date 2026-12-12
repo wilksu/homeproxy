@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths:
-      - root/usr/share/homeproxy/compat.json
+      - root/usr/share/sfo/compat.json
   workflow_dispatch:
     inputs:
       aarch64_cortex_a53:
@@ -63,7 +63,7 @@ jobs:
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           set -euo pipefail
-          manifest=root/usr/share/homeproxy/compat.json
+          manifest=root/usr/share/sfo/compat.json
           package_version=$(jq -er '.core_package_version' "$manifest")
           source_version=$(jq -er '.core_version' "$manifest")
           [[ "$package_version" =~ ^${source_version}-r[0-9]+$ ]] || {
@@ -158,7 +158,7 @@ jobs:
             GOAMD64=*) export GOAMD64="${TUNING#*=}" ;;
             *) echo "Unsupported target tuning: $TUNING" >&2; exit 1 ;;
           esac
-          tags=$(jq -r '.core_build_tags | join(",")' ../root/usr/share/homeproxy/compat.json)
+          tags=$(jq -r '.core_build_tags | join(",")' ../root/usr/share/sfo/compat.json)
           shared_ldflags=$(cat release/LDFLAGS)
           mkdir -p /tmp/core-root/usr/bin
           go build -trimpath -buildvcs=false \
@@ -196,14 +196,14 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$SIGNING_KEY" ] || { echo 'APK_SIGNING_KEY is not configured' >&2; exit 1; }
-          printf '%s\n' "$SIGNING_KEY" > /tmp/homeproxy-apk-signing.pem
-          chmod 0600 /tmp/homeproxy-apk-signing.pem
-          openssl pkey -in /tmp/homeproxy-apk-signing.pem -pubout -out /tmp/homeproxy-apk-public.pem
-          cmp /tmp/homeproxy-apk-public.pem release/homeproxy-apk.pem
+          printf '%s\n' "$SIGNING_KEY" > /tmp/sfo-apk-signing.pem
+          chmod 0600 /tmp/sfo-apk-signing.pem
+          openssl pkey -in /tmp/sfo-apk-signing.pem -pubout -out /tmp/sfo-apk-public.pem
+          cmp /tmp/sfo-apk-public.pem release/sfo-apk.pem
 
           output=/tmp/core-release
           mkdir "$output"
-          fakeroot env APK_SIGNING_KEY_FILE=/tmp/homeproxy-apk-signing.pem \
+          fakeroot env APK_SIGNING_KEY_FILE=/tmp/sfo-apk-signing.pem \
             scripts/build-core-package.sh /tmp/core-root "$TARGET" "$PACKAGE_VERSION" "$output"
           package="$output/sing-box-${PACKAGE_VERSION}-${TARGET}.apk"
           apk --keys-dir "$GITHUB_WORKSPACE/release" verify "$package"
@@ -212,7 +212,7 @@ jobs:
           grep -q "  name: sing-box$" <<<"$metadata"
           grep -q "  version: ${PACKAGE_VERSION}$" <<<"$metadata"
           grep -q "  arch: ${TARGET}$" <<<"$metadata"
-          expected_tags=$(jq -r '.core_build_tags | join(",")' root/usr/share/homeproxy/compat.json)
+          expected_tags=$(jq -r '.core_build_tags | join(",")' root/usr/share/sfo/compat.json)
           grep -q "build[[:space:]]*-tags=${expected_tags}" /tmp/core-build-info.txt
           go_version=$(python3 scripts/pairing.py core_go_version)
           grep -q ": go${go_version}$" /tmp/core-build-info.txt
@@ -271,8 +271,8 @@ jobs:
             gh release create "$RELEASE_TAG" \
               --target "$GITHUB_SHA" \
               --latest=false \
-              --title "HomeProxy paired sing-box $PACKAGE_VERSION" \
-              --notes "Architecture-specific sing-box packages built directly from the pinned upstream source with CGO disabled and signed with the HomeProxy APK key."
+              --title "SFO paired sing-box $PACKAGE_VERSION" \
+              --notes "Architecture-specific sing-box packages built directly from the pinned upstream source with CGO disabled and signed with the SFO APK key."
           fi
 
           existing=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')

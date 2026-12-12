@@ -19,22 +19,24 @@ BASE_DIR="$(cd "$(dirname $0)"; pwd)"
 PKG_DIR="$BASE_DIR/.."
 
 function get_mk_value() {
-	awk -F "$1:=" '{print $2}' "$PKG_DIR/Makefile" | xargs
+	awk -v key="$1" 'index($0, key ":=") == 1 { print substr($0, length(key) + 3); exit }' "$PKG_DIR/Makefile"
 }
 
 PKG_NAME="$(get_mk_value "PKG_NAME")"
+CONFLICTS="$(get_mk_value "CONFLICTS")"
 CORE_PACKAGE_VERSION="$(python3 "$PKG_DIR/scripts/pairing.py" core_package_version)"
-APP_DEPENDS="curl openssl-util bind-dig firewall4 kmod-nft-tproxy ucode-mod-digest"
+APP_DEPENDS="curl flock libcap-bin openssl-util bind-dig firewall4 kmod-nft-tproxy ucode-mod-digest"
 APK_DEPENDS="libc sing-box=$CORE_PACKAGE_VERSION $APP_DEPENDS"
 IPK_DEPENDS="libc, sing-box (= $CORE_PACKAGE_VERSION), ${APP_DEPENDS// /, }"
 if [ -n "$LANGUAGE" ]; then
- [ -f "$PKG_DIR/po/$LANGUAGE/homeproxy.po" ] || exit 1
+ [ -f "$PKG_DIR/po/$LANGUAGE/sfo.po" ] || exit 1
  LANGUAGE_CODE="${LANGUAGE//_/-}"
  LANGUAGE_CODE="${LANGUAGE_CODE,,}"
  case "$LANGUAGE" in zh_Hans) LANGUAGE_CODE=zh-cn;; zh_Hant) LANGUAGE_CODE=zh-tw;; esac
- PKG_NAME="luci-i18n-homeproxy-$LANGUAGE_CODE"
- APK_DEPENDS="luci-app-homeproxy"
- IPK_DEPENDS="luci-app-homeproxy"
+ PKG_NAME="luci-i18n-sfo-$LANGUAGE_CODE"
+ APK_DEPENDS="luci-app-sfo"
+ IPK_DEPENDS="luci-app-sfo"
+ CONFLICTS=""
 fi
 if [ "$RELEASE_TYPE" == "release" ] && [ -z "${PKG_VERSION:-}" ]; then
 	PKG_VERSION="$(get_mk_value "PKG_VERSION")"
@@ -64,14 +66,14 @@ if [ -z "$LANGUAGE" ]; then
  cp -fpR "$PKG_DIR/htdocs"/* "$TEMP_PKG_DIR/www/"
  cp -fpR "$PKG_DIR/root"/* "$TEMP_PKG_DIR/"
  cat > "$TEMP_PKG_DIR/lib/upgrade/keep.d/$PKG_NAME" <<-EOF
-/etc/homeproxy/api.secret
-/etc/homeproxy/tailscale/
-/etc/homeproxy/certs/
-/etc/homeproxy/cache/
+/etc/sfo/api.secret
+/etc/sfo/tailscale/
+/etc/sfo/certs/
+/etc/sfo/cache/
 EOF
 else
  mkdir -p "$TEMP_PKG_DIR/usr/lib/lua/luci/i18n/" "$TEMP_PKG_DIR/etc/uci-defaults"
- po2lmo "$PKG_DIR/po/$LANGUAGE/homeproxy.po" "$TEMP_PKG_DIR/usr/lib/lua/luci/i18n/homeproxy.$LANGUAGE_CODE.lmo"
+ po2lmo "$PKG_DIR/po/$LANGUAGE/sfo.po" "$TEMP_PKG_DIR/usr/lib/lua/luci/i18n/sfo.$LANGUAGE_CODE.lmo"
  # Register the installed language with LuCI; language metadata is package-owned.
  LANGUAGE_LABEL="$LANGUAGE_CODE"
  case "$LANGUAGE" in zh_Hans) LANGUAGE_LABEL='简体中文 (Chinese Simplified)';; zh_Hant) LANGUAGE_LABEL='繁體中文 (Chinese Traditional)';; esac
@@ -82,7 +84,7 @@ fi
 if [ "$PKG_MGR" == "apk" ]; then
 	find "$TEMP_PKG_DIR" -type f,l -printf '/%P\n' | sort > "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.list"
 	touch "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles"
-	[ -n "$LANGUAGE" ] || printf "/etc/config/homeproxy\n/etc/homeproxy/api.secret\n" >> "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles"
+	[ -n "$LANGUAGE" ] || printf "/etc/config/sfo\n/etc/sfo/api.secret\n" >> "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles"
 	cat "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles" | while IFS= read -r file; do
 		[ -f "$TEMP_PKG_DIR/$file" ] || continue
 		sha256sum "$TEMP_PKG_DIR/$file" | sed "s,$TEMP_PKG_DIR/,," >> "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles_static"
@@ -129,7 +131,7 @@ default_prerm' > "$TEMP_DIR/pre-deinstall"
 		"${APK_SIGN_ARGS[@]}" \
 		--info "name:$PKG_NAME" \
 		--info "version:$PKG_VERSION" \
-		--info "description:The modern ImmortalWrt proxy platform for ARM64/AMD64" \
+		--info "description:SFO (Sing-box for OpenWrt)" \
 		--info "arch:noarch" \
 		--info "origin:https://github.com/immortalwrt/homeproxy" \
 		--info "url:" \
@@ -138,7 +140,7 @@ default_prerm' > "$TEMP_DIR/pre-deinstall"
 		--script "post-install:$TEMP_DIR/post-install" \
 		--script "post-upgrade:$TEMP_DIR/post-upgrade" \
 		--script "pre-deinstall:$TEMP_DIR/pre-deinstall" \
-		--info "depends:$APK_DEPENDS" \
+		--info "depends:$APK_DEPENDS${CONFLICTS:+ !$CONFLICTS}" \
 		--files "$TEMP_PKG_DIR" \
 		--output "$TEMP_DIR/${PKG_NAME}-${PKG_VERSION}.apk"
 
@@ -150,6 +152,7 @@ else
 		Package: $PKG_NAME
 		Version: $PKG_VERSION
 		Depends: $IPK_DEPENDS
+		${CONFLICTS:+Conflicts: $CONFLICTS}
 		Source: https://github.com/immortalwrt/homeproxy
 		SourceName: $PKG_NAME
 		Section: luci
@@ -157,11 +160,11 @@ else
 		Maintainer: Tianling Shen <cnsztl@immortalwrt.org>
 		Architecture: all
 		Installed-Size: TO-BE-FILLED-BY-IPKG-BUILD
-		Description:  The modern ImmortalWrt proxy platform for ARM64/AMD64
+		Description: SFO (Sing-box for OpenWrt)
 	EOF
 	chmod 0644 "$TEMP_PKG_DIR/CONTROL/control"
 
-	[ -n "$LANGUAGE" ] || printf "/etc/config/homeproxy\n/etc/homeproxy/api.secret\n" > "$TEMP_PKG_DIR/CONTROL/conffiles"
+	[ -n "$LANGUAGE" ] || printf "/etc/config/sfo\n/etc/sfo/api.secret\n" > "$TEMP_PKG_DIR/CONTROL/conffiles"
 
 	echo -e '#!/bin/sh
 [ "${IPKG_NO_SCRIPT}" = "1" ] && exit 0
@@ -193,9 +196,9 @@ rm -rf "$TEMP_DIR"
 
 # Build each shipped translation as a separate optional package.
 if [ -z "$LANGUAGE" ]; then
- for translation in "$PKG_DIR"/po/*/homeproxy.po; do
+ for translation in "$PKG_DIR"/po/*/sfo.po; do
   [ -f "$translation" ] || continue
-  language_dir="${translation%/homeproxy.po}"
+  language_dir="${translation%/sfo.po}"
   bash "$BASE_DIR/build-ipk.sh" "$PKG_MGR" "$RELEASE_TYPE" "${language_dir##*/}"
  done
 fi

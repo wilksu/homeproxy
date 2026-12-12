@@ -1,4 +1,4 @@
-import { importNodes,nodeID } from '/etc/homeproxy/scripts/node_import.uc';
+import { importNodes,nodeID } from '/etc/sfo/scripts/node_import.uc';
 function check(ok,message){if(!ok)die(message);print(message,': pass\n');}
 const sample={outbounds:[{tag:'Proxy',type:'selector',outbounds:['auto']},{tag:'auto',type:'urltest',outbounds:['A'],interval:'5m'},{tag:'A',type:'shadowsocks',server:'192.0.2.1',server_port:443,method:'aes-128-gcm',password:'fixture'}]};
 const a=importNodes(sample,'source-a'),b=importNodes(sample,'source-b');

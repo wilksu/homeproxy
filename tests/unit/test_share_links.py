@@ -52,9 +52,9 @@ class ShareLinkTests(ShareLinkProbe, unittest.TestCase):
   self.assertIn('error',self.parse(['x'*(512*1024+1)],rpc=True))
 
  def test_manual_rpc_requires_write_access(self):
-  acl=json.loads((ROOT/'root/usr/share/rpcd/acl.d/luci-app-homeproxy.json').read_text())['luci-app-homeproxy']
-  self.assertNotIn('share_links_parse',acl['read']['ubus']['luci.homeproxy'])
-  self.assertIn('share_links_parse',acl['write']['ubus']['luci.homeproxy'])
+  acl=json.loads((ROOT/'root/usr/share/rpcd/acl.d/luci-app-sfo.json').read_text())['luci-app-sfo']
+  self.assertNotIn('share_links_parse',acl['read']['ubus']['luci.sfo'])
+  self.assertIn('share_links_parse',acl['write']['ubus']['luci.sfo'])
 
  def test_invalid_shadowsocks_methods_are_rejected_in_every_encoding(self):
   invalid=[]

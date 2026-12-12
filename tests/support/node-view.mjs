@@ -1,12 +1,12 @@
 /**
- * Evaluate the module-level helpers of view/homeproxy/node.js in isolation.
+ * Evaluate the module-level helpers of view/sfo/node.js in isolation.
  *
  * The helpers are plain functions in the view source, so they can be lifted
  * out and exercised with the same dependency names the view passes them.
  */
 import fs from 'node:fs';
 
-const source = fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/node.js', 'utf8');
+const source = fs.readFileSync('htdocs/luci-static/resources/view/sfo/node.js', 'utf8');
 const start = source.indexOf('function nodeReferences');
 const end = source.indexOf('\nfunction allowInsecureConfirm', start);
 

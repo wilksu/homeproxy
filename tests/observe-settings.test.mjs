@@ -12,7 +12,7 @@ const E=(tag,attrs,children)=>new Element(tag,attrs,children);
 const walk=node=>node instanceof Element?[node,...node.children.flatMap(walk)]:[];
 
 function fixture(existing) {
-	const sections=existing?{observability:{'.type':'homeproxy',external:'0'}}:{};
+	const sections=existing?{observability:{'.type':'sfo',external:'0'}}:{};
 	const events=[], options={};
 	const uci={
 		async load(){}, get(_config,section,option){const value=sections[section];return option?value?.[option]:value?.['.type'];},
@@ -37,7 +37,7 @@ function fixture(existing) {
 	const rpc={declare:({method})=>async instance=>{
 		if (method==='dashboard_launch') {
 			events.push(instance);
-			return {url:'http://192.0.2.2:5336/dashboard/homeproxy-connect.html',secret:'a'.repeat(64)};
+			return {url:'http://192.0.2.2:5336/dashboard/sfo-connect.html',secret:'a'.repeat(64)};
 		}
 		return {secret:'fixture'};
 	}};
@@ -45,7 +45,7 @@ function fixture(existing) {
 	const tab={opener:{},document:{createElement:()=>formPost,body:{appendChild(){}}}};
 	const window={location:{hostname:'127.0.0.1',protocol:'http:'},open:()=>tab};
 	const form={Map,NamedSection:class{},Flag:class{},Value:class{},ListValue:class{},DynamicList:class{},DummyValue:class{}};
-	const source=fs.readFileSync('htdocs/luci-static/resources/view/homeproxy/observe-settings.js','utf8');
+	const source=fs.readFileSync('htdocs/luci-static/resources/view/sfo/observe-settings.js','utf8');
 	const settings=new Function('baseclass','form','uci','ui','rpc','E','_','window',source)({extend:value=>value},form,uci,ui,rpc,E,value=>value,window);
 	return {settings,sections,events,options,formPost,tab,modal:()=>modal,button(label){return walk(E('div',{},modal)).find(node=>node.tag==='button'&&node.textContent===label);}};
 }
@@ -94,21 +94,21 @@ test('local Dashboard opening uses the forwarded host and puts the secret only i
 });
 
 test('the Dashboard launcher stores the selected local endpoint and removes the secret from the URL',()=>{
-	const html=fs.readFileSync('root/usr/share/homeproxy/dashboard-connect.html','utf8');
+	const html=fs.readFileSync('root/usr/share/sfo/dashboard-connect.html','utf8');
 	const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
 	const events=[];
 	const saved={id:'other',url:'https://example.test'};
-	const location={hash:'#secret='+ 'b'.repeat(64),pathname:'/dashboard/homeproxy-connect.html',
+	const location={hash:'#secret='+ 'b'.repeat(64),pathname:'/dashboard/sfo-connect.html',
 		origin:'https://router.test:5336',replace(url){events.push(url);}};
 	const history={replaceState(_state,_title,url){events.push(url);}};
 	const localStorage={
-		getItem:()=>JSON.stringify({servers:[saved,{id:'homeproxy-local',secret:'old'}]}),
+		getItem:()=>JSON.stringify({servers:[saved,{id:'sfo-local',secret:'old'}]}),
 		setItem(key,value){assert.equal(key,'sing-box-dashboard.servers');events.push(JSON.parse(value));}
 	};
 	runInNewContext(script,{location,history,localStorage,URLSearchParams});
 	assert.equal(events[0],location.pathname);
-	assert.deepEqual(events[1],{activeId:'homeproxy-local',servers:[saved,{
-		id:'homeproxy-local',name:'HomeProxy',url:location.origin,secret:'b'.repeat(64)
+	assert.deepEqual(events[1],{activeId:'sfo-local',servers:[saved,{
+		id:'sfo-local',name:'SFO',url:location.origin,secret:'b'.repeat(64)
 	}]});
 	assert.equal(events[2],'./');
 });

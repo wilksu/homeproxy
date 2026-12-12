@@ -35,12 +35,12 @@ apk mkpkg \
   --sign-key "$signing_key" \
   --info 'name:sing-box' \
   --info "version:$version" \
-  --info 'description:The universal proxy platform paired with HomeProxy' \
+  --info 'description:The universal proxy platform paired with SFO' \
   --info "arch:$arch" \
   --info 'license:GPL-3.0-or-later' \
   --info 'origin:https://github.com/wilksu/homeproxy' \
   --info 'url:https://sing-box.sagernet.org/' \
-  --info 'maintainer:HomeProxy maintainers' \
+  --info 'maintainer:SFO maintainers' \
   --info 'provides:sing-box-any' \
   --info 'depends:ca-bundle kmod-inet-diag kmod-netlink-diag kmod-tun libc' \
   --script "post-install:$post_install" \

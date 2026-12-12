@@ -37,7 +37,7 @@ MUTATIONS = [
     ('null-no-longer-unset', 'node_import.uc',
      'filter(keys(object || {}), key=>object[key]!==null)', 'keys(object || {})',
      test_node_import.NodeImportTests, 'test_network_defaults_arrays_duplicates_and_null'),
-    ('truncated-output-accepted', 'homeproxy.uc',
+    ('truncated-output-accepted', 'sfo.uc',
      'outfd.read(limit + 1)', 'outfd.read(limit)',
      test_command_output.CommandOutputTests, 'test_command_output_boundary_never_returns_a_partial_prefix'),
 ]
@@ -55,6 +55,7 @@ class RegressionGuardTests(unittest.TestCase):
                 directory = pathlib.Path(tmp)
                 for source in ucode.SCRIPTS.glob('*.uc'):
                     shutil.copy(source, directory / source.name)
+                shutil.copy(ucode.SHARED, directory / 'sfo.uc')
                 (directory / 'digest.uc').write_text(
                     "export function md5(value) { die('Unexpected hashing in model conversion'); };")
                 target = directory / filename
@@ -80,7 +81,7 @@ class RegressionGuardTests(unittest.TestCase):
                     capture_output=True, text=True, timeout=10)
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
                 result = unittest.TestResult()
-                with patch.object(ucode, 'SCRIPTS', directory):
+                with patch.object(ucode, 'SCRIPTS', directory), patch.object(ucode, 'SHARED', directory / 'sfo.uc'):
                     case(method).run(result)
                 self.assertEqual(result.testsRun, 1)
                 self.assertFalse(result.errors, result.errors)

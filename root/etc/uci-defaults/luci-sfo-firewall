@@ -1,0 +1,31 @@
+#!/bin/sh
+
+[ -f "/www/luci-static/resources/icons/loading.gif" ] && \
+	sed -i "s,/loading.svg,/loading.gif,g" "/www/luci-static/resources/view/sfo/status.js"
+
+uci -q batch <<-EOF >"/dev/null"
+	delete firewall.sfo_pre
+
+	delete firewall.sfo_forward
+	set firewall.sfo_forward=include
+	set firewall.sfo_forward.type=nftables
+	set firewall.sfo_forward.path="/var/run/sfo/fw4_forward.nft"
+	set firewall.sfo_forward.position="chain-pre"
+	set firewall.sfo_forward.chain="forward"
+
+	delete firewall.sfo_input
+	set firewall.sfo_input=include
+	set firewall.sfo_input.type=nftables
+	set firewall.sfo_input.path="/var/run/sfo/fw4_input.nft"
+	set firewall.sfo_input.position="chain-pre"
+	set firewall.sfo_input.chain="input"
+
+	delete firewall.sfo_post
+	set firewall.sfo_post=include
+	set firewall.sfo_post.type=nftables
+	set firewall.sfo_post.path="/var/run/sfo/fw4_post.nft"
+	set firewall.sfo_post.position="table-post"
+	commit firewall
+EOF
+
+exit 0

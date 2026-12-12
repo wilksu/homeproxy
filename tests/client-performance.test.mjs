@@ -2,16 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
-import { loadHomeproxy, createDocument, parseValue } from './support/luci-form.mjs';
+import { loadSfo, createDocument, parseValue } from './support/luci-form.mjs';
 import { loadClientView, renderClientForm, uciFixture } from './support/client-view.mjs';
 
 const document = createDocument();
-const FEATURES = { version: '1.14.0', with_quic: true, with_tls: true, with_grpc: true, with_ech: true, with_vifas: true, hp_has_tproxy: true, hp_has_ip_full: true, hp_has_tun: true };
+const FEATURES = { version: '1.14.0', with_quic: true, with_tls: true, with_grpc: true, with_ech: true, with_vifas: true, sfo_has_tproxy: true, sfo_has_ip_full: true, sfo_has_tun: true };
 const FEED_HASH = crypto.createHash('md5').update('https://same.test/feed').digest('hex');
 
 function configSections(routing_mode, node_count) {
 	const sections = [
-		{ '.name': 'config', '.type': 'homeproxy', active_policy:'test_profile' },
+		{ '.name': 'config', '.type': 'sfo', active_policy:'test_profile' },
         {'.name':'test_profile','.type':'policy_profile',template:routing_mode},
 		{ '.name': 'subscription', '.type': 'subscription', subscription_url: ['https://same.test/feed#Alpha'] }
 	];
@@ -30,13 +30,13 @@ function configSections(routing_mode, node_count) {
  * main_node selector exactly like the routing tab does. */
 async function outboundSelector(routing_mode, cfgvalue, node_count = 3) {
 	const uci = uciFixture(configSections(routing_mode, node_count));
-	const { hp } = loadHomeproxy({ uci, document });
-	const map = await renderClientForm(loadClientView({ hp, uci, features: FEATURES }), 'homeproxy');
+	const { sfo } = loadSfo({ uci, document });
+	const map = await renderClientForm(loadClientView({ sfo, uci, features: FEATURES }), 'sfo');
 	const recorded = map.find('main_node');
 
 	assert.ok(recorded, 'the routing tab must keep a default outbound selector');
 
-	const option = Object.assign(new hp.CBILazyListValue(), {
+	const option = Object.assign(new sfo.CBILazyListValue(), {
 		option: 'main_node',
 		keylist: recorded.keylist,
 		vallist: recorded.vallist,
@@ -105,8 +105,8 @@ test('the deferred choices are restored only once per rendered select', async ()
 });
 
 test('lazy expansion keeps selected and non-deferred choices in their original positions', () => {
-	const { hp } = loadHomeproxy({ document: createDocument() });
-	const option = Object.assign(new hp.CBILazyListValue(), {
+	const { sfo } = loadSfo({ document: createDocument() });
+	const option = Object.assign(new sfo.CBILazyListValue(), {
 		keylist: ['nil', 'node0', 'node1', 'node2', 'route'],
 		vallist: ['Disable', 'A', 'B', 'C', 'Route'],
 		lazyChoices: { node0: true, node1: true, node2: true }

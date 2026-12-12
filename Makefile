@@ -5,7 +5,8 @@
 include $(TOPDIR)/rules.mk
 include $(CURDIR)/pairing.mk
 
-LUCI_TITLE:=The modern ImmortalWrt proxy platform for ARM64/AMD64
+LUCI_NAME:=luci-app-sfo
+LUCI_TITLE:=SFO (Sing-box for OpenWrt)
 LUCI_PKGARCH:=all
 LUCI_DEPENDS:= \
 	+sing-box \
@@ -18,16 +19,27 @@ LUCI_DEPENDS:= \
 	+kmod-nft-tproxy \
 	+ucode-mod-digest
 
-LUCI_EXTRA_DEPENDS:=sing-box (=$(HP_CORE_PACKAGE_VERSION))
+LUCI_EXTRA_DEPENDS:=sing-box (=$(SFO_CORE_PACKAGE_VERSION))
 
-PKG_NAME:=luci-app-homeproxy
+PKG_NAME:=luci-app-sfo
+CONFLICTS:=luci-app-homeproxy
 
-define Package/luci-app-homeproxy/conffiles
-/etc/config/homeproxy
-/etc/homeproxy/api.secret
-/etc/homeproxy/tailscale/
-/etc/homeproxy/certs/
-/etc/homeproxy/cache/
+define Package/luci-app-sfo/conffiles
+/etc/config/sfo
+/etc/sfo/api.secret
+/etc/sfo/tailscale/
+/etc/sfo/certs/
+/etc/sfo/cache/
+endef
+
+# LuCI 25.12 resets package defaults and does not forward a top-level CONFLICTS.
+# Scope this default to the application, leaving optional translations independent.
+include $(INCLUDE_DIR)/package-defaults.mk
+SFO_APP_CONFLICTS:=$(CONFLICTS)
+SFO_PACKAGE_DEFAULT:=$(value Package/Default)
+override define Package/Default
+$(SFO_PACKAGE_DEFAULT)
+  CONFLICTS:=$(if $(filter luci-app-sfo,$(1)),$(SFO_APP_CONFLICTS))
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk

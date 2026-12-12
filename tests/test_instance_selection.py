@@ -5,19 +5,19 @@ from test_generator import ROOT, UCODE
 
 class InstanceSelectionTests(unittest.TestCase):
  def test_prepare_skips_dormant_invalid_instance(self):
-  source=(ROOT/'root/etc/init.d/homeproxy').read_text()
-  prepare=source[source.index('load_homeproxy_config()'):source.index("# we don't know")]+source[source.index('prepare_configs_inner()'):source.index('install_configs()')]
+  source=(ROOT/'root/etc/init.d/sfo').read_text()
+  prepare=source[source.index('load_sfo_config()'):source.index("# we don't know")]+source[source.index('prepare_configs_inner()'):source.index('install_configs()')]
   for client,server,bad,success in [('1','0','server',True),('0','1','client',True),('1','1','server',False),('1','1','client',False),('1','1','firewall',False),('unset','unset','server',False)]:
    with self.subTest(client=client,server=server,bad=bad),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp);(p/'scripts').mkdir();(p/'run').mkdir()
     (p/'scripts/prepare.sh').write_text('#!/bin/sh\nexit 0\n');(p/'scripts/prepare.sh').chmod(0o755)
     (p/'scripts/ensure_resources.sh').write_text('#!/bin/sh\nexit 0\n');(p/'scripts/ensure_resources.sh').chmod(0o755)
     script='''set -eu
-CONF=homeproxy
-HP_DIR="$FIXTURE"
+CONF=sfo
+SFO_DIR="$FIXTURE"
 RUN_DIR="$FIXTURE/run"
 LOG_PATH="$FIXTURE/log"
-HP_PREPARED_DIR=''
+SFO_PREPARED_DIR=''
 config_load() { :; }
 config_get() { :; }
 config_get_bool() { eval "$1=1"; }
@@ -32,11 +32,11 @@ ucode() {
  esac
  echo "$instance" >> "$FIXTURE/generated"
  [ "$instance" != "$BAD" ] || return 1
- echo '{}' > "$HP_OUTPUT_DIR/sing-box-$instance.json"
+ echo '{}' > "$SFO_OUTPUT_DIR/sing-box-$instance.json"
 }
 '''+prepare+'\nprepare_configs\n'
     env={**os.environ,'FIXTURE':tmp,'BAD':bad}
-    for key,value in [('HP_START_CLIENT',client),('HP_START_SERVER',server)]:
+    for key,value in [('SFO_START_CLIENT',client),('SFO_START_SERVER',server)]:
      env.pop(key,None)
      if value!='unset':env[key]=value
     r=subprocess.run(['sh','-c',script],env=env,capture_output=True,text=True)
@@ -49,15 +49,15 @@ ucode() {
   for client,server in [('1','0'),('0','1'),('0','0'),('1','1'),('unset','unset')]:
    with self.subTest(client=client,server=server),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp)
-    (p/'homeproxy.uc').write_text("export const HP_DIR='/etc/homeproxy'; export const RUN_DIR="+json.dumps(tmp)+"; export function isEmpty(v) { return !length(v); };")
-    cfg={'config':{'.type':'homeproxy','enabled':'1','proxy_mode':'tun'},'server':{'.type':'homeproxy','enabled':'1'},'listener':{'.type':'server','enabled':'1','firewall':'1','port':'16666'}}
+    (p/'sfo.uc').write_text("export const SFO_DIR='/etc/sfo'; export const RUN_DIR="+json.dumps(tmp)+"; export function isEmpty(v) { return !length(v); };")
+    cfg={'config':{'.type':'sfo','enabled':'1','proxy_mode':'tun'},'server':{'.type':'sfo','enabled':'1'},'listener':{'.type':'server','enabled':'1','firewall':'1','port':'16666'}}
     (p/'uci.json').write_text(json.dumps(cfg))
     for name in ['input','forward']:(p/f'fw4_{name}.nft').write_text('stale')
-    env={**os.environ,'HP_TEST_UCI':str(p/'uci.json')}
-    for key,value in [('HP_START_CLIENT',client),('HP_START_SERVER',server)]:
+    env={**os.environ,'SFO_TEST_UCI':str(p/'uci.json')}
+    for key,value in [('SFO_START_CLIENT',client),('SFO_START_SERVER',server)]:
      env.pop(key,None)
      if value!='unset':env[key]=value
-    r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(p/'*.uc'),str(ROOT/'root/etc/homeproxy/scripts/firewall_pre.uc')],env=env,capture_output=True,text=True)
+    r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(p/'*.uc'),str(ROOT/'root/etc/sfo/scripts/firewall_pre.uc')],env=env,capture_output=True,text=True)
     self.assertEqual(r.returncode,0,r.stderr)
     contents='\n'.join(f.read_text() for f in p.glob('*.nft'))
     self.assertEqual('singtun0' in contents,client!='0')

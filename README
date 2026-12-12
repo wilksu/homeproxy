@@ -1,5 +1,18 @@
-TODO:
-- Subscription page slow response with a large number of nodes
-- Refactor nft rules
-- Move ACL settings to a dedicated page
-- Any other improvements
+SFO (Sing-box for OpenWrt)
+
+A LuCI proxy client and server with native sing-box routing policies, multiple
+profiles, independent core/access settings and subscription node management.
+
+Package: luci-app-sfo (conflicts with luci-app-homeproxy)
+Configuration: /etc/config/sfo
+Runtime and data: /var/run/sfo and /etc/sfo
+RPC: luci.sfo
+
+Current architecture: docs/native-profiles.md
+Development and installation: docs/development-and-installation.md
+Tests: docs/testing.md
+Stage 3 audit: docs/stage3-gate3.md
+
+This project derives from ImmortalWrt HomeProxy. Existing upstream copyrights
+and GPL-2.0-only license notices are retained. SFO uses its own configuration,
+paths and identifiers; it does not migrate a HomeProxy installation.

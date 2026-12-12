@@ -1,4 +1,4 @@
-name: Tagged signed HomeProxy release
+name: Tagged signed SFO release
 
 on:
   push:
@@ -109,15 +109,15 @@ jobs:
           SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
         run: |
           [ -n "$SIGNING_KEY" ] || { echo 'APK_SIGNING_KEY is not configured' >&2; exit 1; }
-          printf '%s\n' "$SIGNING_KEY" > /tmp/homeproxy-apk-signing.pem
-          chmod 0600 /tmp/homeproxy-apk-signing.pem
-          openssl pkey -in /tmp/homeproxy-apk-signing.pem -pubout -out /tmp/homeproxy-apk-public.pem
-          cmp /tmp/homeproxy-apk-public.pem release/homeproxy-apk.pem
+          printf '%s\n' "$SIGNING_KEY" > /tmp/sfo-apk-signing.pem
+          chmod 0600 /tmp/sfo-apk-signing.pem
+          openssl pkey -in /tmp/sfo-apk-signing.pem -pubout -out /tmp/sfo-apk-public.pem
+          cmp /tmp/sfo-apk-public.pem release/sfo-apk.pem
 
       - name: Build signed application packages
         env:
           PKG_VERSION: ${{ needs.prepare.outputs.version }}
-          APK_SIGNING_KEY_FILE: /tmp/homeproxy-apk-signing.pem
+          APK_SIGNING_KEY_FILE: /tmp/sfo-apk-signing.pem
         run: |
           pushd .github
           fakeroot bash build-ipk.sh apk release
@@ -127,14 +127,14 @@ jobs:
 
       - name: Stage application packages and host APK tool
         run: |
-          mkdir -p /tmp/homeproxy-release-application
-          cp .github/*.apk .github/*.ipk /tmp/homeproxy-release-application/
-          cp /usr/local/bin/apk /tmp/homeproxy-release-application/apk-host
+          mkdir -p /tmp/sfo-release-application
+          cp .github/*.apk .github/*.ipk /tmp/sfo-release-application/
+          cp /usr/local/bin/apk /tmp/sfo-release-application/apk-host
 
       - uses: actions/upload-artifact@v7
         with:
           name: release-application
-          path: /tmp/homeproxy-release-application/
+          path: /tmp/sfo-release-application/
           if-no-files-found: error
 
   bundle:
@@ -148,7 +148,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           pattern: release-*
-          path: /tmp/homeproxy-release
+          path: /tmp/sfo-release
           merge-multiple: true
 
       - name: Build and verify signed repository
@@ -157,39 +157,39 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           [ -n "$SIGNING_KEY" ] || { echo 'APK_SIGNING_KEY is not configured' >&2; exit 1; }
-          printf '%s\n' "$SIGNING_KEY" > /tmp/homeproxy-apk-signing.pem
-          chmod 0600 /tmp/homeproxy-apk-signing.pem
+          printf '%s\n' "$SIGNING_KEY" > /tmp/sfo-apk-signing.pem
+          chmod 0600 /tmp/sfo-apk-signing.pem
 
-          install -m0755 /tmp/homeproxy-release/apk-host /tmp/apk
-          rm /tmp/homeproxy-release/apk-host
-          cp release/homeproxy-apk.pem /tmp/homeproxy-release/homeproxy-apk.pem
+          install -m0755 /tmp/sfo-release/apk-host /tmp/apk
+          rm /tmp/sfo-release/apk-host
+          cp release/sfo-apk.pem /tmp/sfo-release/sfo-apk.pem
 
           /tmp/apk mkndx \
             --keys-dir "$GITHUB_WORKSPACE/release" \
-            --sign-key /tmp/homeproxy-apk-signing.pem \
-            --output /tmp/homeproxy-release/packages.adb \
-            /tmp/homeproxy-release/*.apk
+            --sign-key /tmp/sfo-apk-signing.pem \
+            --output /tmp/sfo-release/packages.adb \
+            /tmp/sfo-release/*.apk
           /tmp/apk --keys-dir "$GITHUB_WORKSPACE/release" verify \
-            /tmp/homeproxy-release/*.apk \
-            /tmp/homeproxy-release/packages.adb
+            /tmp/sfo-release/*.apk \
+            /tmp/sfo-release/packages.adb
 
           printf '%s\n' \
-            "HomeProxy $VERSION" \
+            "SFO $VERSION" \
             "" \
             "Signed APK feed:" \
             "https://github.com/wilksu/homeproxy/releases/latest/download/packages.adb" \
             "" \
             "See docs/releases.md in the source repository for first-install instructions." \
-            > /tmp/homeproxy-release/INSTALL.txt
+            > /tmp/sfo-release/INSTALL.txt
 
-          pushd /tmp/homeproxy-release
-          sha256sum *.apk *.ipk homeproxy-apk.pem packages.adb INSTALL.txt > SHA256SUMS
+          pushd /tmp/sfo-release
+          sha256sum *.apk *.ipk sfo-apk.pem packages.adb INSTALL.txt > SHA256SUMS
           popd
 
       - uses: actions/upload-artifact@v7
         with:
-          name: homeproxy-${{ needs.prepare.outputs.version }}
-          path: /tmp/homeproxy-release/
+          name: sfo-${{ needs.prepare.outputs.version }}
+          path: /tmp/sfo-release/
           if-no-files-found: error
 
       - name: Create GitHub Release
@@ -198,8 +198,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            /tmp/homeproxy-release/* \
+            /tmp/sfo-release/* \
             --verify-tag \
             --latest \
-            --title "HomeProxy ${{ needs.prepare.outputs.version }}" \
+            --title "SFO ${{ needs.prepare.outputs.version }}" \
             --generate-notes

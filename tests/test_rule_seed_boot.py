@@ -90,7 +90,7 @@ class RuleSeedBootTests(unittest.TestCase):
         for filename in ['geosite-gfw.srs', 'geosite-geolocation-cn.srs']:
             with self.subTest(seed=filename), tempfile.TemporaryDirectory() as tmp:
                 directory = pathlib.Path(tmp)
-                seed = ROOT / 'root/etc/homeproxy/resources' / filename
+                seed = ROOT / 'root/etc/sfo/resources' / filename
                 source = directory / 'decoded.json'
                 subprocess.run([CORE, 'rule-set', 'decompile', '--output', str(source), str(seed)], check=True, capture_output=True)
                 domain = next(rule['domain'][0] if rule.get('domain') else rule['domain_suffix'][0]
@@ -123,7 +123,7 @@ class RuleSeedBootTests(unittest.TestCase):
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
             seed = directory / 'initial.srs'
-            shutil.copy(ROOT / 'root/etc/homeproxy/resources/geosite-gfw.srs', seed)
+            shutil.copy(ROOT / 'root/etc/sfo/resources/geosite-gfw.srs', seed)
             cfg = self.config(directory, seed, f'http://127.0.0.1:{server.server_port}/rules.srs', True)
             try:
                 with self.running(directory, cfg, 'update') as (_, log):

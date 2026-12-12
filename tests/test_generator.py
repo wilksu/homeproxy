@@ -9,7 +9,7 @@ CORE=os.environ.get('SING_BOX',shutil.which('sing-box') or '')
 def factory_config():
  import shlex
  cfg={};section=None
- for line in (ROOT/'root/etc/config/homeproxy').read_text().splitlines():
+ for line in (ROOT/'root/etc/config/sfo').read_text().splitlines():
   fields=shlex.split(line,comments=True)
   if not fields:continue
   if fields[0]=='config':section=fields[2];cfg[section]={'.type':fields[1]}
@@ -25,21 +25,21 @@ BASE['node1']={'.type':'node','type':'socks','address':'192.0.2.1','port':'1080'
 class GeneratorTests(unittest.TestCase):
  def generate(self,cfg,instance='client'):
   with tempfile.TemporaryDirectory() as tmp:
-   tmp=pathlib.Path(tmp);mods=tmp/'modules';shutil.copytree(ROOT/'root/etc/homeproxy/scripts',mods)
-   hp=mods/'homeproxy.uc';s=hp.read_text().replace("'/etc/homeproxy'",repr(str(tmp))).replace("'/var/run/homeproxy'",repr(str(tmp)))
+   tmp=pathlib.Path(tmp);mods=tmp/'modules';shutil.copytree(ROOT/'root/etc/sfo/scripts',mods)
+   sfo=mods/'sfo.uc';s=(ROOT/'root/usr/share/ucode/sfo.uc').read_text().replace("'/etc/sfo'",repr(str(tmp))).replace("'/var/run/sfo'",repr(str(tmp)))
    # Fixture validation handles only types used by this controlled config.
    s=s.replace("const ret = system(`/sbin/validate_data ${shellQuote(datatype)} ${shellQuote(data)} 2>/dev/null`);\n\treturn (ret === 0);", "if (datatype === 'ip4addr') return !!match(data, /^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$/);\n\tif (datatype === 'ip6addr') return index(data, ':') >= 0;\n\treturn true;")
-   hp.write_text(s)
+   sfo.write_text(s)
    h=mods/'config114.uc';h.write_text(h.read_text()
-    .replace("'/etc/homeproxy/api.secret'",repr(str(tmp/'api.secret')))
-    .replace("'/usr/share/homeproxy/compat.json'",repr(str(ROOT/'root/usr/share/homeproxy/compat.json'))))
+    .replace("'/etc/sfo/api.secret'",repr(str(tmp/'api.secret')))
+    .replace("'/usr/share/sfo/compat.json'",repr(str(ROOT/'root/usr/share/sfo/compat.json'))))
    (tmp/'api.secret').write_text('0'*64)
    resource=tmp/'resources/cn-ip/current';resource.mkdir(parents=True)
-   for seed in ['geosite-gfw.srs','geosite-geolocation-cn.srs']:shutil.copy(ROOT/'root/etc/homeproxy/resources'/seed,tmp/'resources'/seed)
+   for seed in ['geosite-gfw.srs','geosite-geolocation-cn.srs']:shutil.copy(ROOT/'root/etc/sfo/resources'/seed,tmp/'resources'/seed)
    source=tmp/'ip.json';source.write_text(json.dumps({'version':3,'rules':[{'ip_cidr':['192.0.2.0/24','2001:db8::/32']}]}))
    subprocess.run([CORE,'rule-set','compile','--output',str(resource/'rules.srs'),str(source)],check=True,capture_output=True)
    (resource/'addresses.json').write_text(json.dumps({'ipv4':['192.0.2.0/24'],'ipv6':['2001:db8::/32']}))
-   f=tmp/'uci.json';f.write_text(json.dumps(cfg));env={**os.environ,'HP_TEST_UCI':str(f),'HP_OUTPUT_DIR':str(tmp)}
+   f=tmp/'uci.json';f.write_text(json.dumps(cfg));env={**os.environ,'SFO_TEST_UCI':str(f),'SFO_OUTPUT_DIR':str(tmp)}
    p=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(mods/'*.uc'),'-S',str(mods/f'generate_{instance}.uc')],capture_output=True,text=True,env=env)
    self.assertEqual(p.returncode,0,p.stderr)
    result=tmp/('sing-box-c.json' if instance=='client' else 'sing-box-s.json')
@@ -89,7 +89,7 @@ class GeneratorTests(unittest.TestCase):
  def test_fresh_defaults_custom_mode(self):
   import shlex
   cfg={};section=None
-  for line in (ROOT/'root/etc/config/homeproxy').read_text().splitlines():
+  for line in (ROOT/'root/etc/config/sfo').read_text().splitlines():
    fields=shlex.split(line,comments=True)
    if not fields:continue
    if fields[0]=='config':section=fields[2];cfg[section]={'.type':fields[1]}
@@ -138,7 +138,7 @@ class GeneratorTests(unittest.TestCase):
   cfg['observability']['native_api']='1'
   result=self.generate(cfg)
   self.assertEqual(result['experimental']['clash_api']['external_controller'],'127.0.0.1:5334')
-  self.assertEqual(result['services'],[{'type':'api','tag':'homeproxy-grpc','listen':'127.0.0.1',
+  self.assertEqual(result['services'],[{'type':'api','tag':'sfo-grpc','listen':'127.0.0.1',
    'listen_port':5336,'secret':'0'*64,'dashboard':False}])
   cfg['observability'].update(external='1',listen='192.0.2.2',native_server_port='15337')
   cfg['listener']={'.type':'server','enabled':'1','type':'mixed','address':'127.0.0.1','port':'16666'}
@@ -155,8 +155,8 @@ class GeneratorTests(unittest.TestCase):
   cfg['observability'].update(external='1',listen='192.0.2.2')
   result=self.generate(cfg)
   dashboard=result['services'][0]['dashboard']
-  compat=json.loads((ROOT/'root/usr/share/homeproxy/compat.json').read_text())
-  self.assertEqual(dashboard['path'],'/etc/homeproxy/dashboard/client')
+  compat=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())
+  self.assertEqual(dashboard['path'],'/etc/sfo/dashboard/client')
   self.assertIn(compat['dashboard_commit']+'.zip',dashboard['download_url'])
   self.assertIn({'tag':dashboard['http_client'],'detour':result['route']['final']},result['http_clients'])
  def test_native_dns_and_nested_rules_survive_generation(self):
@@ -177,7 +177,7 @@ class GeneratorTests(unittest.TestCase):
  def test_servers(self):
   for protocol in ['socks','mixed','http','shadowsocks','vmess','vless','trojan','hysteria2','tuic','anytls']:
    with self.subTest(protocol=protocol):
-    c=copy.deepcopy(BASE);c['server']={'.type':'homeproxy','enabled':'1'}
+    c=copy.deepcopy(BASE);c['server']={'.type':'sfo','enabled':'1'}
     c['listener']={'.type':'server','enabled':'1','type':protocol,'address':'127.0.0.1','port':'16666','uuid':'00000000-0000-4000-8000-000000000001','password':'test-password','username':'test','shadowsocks_encrypt_method':'aes-128-gcm'}
     if protocol in ['trojan','hysteria2','tuic','anytls']:
      c['listener'].update(tls='1',tls_acme='1',tls_acme_domain=['example.com'],tls_acme_email='test@example.com')
@@ -186,7 +186,7 @@ class GeneratorTests(unittest.TestCase):
     if protocol=='vmess':self.assertEqual(result['inbounds'][0]['users'][0]['alterId'],2)
  def test_tailscale_endpoint_and_direct_library_selection(self):
   c=copy.deepcopy(BASE);c['profile_custom']['template']='custom'
-  c['node1']={'.type':'node','type':'tailscale','label':'Tailnet','tailscale_hostname':'hp-test','tailscale_accept_routes':'1','tailscale_advertise_routes':['192.0.2.0/24'],'tailscale_ssh_server':'1','tailscale_ssh_disable_sftp':'1'}
+  c['node1']={'.type':'node','type':'tailscale','label':'Tailnet','tailscale_hostname':'sfo-test','tailscale_accept_routes':'1','tailscale_advertise_routes':['192.0.2.0/24'],'tailscale_ssh_server':'1','tailscale_ssh_disable_sftp':'1'}
   r=self.generate(c);self.assertEqual(r['route']['final'],'cfg-node1-out');t=r['endpoints'][0]
   self.assertEqual(t['type'],'tailscale');self.assertTrue(t['accept_routes']);self.assertTrue(t['ssh_server']['disable_sftp']);self.assertEqual(t['advertise_routes'],['192.0.2.0/24'])
  def test_library_group_dependency_closure(self):

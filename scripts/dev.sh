@@ -4,8 +4,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 compose() {
- if [ -n "${HP_DEV_COMPOSE_OVERRIDE:-}" ]; then
-  docker compose -f compose.yaml -f "$HP_DEV_COMPOSE_OVERRIDE" "$@"
+ if [ -n "${SFO_DEV_COMPOSE_OVERRIDE:-}" ]; then
+  docker compose -f compose.yaml -f "$SFO_DEV_COMPOSE_OVERRIDE" "$@"
  else
   docker compose -f compose.yaml "$@"
  fi
@@ -44,7 +44,7 @@ PY
 case "${1:-up}" in
  up) docker version --format '{{.Server.Version}}' >/dev/null; restore_image; compose up -d --no-build --wait --wait-timeout 120 ;;
  status) compose ps -a ;;
- smoke) compose exec -T openwrt /bin/sh /opt/homeproxy-dev/smoke-core.sh ;;
+ smoke) compose exec -T openwrt /bin/sh /opt/sfo-dev/smoke-core.sh ;;
  stop) compose stop ;;
  down) compose down ;;
  logs) compose logs --tail 100 -f ;;

@@ -13,7 +13,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y cmake gcc pkg-config libjson-c-dev curl openssl python3
       - name: Provide pinned ucode (CI only)
         run: |
-          tools_dir="$RUNNER_TEMP/homeproxy-test-tools"
+          tools_dir="$RUNNER_TEMP/sfo-test-tools"
           mkdir -p "$tools_dir/ucode-src" "$tools_dir/core"
           curl -fsSL --retry 3 https://codeload.github.com/jow-/ucode/tar.gz/64cf18aa55c67e73b9acd0262a44d50b41774ed8 -o "$tools_dir/ucode.tar.gz"
           echo "313cecf4824433b923b4c2b09569cd01c0201de7031be2a3cea6a7f99513a5a9  $tools_dir/ucode.tar.gz" | sha256sum -c -
@@ -29,9 +29,9 @@ jobs:
         run: python3 scripts/test-python.py --suite guards
       - name: Provide pinned sing-box (CI only)
         run: |
-          tools_dir="$RUNNER_TEMP/homeproxy-test-tools"
-          curl -fsSL --retry 3 https://github.com/SagerNet/sing-box/releases/download/v1.14.0/sing-box-1.14.0-linux-amd64.tar.gz -o "$tools_dir/core.tar.gz"
-          echo "2375de6999f4f56ab46b4fc5ddf26a6aba1d3e61a0f4e7ddec2f4690457d5f63  $tools_dir/core.tar.gz" | sha256sum -c -
+          tools_dir="$RUNNER_TEMP/sfo-test-tools"
+          curl -fsSL --retry 3 https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-amd64.tar.gz -o "$tools_dir/core.tar.gz"
+          echo "273e16c1c7881bee94d71e2e38f5bbb5e14971995fd8dd4e145394bf6d23311b  $tools_dir/core.tar.gz" | sha256sum -c -
           tar -xf "$tools_dir/core.tar.gz" -C "$tools_dir/core" --strip-components=1
           echo "SING_BOX=$tools_dir/core/sing-box" >> "$GITHUB_ENV"
       - name: Run integration and system contracts without skips

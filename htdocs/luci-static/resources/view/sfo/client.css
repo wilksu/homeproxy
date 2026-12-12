@@ -1,0 +1,259 @@
+/* Client workspace only: do not override other LuCI pages or global themes. */
+#sfo-client .sfo-status-bar {
+ display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+ flex-wrap: wrap; padding: .9rem 1rem; margin-bottom: 1.25rem;
+ border: 1px solid var(--border-color-medium, #ddd); border-radius: 4px;
+ background: var(--background-color-medium, #fafafa);
+}
+#sfo-client #service_status[data-state="running"] { color: var(--success-color-high, #00894b); }
+#sfo-client #service_status[data-state="stopped"] { color: var(--error-color-high, #c62828); }
+#sfo-client #service_status[data-state="unknown"] { color: var(--text-color-medium, #666); }
+#sfo-client .sfo-core-version { margin-left: 1rem; color: var(--text-color-medium, #666); white-space: nowrap; }
+#sfo-client .cbi-value-field { min-width: 0; }
+#sfo-client .cbi-input-select,
+#sfo-client .cbi-select,
+#sfo-client .cbi-dropdown:not(.btn):not(.cbi-button),
+#sfo-client .cbi-dynlist { width: min(100%, 36rem); max-width: 100%; min-width: 0; }
+#sfo-client select.cbi-input-select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 2.5rem; line-height: normal; }
+#sfo-client .cbi-select select { width: 100%; margin-right: 0; padding-right: 2.5rem; }
+#sfo-client .cbi-dynlist .add-item .cbi-dropdown { width: 100%; }
+#sfo-client .sfo-full-width:not(.hidden) { display: block; }
+#sfo-client .sfo-full-width > .cbi-value-title { display: block; width: auto; float: none; text-align: left; padding: 0 0 .5rem; }
+#sfo-client .sfo-full-width > .cbi-value-field { margin-left: 0; width: 100%; max-width: none; }
+#sfo-client .sfo-full-width textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; font-family: var(--font-mono, monospace); resize: vertical; }
+#sfo-client .sfo-policy-details { border: 1px solid var(--border-color-medium, #ddd); border-radius: 4px; padding: .8rem 1rem; }
+#sfo-client .sfo-policy-details > summary { cursor: pointer; font-weight: 600; }
+#sfo-client .sfo-details-body { padding-top: .75rem; }
+#sfo-client .sfo-group-heading { padding: .75rem 0 .25rem; border-top: 1px solid var(--border-color-medium, #ddd); }
+#sfo-client .sfo-group-heading h3 { margin: 0 0 .5rem; }
+#sfo-client .sfo-group-heading p { color: var(--text-color-medium, #666); margin-bottom: .5rem; }
+#sfo-client .sfo-table-scroll { width: 100%; overflow-x: auto; margin: .75rem 0; }
+#sfo-client .sfo-policy-table { width: 100%; }
+#sfo-client .sfo-policy-table .sfo-cell-short { white-space: nowrap; word-break: normal; overflow-wrap: normal; width: 1%; }
+#sfo-client .sfo-policy-table .sfo-cell-long { white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
+#sfo-client .sfo-node-tags { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; margin-top: .75rem; }
+@media (max-width: 767px) {
+ #sfo-client .cbi-value > .cbi-value-title { text-align: left; }
+ #sfo-client .sfo-core-version { display: inline-block; margin-left: .75rem; }
+ #sfo-client .sfo-policy-details { padding: .65rem; }
+}
+
+/* Draw the single-select arrow locally instead of relying on platform rendering. */
+#sfo-client select.cbi-input-select:not([multiple]) {
+ appearance: none; -webkit-appearance: none; box-sizing: border-box;
+ height: 2rem; line-height: 1.25rem; padding: .3rem 2.5rem .3rem .5rem;
+ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E");
+ background-repeat: no-repeat; background-position: right .6rem center; background-size: .75rem .5rem;
+}
+#sfo-client .sfo-policy-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+#sfo-client .sfo-policy-toolbar select { width: 20rem; max-width: 100%; min-width: 0; flex: 0 1 20rem; }
+#sfo-client .sfo-preview-tabs { display: flex; gap: .5rem; border-bottom: 1px solid var(--border-color-medium, #ddd); margin-bottom: .75rem; }
+#sfo-client .sfo-preview-tabs button { background: transparent; color: inherit; border: 0; border-bottom: 2px solid transparent; padding: .6rem .8rem; cursor: pointer; }
+#sfo-client .sfo-preview-tabs button[aria-selected="true"] { border-bottom-color: var(--primary-color-medium, #069); font-weight: bold; }
+#sfo-client .sfo-preview-panel[hidden], #sfo-client .sfo-preview-content[hidden] { display: none; }
+#sfo-client .sfo-raw-condition { margin-top: .35rem; font-size: .9em; }
+#sfo-client .sfo-raw-condition pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .35rem; max-height: 16rem; overflow: auto; }
+#sfo-client .sfo-preview-message { color: var(--text-color-medium, #666); }
+#sfo-client .sfo-structure-status[data-state="valid"] { color: var(--success-color-high, #00894b); }
+#sfo-client .sfo-structure-status[data-state="invalid"] { color: var(--error-color-high, #c62828); }
+
+/* Keep intrinsic control widths and manually resized editors inside the workspace. */
+#sfo-client,
+#sfo-client .sfo-full-width,
+#sfo-client .sfo-full-width > output,
+#sfo-client .sfo-full-width > .cbi-value-field,
+#sfo-client .sfo-full-width > .cbi-value-field > div,
+#sfo-client .sfo-policy-details,
+#sfo-client .sfo-details-body,
+#sfo-client .sfo-preview-content,
+#sfo-client .sfo-preview-panel,
+#sfo-client .sfo-policy-toolbar {
+ min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+#sfo-client .sfo-full-width > output { display: block; width: 100%; }
+#sfo-client .sfo-policy-toolbar > * { max-width: 100%; box-sizing: border-box; }
+#sfo-client .sfo-structure-status { overflow-wrap: anywhere; }
+
+#sfo-client .sfo-policy-workspace { min-width: 0; max-width: 100%; }
+#sfo-client .sfo-policy-hint { margin: 0; color: var(--text-color-medium, #666); }
+#sfo-client .sfo-policy-hint button { padding: .25rem .5rem; }
+#sfo-client [data-name="_control"] > .cbi-value-field { margin-left: 0; }
+#sfo-client [data-name="_control"] .cbi-section { margin: 0; border: 0; padding: 0; }
+
+#sfo-client .sfo-policy-panel-body,
+#sfo-client .sfo-connection-settings { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#sfo-client .sfo-connection-settings { border: 1px solid var(--border-color-medium, #ddd); border-radius: 4px; padding: .8rem 1rem; }
+#sfo-client .sfo-connection-settings > summary { font-weight: 600; cursor: pointer; }
+#sfo-client .sfo-connection-settings > .cbi-section { border: 0; margin: 1rem 0 0; padding: 0; }
+#sfo-client .sfo-empty-state { padding: 1.5rem; text-align: center; color: var(--text-color-medium, #666); }
+#sfo-client .sfo-policy-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem 0; }
+#sfo-client .sfo-policy-fallback > span { min-width: 0; overflow-wrap: anywhere; }
+#sfo-client .sfo-policy-tools { margin: .75rem 0; }
+#sfo-client .cbi-input-text { max-width: 100%; box-sizing: border-box; }
+/* LuCI attaches dialogs to the body, outside the client root. */
+.sfo-policy-modal { width: min(60rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); box-sizing: border-box; }
+.sfo-policy-modal .sfo-policy-dialog { max-height: 65vh; overflow: auto; min-width: 0; overflow-wrap: anywhere; }
+.sfo-policy-modal .sfo-detail-fields { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); gap: .5rem 1rem; margin: 0 0 1rem; }
+.sfo-policy-modal .sfo-detail-fields dt { font-weight: 600; }
+.sfo-policy-modal .sfo-detail-fields dd { min-width: 0; margin: 0; }
+.sfo-policy-modal .sfo-detail-fields ul { margin: 0; padding-left: 1rem; }
+.sfo-policy-modal pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.sfo-policy-modal details { margin: 1rem 0; }
+.sfo-policy-modal summary { cursor: pointer; }
+@media (max-width: 767px) {
+ .sfo-policy-modal .sfo-detail-fields { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+ .sfo-policy-modal .sfo-detail-fields dd { margin-bottom: .6rem; }
+ #sfo-client .sfo-connection-settings { padding: .65rem; }
+}
+
+#sfo-client .sfo-policy-fallback button { margin-left: .5rem; }
+#sfo-client .sfo-row-actions { display: flex; gap: .25rem; flex-wrap: nowrap; white-space: nowrap; width: max-content; }
+.sfo-policy-editor { max-height: 65vh; overflow: auto; min-width: 0; }
+.sfo-policy-modal .sfo-policy-editor input,
+.sfo-policy-modal .sfo-policy-editor select,
+.sfo-policy-modal .sfo-policy-editor .cbi-dropdown,
+.sfo-policy-modal .sfo-policy-editor .cbi-dynlist { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.sfo-policy-modal .sfo-policy-editor .cbi-value-field { min-width: 0; }
+.sfo-policy-modal .sfo-editor-error { color: var(--error-color-high, #c62828); overflow-wrap: anywhere; }
+.sfo-policy-modal > .right { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+@media (max-width: 767px) {
+ .sfo-policy-modal .sfo-policy-editor .cbi-value { flex-direction: column; align-items: stretch; }
+ .sfo-policy-modal .sfo-policy-editor .cbi-value-title { flex-basis: auto; text-align: left; }
+ .sfo-policy-modal .sfo-policy-editor .cbi-value-field { margin-left: 0; }
+}
+
+/* Policy dialogs live under body, so their controls need the same scoped treatment. */
+.sfo-policy-modal .cbi-value-field .cbi-input-text,
+.sfo-policy-modal .cbi-select,
+.sfo-policy-modal .cbi-input-select,
+.sfo-policy-modal .cbi-dynlist,
+.sfo-policy-modal .cbi-dropdown:not(.btn):not(.cbi-button) { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.sfo-policy-modal .cbi-dynlist .add-item { min-width: 0; }
+.sfo-policy-modal .cbi-select select { width: 100%; margin-right: 0; }
+.sfo-policy-modal select.cbi-input-select:not([multiple]) {
+ appearance: none; -webkit-appearance: none; box-sizing: border-box;
+ height: 2rem; line-height: 1.25rem; padding: .3rem 2.5rem .3rem .5rem;
+ white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E");
+ background-repeat: no-repeat; background-position: right .6rem center; background-size: .75rem .5rem;
+}
+.sfo-policy-modal .sfo-native-editor textarea { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; resize: vertical; font-family: var(--font-mono, monospace); }
+.sfo-policy-modal .sfo-native-status { overflow-wrap: anywhere; }
+.sfo-policy-modal .sfo-native-status[data-state="invalid"] { color: var(--error-color-high, #c62828); }
+.sfo-policy-modal .sfo-native-status[data-state="valid"] { color: var(--success-color-high, #00894b); }
+.sfo-policy-modal .sfo-native-label { display: block; margin-bottom: .5rem; font-weight: 600; }
+.sfo-policy-modal .sfo-policy-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.sfo-policy-modal .sfo-policy-toolbar select { width: 22rem; max-width: 100%; min-width: 0; flex: 0 1 22rem; }
+.sfo-policy-modal .sfo-detail-items { list-style: none; padding-left: 0 !important; }
+.sfo-policy-modal .sfo-detail-items > li + li { border-top: 1px solid var(--border-color-medium, #ddd); margin-top: .75rem; padding-top: .75rem; }
+.sfo-policy-modal .sfo-detail-items h5, .sfo-policy-modal .sfo-detail-group h5 { margin: 0 0 .75rem; font-weight: 600; }
+.sfo-policy-modal .sfo-detail-group { border-top: 1px solid var(--border-color-medium, #ddd); margin-top: .75rem; padding-top: .75rem; }
+#sfo-client .sfo-policy-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+#sfo-client .sfo-row-actions .btn { flex: none; padding-left: .4rem; padding-right: .4rem; margin: 0; }
+
+@media (max-width: 767px) {
+ /* Keep match/target columns readable while scrolling only the table container. */
+ #sfo-client .sfo-policy-table.sfo-policy-editable { min-width: 40rem; }
+}
+
+/* Independent global access controls and the profile being edited. */
+#sfo-client .sfo-runtime-controls { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+#sfo-client .sfo-enable-control { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
+#sfo-client .sfo-runtime-profile { margin-top: .6rem; overflow-wrap: anywhere; }
+#sfo-client .sfo-core-version { margin-left: 0; }
+#sfo-client .sfo-core-workspace,
+#sfo-client .sfo-access-workspace,
+#sfo-client .sfo-profile-workspace { border: 1px solid var(--border-color-medium, #ddd); border-radius: 4px; padding: 1rem; margin-bottom: 1.25rem; min-width: 0; }
+#sfo-client .sfo-workspace-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
+#sfo-client .sfo-workspace-heading h3 { display: inline; margin-right: .75rem; }
+#sfo-client .sfo-scope-label,
+#sfo-client .sfo-profile-heading > span { color: var(--text-color-medium, #666); font-size: .9em; }
+#sfo-client .sfo-profile-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
+#sfo-client .sfo-profile-toolbar > label { display: grid; gap: .5rem; flex: 1 1 20rem; min-width: 0; }
+#sfo-client .sfo-profile-toolbar .sfo-policy-tools { margin: 0; }
+#sfo-client .sfo-profile-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; margin: .75rem 0; }
+#sfo-client .sfo-profile-heading h3 { margin: 0; }
+#sfo-client .sfo-profile-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; border-top: 1px solid var(--border-color-medium, #ddd); padding-top: 1rem; }
+#sfo-client .sfo-workspace-message { overflow-wrap: anywhere; margin: .6rem 0 0; }
+#sfo-client .sfo-workspace-message:empty { display: none; }
+#sfo-client .sfo-core-workspace .cbi-map,
+#sfo-client .sfo-access-workspace .cbi-map,
+#sfo-client .sfo-profile-workspace .cbi-map { margin: 0; }
+@media (max-width: 767px) {
+ #sfo-client .sfo-core-workspace, #sfo-client .sfo-access-workspace, #sfo-client .sfo-profile-workspace { padding: .65rem; }
+ #sfo-client .sfo-workspace-heading > .btn { width: 100%; }
+ #sfo-client .sfo-profile-toolbar select { width: 100%; }
+}
+
+#sfo-client .sfo-power-toggle { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; min-width: 6rem; justify-content: center; }
+#sfo-client .sfo-power-toggle::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--text-color-medium, #777); }
+#sfo-client .sfo-power-toggle[data-state="running"]::before { background: var(--success-color-high, #00894b); }
+#sfo-client .sfo-power-message { flex-basis: 100%; font-size: .9em; overflow-wrap: anywhere; color: var(--text-color-medium, #666); }
+#sfo-client .sfo-power-message:empty { display: none; }
+#sfo-client .sfo-profile-footer .btn[hidden], #sfo-client .sfo-profile-toolbar .btn[hidden] { display: none; }
+.sfo-policy-modal:has(.sfo-create-profile) { width: min(48rem, calc(100vw - 2rem)); }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile { max-height: 70vh; overflow: auto; padding: .25rem; min-width: 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile .cbi-map, .sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile .cbi-section { margin: 0; border: 0; padding: 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-intro { margin: 0 0 1rem; color: var(--text-color-medium, #666); }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; border: 0; margin: 1rem 0; padding: 0; min-width: 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-points legend { font-weight: 600; padding: 0 0 .6rem; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point { display: flex; align-items: flex-start; gap: .6rem; border: 1px solid var(--border-color-medium, #ddd); border-radius: 5px; padding: .8rem; margin: 0; cursor: pointer; min-width: 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point:has(input:checked) { border-color: var(--primary-color-medium, #069); background: var(--background-color-medium, #f5f8fb); }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point input { flex: none; margin: .15rem 0 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point span { min-width: 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point strong, .sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point small { display: block; overflow-wrap: anywhere; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-point small { color: var(--text-color-medium, #666); line-height: 1.5; margin-top: .35rem; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-node[hidden] { display: none; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-note { padding: .75rem; border-left: 3px solid var(--border-color-medium, #ddd); margin: 1rem 0 0; line-height: 1.6; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-summary { border: 1px solid var(--border-color-medium, #ddd); border-radius: 5px; padding: .85rem 1rem; margin: 0 0 1rem; overflow-wrap: anywhere; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-summary p { margin: .5rem 0 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-create-summary .sfo-copy-draft { font-weight: 600; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-editor-error { margin: .75rem 0 0; }
+.sfo-policy-modal:has(.sfo-create-profile) .sfo-editor-error:empty { display: none; }
+@media (max-width: 600px) {
+ .sfo-policy-modal:has(.sfo-create-profile) .sfo-starting-points { grid-template-columns: minmax(0, 1fr); }
+ .sfo-policy-modal:has(.sfo-create-profile) > .right { flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+ .sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile .cbi-value { display: block; }
+ .sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile .cbi-value-title { display: block; float: none; width: auto; text-align: left; padding: 0 0 .45rem; }
+ .sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile .cbi-value-field { margin-left: 0; width: 100%; min-width: 0; }
+ .sfo-policy-modal:has(.sfo-create-profile) .sfo-create-profile .cbi-value-field .cbi-input-text { width: 100%; }
+}
+
+#sfo-client .sfo-readonly-field { pointer-events: none; }
+
+/* The status bar and three cards share the same outer box and content inset. */
+#sfo-client > .sfo-status-bar,
+#sfo-client > .sfo-core-workspace,
+#sfo-client > .sfo-profile-workspace,
+#sfo-client > .sfo-access-workspace { box-sizing: border-box; width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; padding: 1rem; }
+#sfo-client .sfo-status-bar { justify-content: flex-start; gap: .6rem 1rem; }
+#sfo-client .sfo-runtime-title { font-size: 1.1rem; white-space: nowrap; }
+#sfo-client .sfo-runtime-profile { display: inline-flex; align-items: baseline; gap: .35rem; margin-top: 0; min-width: 0; max-width: 24rem; }
+#sfo-client .sfo-running-profile { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sfo-client .sfo-diagnostics { margin-left: auto; white-space: nowrap; }
+#sfo-client .sfo-core-version, #sfo-client #service_status { flex: none; white-space: nowrap; margin-left: 0; }
+#sfo-client > .sfo-profile-workspace > h3 { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.4; }
+#sfo-client .sfo-workspace-heading h3 { font-size: 1.1rem; line-height: 1.4; }
+@media (max-width: 767px) {
+ #sfo-client > .sfo-status-bar, #sfo-client > .sfo-core-workspace, #sfo-client > .sfo-profile-workspace, #sfo-client > .sfo-access-workspace { padding: .65rem; }
+ #sfo-client .sfo-runtime-profile { max-width: 100%; }
+}
+/* LuCI themes style every header as navigation; keep this status block in normal flow. */
+#sfo-client .sfo-status-bar { position: static; top: auto; z-index: auto; color: var(--text-color-high, #333); }
+#sfo-client .sfo-runtime-title, #sfo-client .sfo-runtime-profile, #sfo-client .sfo-running-profile { color: var(--text-color-high, #333); }
+#sfo-client .sfo-status-bar .sfo-diagnostics { color: var(--primary-color-medium, #069); }
+
+.sfo-policy-modal .sfo-policy-import > label, .sfo-policy-modal .sfo-import-binding { display: flex; flex-direction: column; gap: .4rem; margin: .75rem 0; min-width: 0; }
+.sfo-policy-modal .sfo-import-binding > span { overflow-wrap: anywhere; }
+.sfo-policy-modal .sfo-policy-import input[type="file"] { max-width: 100%; margin: .5rem 0; }
+.sfo-policy-modal .sfo-policy-import textarea { margin: .5rem 0; }
+
+#sfo-client .sfo-dirty { display: inline-block; margin-left: .75rem; font-size: .85em; color: var(--text-color-medium, #666); }
+#sfo-client .sfo-dirty[data-dirty="true"] { color: var(--warn-color-high, #995900); font-weight: 600; }
+
+#sfo-client .sfo-missing-node, .sfo-policy-modal .sfo-missing-node { color: var(--error-color-high, #b52222); }
+#sfo-client .sfo-missing-node .cbi-input-select, .sfo-policy-modal .sfo-missing-node .cbi-input-select { border-color: var(--error-color-high, #b52222); }
+#sfo-client .sfo-missing-node[hidden] { display: none; }

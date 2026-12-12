@@ -1,5 +1,7 @@
 # 当前节点运行验证（2026-09-09）
 
+> Archived pre-SFO audit record. Names, paths, hashes and test results below describe that historical HomeProxy build, not the current SFO package. Current paths and isolation requirements are documented in [Stage 3](stage3-gate3.md).
+
 只在 HomeProxy 开发容器执行，无编译、无批量节点测试、无文件下载性能测试。用户导入的订阅与节点保留。
 
 当前设置：

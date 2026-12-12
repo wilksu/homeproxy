@@ -27,25 +27,75 @@ shutil.copytree(src,out/src.name);(out/(src.name+'.args')).write_text(json.dumps
      env['APK_SIGNING_KEY_FILE']=str(key)
     r=subprocess.run(['bash',str(repo/'.github/build-ipk.sh'),manager,'release'],cwd=ROOT,env=env,capture_output=True,text=True)
     self.assertEqual(r.returncode,0,r.stderr)
-    main=capture/'luci-app-homeproxy';lang=capture/'luci-i18n-homeproxy-zh-cn'
+    main=capture/'luci-app-sfo';lang=capture/'luci-i18n-sfo-zh-cn'
     self.assertTrue(main.exists());self.assertTrue(lang.exists())
     self.assertFalse(list(main.rglob('*.lmo')))
-    resources=main/'etc/homeproxy/resources'
+    resources=main/'etc/sfo/resources'
     self.assertEqual({f.name for f in resources.iterdir()},{'cn.srs','geosite-gfw.srs','geosite-geolocation-cn.srs','seeds.json'})
-    self.assertTrue((lang/'usr/lib/lua/luci/i18n/homeproxy.zh-cn.lmo').exists())
-    self.assertFalse((lang/'etc/config/homeproxy').exists())
-    self.assertTrue((main/'usr/share/ucode/homeproxy_certificates.uc').is_file())
-    self.assertTrue(os.access(main/'etc/homeproxy/scripts/update_subscriptions_ui.sh',os.X_OK))
-    self.assertIn('luci.languages.zh_cn',(lang/'etc/uci-defaults/luci-i18n-homeproxy-zh-cn').read_text())
+    self.assertTrue((lang/'usr/lib/lua/luci/i18n/sfo.zh-cn.lmo').exists())
+    self.assertFalse((lang/'etc/config/sfo').exists())
+    self.assertTrue((main/'usr/share/ucode/sfo_certificates.uc').is_file())
+    self.assertTrue((main/'usr/share/ucode/sfo.uc').is_file())
+    self.assertFalse((main/'etc/sfo/scripts/sfo.uc').exists())
+    self.assertFalse(any('homeproxy' in str(path.relative_to(main)) for path in main.rglob('*')))
+    self.assertTrue(os.access(main/'etc/sfo/scripts/update_subscriptions_ui.sh',os.X_OK))
+    self.assertIn('luci.languages.zh_cn',(lang/'etc/uci-defaults/luci-i18n-sfo-zh-cn').read_text())
     self.assertEqual(len(list((repo/'.github').glob('*.'+manager))),2)
     if manager=='apk':
-     self.assertTrue((repo/'.github/luci-app-homeproxy-2026.09.12.apk').exists())
-     self.assertTrue((repo/'.github/luci-i18n-homeproxy-zh-cn-2026.09.12.apk').exists())
-     args=json.loads((capture/'luci-app-homeproxy.args').read_text())
+     self.assertTrue((repo/'.github/luci-app-sfo-2026.09.12.apk').exists())
+     self.assertTrue((repo/'.github/luci-i18n-sfo-zh-cn-2026.09.12.apk').exists())
+     args=json.loads((capture/'luci-app-sfo.args').read_text())
      self.assertEqual(args[args.index('--sign-key')+1],str(key))
-     self.assertIn('openssl-util',next(a for a in args if a.startswith('depends:')).split())
+     deps=next(a for a in args if a.startswith('depends:')).removeprefix('depends:').split()
+     paired=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())['core_package_version']
+     self.assertEqual(set(deps),{'libc','sing-box='+paired,'curl','flock','libcap-bin','openssl-util','bind-dig','firewall4','kmod-nft-tproxy','ucode-mod-digest','!luci-app-homeproxy'})
+     for dependency in ['openssl-util','flock','libcap-bin','!luci-app-homeproxy']:self.assertIn(dependency,deps)
+     lang_args=json.loads((capture/'luci-i18n-sfo-zh-cn.args').read_text());self.assertIn('depends:luci-app-sfo',lang_args);self.assertFalse(any('!luci-app-homeproxy' in a for a in lang_args))
     else:
-     self.assertTrue((repo/'.github/luci-app-homeproxy_2026.09.12_all.ipk').exists())
-     self.assertTrue((repo/'.github/luci-i18n-homeproxy-zh-cn_2026.09.12_all.ipk').exists())
-     self.assertIn('openssl-util',(main/'CONTROL/control').read_text())
+     self.assertTrue((repo/'.github/luci-app-sfo_2026.09.12_all.ipk').exists())
+     self.assertTrue((repo/'.github/luci-i18n-sfo-zh-cn_2026.09.12_all.ipk').exists())
+     metadata=(main/'CONTROL/control').read_text()
+     for dependency in ['openssl-util','flock','libcap-bin']:self.assertIn(dependency,metadata)
+     self.assertEqual([line for line in metadata.splitlines() if line.startswith('Conflicts:')],['Conflicts: luci-app-homeproxy']);self.assertNotIn('Conflicts:',(lang/'CONTROL/control').read_text())
     self.assertIn('+openssl-util',(ROOT/'Makefile').read_text())
+
+ def test_sdk_metadata_keeps_conflict_on_app_and_names_translation_independent_of_checkout(self):
+  # Model LuCI's actual package/default expansion; no SDK build or packager runs.
+  with tempfile.TemporaryDirectory() as tmp:
+   sdk=pathlib.Path(tmp);(sdk/'include').mkdir();(sdk/'feeds/luci').mkdir(parents=True)
+   (sdk/'rules.mk').write_text('INCLUDE_DIR:=$(TOPDIR)/include\n')
+   (sdk/'include/package-defaults.mk').write_text("""define Package/Default
+CONFLICTS:=
+DEPENDS:=
+EXTRA_DEPENDS:=
+endef
+""")
+   (sdk/'include/package.mk').write_text("""include $(INCLUDE_DIR)/package-defaults.mk
+define BuildPackage
+$(eval $(Package/Default))
+$(eval $(Package/$(1)))
+$(info META|$(1)|$(TITLE)|$(CONFLICTS)|$(EXTRA_DEPENDS)|$(DEPENDS)|$(strip $(Package/$(1)/conffiles)))
+endef
+""")
+   (sdk/'feeds/luci/luci.mk').write_text("""LUCI_NAME?=$(notdir ${CURDIR})
+LUCI_BASENAME?=$(patsubst luci-app-%,%,$(LUCI_NAME))
+include $(INCLUDE_DIR)/package.mk
+define Package/$(PKG_NAME)
+TITLE:=$(LUCI_TITLE)
+DEPENDS:=$(LUCI_DEPENDS)
+EXTRA_DEPENDS:=$(LUCI_EXTRA_DEPENDS)
+endef
+$(eval $(call BuildPackage,$(PKG_NAME)))
+define Package/luci-i18n-$(LUCI_BASENAME)-zh-cn
+TITLE:=Chinese translation
+DEPENDS:=$(PKG_NAME)
+endef
+$(eval $(call BuildPackage,luci-i18n-$(LUCI_BASENAME)-zh-cn))
+""")
+   result=subprocess.run(['make','-s','-f',str(ROOT/'Makefile'),'TOPDIR='+str(sdk),'--eval=all:;@true','all'],cwd=ROOT,capture_output=True,text=True)
+   self.assertEqual(result.returncode,0,result.stderr)
+   rows={row.split('|')[1]:row.split('|')[2:] for row in result.stdout.splitlines() if row.startswith('META|')}
+   app=rows['luci-app-sfo'];self.assertEqual(app[0],'SFO (Sing-box for OpenWrt)');self.assertEqual(app[1],'luci-app-homeproxy');self.assertEqual(app[2],'sing-box (=1.14.6-r1)')
+   for name in ['sing-box','curl','flock','libcap-bin','openssl-util','bind-dig','firewall4','kmod-nft-tproxy','ucode-mod-digest']:self.assertIn('+'+name,app[3].split())
+   self.assertEqual(set(app[4].split()),{'/etc/config/sfo','/etc/sfo/api.secret','/etc/sfo/tailscale/','/etc/sfo/certs/','/etc/sfo/cache/'})
+   translation=rows['luci-i18n-sfo-zh-cn'];self.assertEqual(translation[1:4],['','','luci-app-sfo'])

@@ -36,9 +36,9 @@ class SubscriptionImportTests(unittest.TestCase):
    (directory/'digest.uc').write_text('export function md5(value) { return '+json.dumps(hashes)+'[value]; };')
    (directory/'input').write_text(document if parse else json.dumps(document))
    expression = 'subscriptionDocument(readfile('+json.dumps(str(directory/'input'))+'))' if parse else 'importNodes(json(readfile('+json.dumps(str(directory/'input'))+')), '+json.dumps(source)+')'
-   script = "import {readfile} from 'fs'; import {importNodes,subscriptionDocument} from "+json.dumps(str(ROOT/'root/etc/homeproxy/scripts/node_import.uc'))+"; try {print(sprintf('%J',{result:"+expression+"}));} catch(e) {print(sprintf('%J',{error:''+e}));}"
+   script = "import {readfile} from 'fs'; import {importNodes,subscriptionDocument} from "+json.dumps(str(ROOT/'root/etc/sfo/scripts/node_import.uc'))+"; try {print(sprintf('%J',{result:"+expression+"}));} catch(e) {print(sprintf('%J',{error:''+e}));}"
    result = subprocess.run([UCODE, '-L', str(directory/'*.uc'), '-e', script], capture_output=True, text=True,
-    env={**os.environ, 'HP_OUTPUT_DIR':tmp, 'PATH':str(pathlib.Path(CORE).parent)+os.pathsep+os.environ['PATH']})
+    env={**os.environ, 'SFO_OUTPUT_DIR':tmp, 'PATH':str(pathlib.Path(CORE).parent)+os.pathsep+os.environ['PATH']})
    self.assertEqual(result.returncode, 0, result.stderr)
    return json.loads(result.stdout)
 

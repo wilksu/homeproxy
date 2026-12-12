@@ -33,10 +33,10 @@ matrix; do not duplicate it in this document.
 Before merging a change that affects subscription UI or ownership, use an isolated source and verify both outcomes:
 
 1. Reference one of its nodes from the active profile, remove the URL and save. The URL must reappear with the exact reference
-   listed, and `/etc/config/homeproxy` must remain unchanged.
+   listed, and `/etc/config/sfo` must remain unchanged.
 2. Make that profile inactive, remove the URL again and use **Save current settings**. Wait for “Configuration changes
    applied” and the final LuCI reload. Confirm the URL, source section and all owned nodes are absent from
-   `/etc/config/homeproxy` and that the inactive profile retains the exact original node ID. Its UI must show the missing-node warning,
+   `/etc/config/sfo` and that the inactive profile retains the exact original node ID. Its UI must show the missing-node warning,
    and activation must fail until rebound. Confirm no target-scoped UCI changes remain.
 3. Reload the node and client pages at desktop and compact widths. Confirm source labels remain distinguishable,
    there is no orphan manual node, no horizontal overflow and no post-login console error.
@@ -53,7 +53,7 @@ subscription-state differences, rejects overlapping node/settings edits, validat
 atomically replaces the config. The commit lock is released before activation; the service lock serializes activation
 and recovery. Core/control/profile revisions are independent from nodes. Reads never wait on these locks.
 
-Direct fetch runs as primary GID 5567 with `capsh`, using the verified `homeproxy-fetch` group. Both Redirect and
+Direct fetch runs as primary GID 5568 with `capsh`, using the verified `sfo-fetch` group. Both Redirect and
 TUN output interception return early for this socket GID. Updates never stop the client before a fetch and only
 restart the client after a successful changed-node commit; stopped instances remain stopped. Resource updates
 may additionally apply access rules when China-IP bypass is enabled. Rollback applies only the transaction's diff
