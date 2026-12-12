@@ -5412,7 +5412,7 @@ msgid "Profile to view or edit"
 msgstr "查看或编辑策略"
 
 msgid "Profiles"
-msgstr "策略管理"
+msgstr "分流策略"
 
 msgid "Running profile unavailable"
 msgstr "无法读取运行中的策略"
@@ -5573,8 +5573,8 @@ msgstr "请先复制预置策略"
 msgid "The active preset is read only. Duplicate it in Client Settings before choosing another node."
 msgstr "当前预置策略只读。请先在客户端设置中复制为自己的策略，再更换节点。"
 
-msgid "Controls traffic initiated by the router itself. Apply access control to take effect."
-msgstr "控制路由器本机主动发起的流量，修改后点击“应用访问控制”生效。"
+msgid "Controls traffic initiated by the router itself. Save access control to take effect."
+msgstr "控制路由器本机主动发起的流量，修改后点击“保存访问控制”生效。"
 
 msgid "Bind outbound"
 msgstr "绑定出站"
@@ -5710,8 +5710,8 @@ msgid "Save this profile and activate its policy and protocol sniffing?"
 msgstr "保存此方案并启用其策略与协议嗅探设置？"
 
 #: htdocs/luci-static/resources/view/sfo/client.js:161
-msgid "Unsaved core environment and access control changes are kept in their own cards."
-msgstr "未保存的核心环境与访问控制修改会保留在各自卡片中。"
+msgid "Unsaved core environment and access control changes are kept in their own tabs."
+msgstr "未保存的核心环境与访问控制修改会保留在各自标签页中。"
 
 #: htdocs/luci-static/resources/view/sfo/client.js:215
 msgid "Copies rules, DNS, node selections and protocol sniffing into an independent custom profile."
@@ -5730,8 +5730,8 @@ msgid "Applies to all profiles. Empty enables automatic detection."
 msgstr "对所有方案生效。留空以自动检测。"
 
 #: htdocs/luci-static/resources/view/sfo/client.js:374
-msgid "Core & Interception Environment"
-msgstr "核心与接管环境"
+msgid "Core Environment"
+msgstr "核心环境"
 
 #: htdocs/luci-static/resources/view/sfo/client.js:374
 msgid "Global · all profiles"
@@ -5757,3 +5757,15 @@ msgstr "删除未启用方案使用的节点？"
 #: htdocs/luci-static/resources/view/sfo/node.js:62
 msgid "These inactive profiles will keep their original node IDs and require rebinding before activation:"
 msgstr "以下未启用方案将保留原节点 ID，启用前需要重新绑定："
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Advanced tuning"
+msgstr "进阶调优"
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Leave empty for the default timeout of 300 seconds."
+msgstr "留空使用默认超时 300 秒。"
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Leave empty or enter 0 for unlimited sessions."
+msgstr "留空或填 0 表示不限制会话数。"

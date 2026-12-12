@@ -60,12 +60,26 @@ class ProfileCommandTests(unittest.TestCase):
     def test_save_core_rejects_profile_flags_unknown_keys_and_invalid_types_without_commit(self):
         for core in [None, [], {'sniff': '1'}, {'log_level': True}, {'ipv6_support': 'yes'},
                      {'proxy_mode': 'unknown'}, {'bind_interface': 'eth0;touch /tmp/bad'},
-                     {'udp_timeout': '-1'}, {'udp_nat_max': '4294967296'}, {'udp_timeout': ''}]:
+                     {'udp_timeout': '-1'}, {'udp_nat_max': '4294967296'}, {'udp_timeout': '1.2'},
+                     {'udp_timeout': 'abc'}, {'udp_nat_max': '-1'}, {'udp_timeout': '4294967296'}]:
             with self.subTest(core=core):
                 status, result, saved = self.command('save_core', core=core)
                 self.assertNotEqual(status, 0)
                 self.assertIn('error', result)
                 self.assertIsNone(saved)
+
+    def test_save_core_clears_udp_overrides_to_runtime_defaults(self):
+        config = self.config()
+        config['config'].update(udp_timeout='123', udp_nat_max='2048')
+        names = ['proxy_mode', 'ipv6_support', 'bind_interface', 'log_level', 'tcpip_stack',
+                 'udp_mapping', 'udp_filtering', 'udp_timeout', 'udp_nat_max']
+        core = {key: config['config'][key] for key in names}
+        core.update(udp_timeout='', udp_nat_max='')
+        status, result, saved = self.command('save_core', config, core=core)
+        self.assertEqual(status, 0, result)
+        self.assertEqual(result['apply'], 'core')
+        self.assertEqual(saved['config']['udp_timeout'], '')
+        self.assertEqual(saved['config']['udp_nat_max'], '')
 
     def test_active_sniff_and_policy_edits_restart_core_and_metadata_edits_do_not(self):
         for patch, expected in [({'label': 'Renamed'}, 'none'), ({'sniff': '0'}, 'core')]:

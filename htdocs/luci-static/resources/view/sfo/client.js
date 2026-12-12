@@ -89,6 +89,12 @@ return view.extend({
   const profileWarning=E('p',{class:'sfo-missing-node',role:'alert'});
   const coreMessage=E('p',{class:'sfo-workspace-message',role:'status','aria-live':'polite'});
   const coreDirty=E('span',{class:'sfo-dirty',role:'status'}),accessDirty=E('span',{class:'sfo-dirty',role:'status'}),profileDirty=E('span',{class:'sfo-dirty',role:'status'});
+  const workspaceTabs=[];
+  function showWorkspace(id,focus=false) {
+   profileEditor?.capture();accessEditor?.capture();coreEditor?.capture();
+   for(const entry of workspaceTabs){const active=entry.id===id;entry.panel.hidden=!active;entry.tab.setAttribute('aria-selected',String(active));entry.tab.setAttribute('tabindex',active?'0':'-1');entry.item.classList.toggle('cbi-tab',active);entry.item.classList.toggle('cbi-tab-disabled',!active);if(active&&focus)entry.tab.focus();}
+   sync();
+  }
   const runtimeState=E('strong',{id:'service_status',role:'status','aria-live':'polite'}),runtimeName=E('strong',{class:'sfo-running-profile'});
   let powerPending = null;
   const powerMessage = E('span', { class: 'sfo-power-message', role: 'status', 'aria-live': 'polite' });
@@ -147,6 +153,7 @@ return view.extend({
    copy.disabled=create.disabled=busy||readonly;remove.disabled=busy||readonly||active||p.template!=='custom';accessButton.disabled=busy||readonly||!store.accessDirty();picker.disabled=busy;
    coreButton.disabled=busy||readonly||!store.coreDirty();
    for(const [indicator,changed] of [[coreDirty,store.coreDirty()],[accessDirty,store.accessDirty()],[profileDirty,dirty]]){indicator.textContent=changed?_('Unsaved changes'):_('Saved');indicator.dataset.dirty=String(changed);}
+   for(const entry of workspaceTabs)entry.badge.hidden=!(entry.id==='core'?store.coreDirty():entry.id==='access'?store.accessDirty():store.profiles().some(p=>store.dirty(p.id)));
    picker.replaceChildren(...[false,true].map(custom=>E('optgroup',{label:custom?_('My profiles'):_('Built-in profiles')},store.profiles().filter(p=>(p.template==='custom')===custom).map(p=>E('option',{value:p.id,selected:p.id===selected?'':null},policyName(p)+(p.id===statusSnapshot.active?' · '+_('Current'):'')+(store.dirty(p.id)?' · '+_('Unsaved changes'):''))))));
    switchButton.disabled=readonly||busy;root.classList.toggle('sfo-saving',busy);root.inert=busy;status();
   }
@@ -169,7 +176,7 @@ return view.extend({
    if(readonly||busy)return;
    profileEditor.capture();const id=selected,p=store.entry(id).record;
    ui.showModal(_('Use this profile'),[E('p',{},statusSnapshot.running?.client?_('Save this profile and activate its policy and protocol sniffing?'):_('Save and select this profile for the next start? The core will remain stopped.')),
-    E('p',{},_('Unsaved core environment and access control changes are kept in their own cards.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:()=>{if(selected!==id)return;ui.hideModal();saveProfile(true);}},_('Confirm'))])]);
+    E('p',{},_('Unsaved core environment and access control changes are kept in their own tabs.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:()=>{if(selected!==id)return;ui.hideModal();saveProfile(true);}},_('Confirm'))])]);
   }
 
   async function createProfile(duplicate) {
@@ -353,20 +360,24 @@ return view.extend({
    o=add(form.ListValue,'proxy_mode',_('Interception backend'));o.value('redirect',_('Redirect TCP'));if(features.sfo_has_tproxy)o.value('redirect_tproxy',_('Redirect TCP + TProxy UDP'));if(features.sfo_has_tun&&features.sfo_has_ip_full){o.value('redirect_tun',_('Redirect TCP + Tun UDP'));o.value('tun',_('Tun TCP/UDP'));}if(!o.keylist.includes(c.proxy_mode))o.value(c.proxy_mode,c.proxy_mode);o.rmempty=false;
    o=add(form.Flag,'ipv6_support',_('IPv6 support'));o.rmempty=false;
    o=add(widgets.DeviceSelect,'bind_interface',_('Default egress interface'));o.noaliases=true;o.description=_('Applies to all profiles. Empty enables automatic detection.');
-   o=add(form.ListValue,'log_level',_('Log level'));for(const level of ['trace','debug','info','warn','error','fatal'])o.value(level,level);o.rmempty=false;
    o=add(form.ListValue,'tcpip_stack',_('TCP/IP stack'));o.value('system',_('System'));if(features.with_gvisor){o.value('mixed',_('Mixed'));o.value('gvisor','gVisor');}if(!o.keylist.includes(c.tcpip_stack))o.value(c.tcpip_stack,c.tcpip_stack);for(const mode of ['redirect_tun','tun'])o.depends('sfo_core.config.proxy_mode',mode);o.rmempty=false;
    for(const key of ['udp_mapping','udp_filtering']){o=add(form.ListValue,key,key==='udp_mapping'?_('UDP NAT mapping'):_('UDP NAT filtering'));for(const [value,label] of [['endpoint_independent',_('Endpoint independent')],['address_dependent',_('Address dependent')],['address_and_port_dependent',_('Address and port dependent')]])o.value(value,label);for(const mode of ['redirect_tproxy','redirect_tun','tun'])o.depends('sfo_core.config.proxy_mode',mode);o.rmempty=false;}
-   for(const [key,title] of [['udp_timeout',_('UDP NAT expiration time')],['udp_nat_max',_('Maximum UDP sessions')]]){o=add(form.Value,key,title);o.datatype='uinteger';for(const mode of ['redirect_tproxy','redirect_tun','tun'])o.depends('sfo_core.config.proxy_mode',mode);}
+   for(const [key,title,placeholder,hint] of [['udp_timeout',_('UDP NAT expiration time'),'300',_('Leave empty for the default timeout of 300 seconds.')],['udp_nat_max',_('Maximum UDP sessions'),'0',_('Leave empty or enter 0 for unlimited sessions.')]]){o=add(form.Value,key,title);o.datatype='and(uinteger,range(0,4294967295))';o.placeholder=placeholder;o.description=hint;for(const mode of ['redirect_tproxy','redirect_tun','tun'])o.depends('sfo_core.config.proxy_mode',mode);}
+   o=add(form.ListValue,'log_level',_('Log level'));for(const level of ['trace','debug','info','warn','error','fatal'])o.value(level,level);o.rmempty=false;
    const capture=()=>{const next=store.core();for(const option of fields){const value=option.formvalue('config');if(value!=null)next[option.option]=value;}store.setCore(next);};
-   const node=await m.render();coreEditor={map:m,capture,parse:async()=>{m.checkDepends();await m.parse();capture();}};
+   const node=await m.render(),advanced=E('details',{class:'sfo-advanced-core'},E('summary',{},_('Advanced tuning')));
+   // Move rendered rows within this map; every option keeps its original section and dependencies.
+   const rows=['tcpip_stack','udp_mapping','udp_filtering','udp_timeout','udp_nat_max','log_level'].map(key=>node.querySelector('[data-name="'+key+'"]'));
+   rows[0].parentNode.insertBefore(advanced,rows[0]);for(const row of rows)advanced.appendChild(row);
+   coreEditor={map:m,capture,parse:async()=>{m.checkDepends();await m.parse();capture();}};
    for(const event of ['input','widget-change'])node.addEventListener(event,()=>{capture();sync();});coreHost.replaceChildren(node);
   }
   async function buildAccess() {
    const m=new form.JSONMap({control:store.access()});m.config='sfo_access';m.readonly=readonly;m.sfoRole='access';const s=m.section(form.NamedSection,'control','control');s.addremove=false;
    for(const [tab,title] of [['interface',_('Interface Control')],['sources',_('Source device selection')],['destinations',_('Destination bypass')]])s.tab(tab,title);
    const fields=[];const add=(tab,widget,key,title)=>{const option=field(s,tab,widget,key,title);fields.push(option);return option;};
-   let o=add('interface',widgets.DeviceSelect,'listen_interfaces',_('Listen interfaces'));o.multiple=true;o.noaliases=true;
-   o=add('interface',form.Flag,'proxy_self',_('Intercept router traffic'));o.rmempty=false;o.description=_('Controls traffic initiated by the router itself. Apply access control to take effect.');
+   let o=add('interface',widgets.DeviceSelect,'listen_interfaces',_('Listen interfaces'));o.multiple=true;o.noaliases=true;o.description=_('Only process traffic from specific interfaces. Leave empty for all.');
+   o=add('interface',form.Flag,'proxy_self',_('Intercept router traffic'));o.rmempty=false;o.description=_('Controls traffic initiated by the router itself. Save access control to take effect.');
    o=add('sources',form.ListValue,'lan_proxy_mode',_('Source device selection'));for(const [key,title] of [['disabled',_('All source devices')],['listed_only',_('Only listed source devices')],['except_listed',_('Exclude listed source devices')]])o.value(key,title);o.rmempty=false;
    for(const [prefix,mode] of [['lan_proxy','listed_only'],['lan_direct','except_listed']])for(const [family,datatype] of [['ipv4','or(ip4addr,cidr4)'],['ipv6','or(ip6addr,cidr6)'],['mac','macaddr']]){const key=prefix+(family==='mac'?'_mac_addrs':'_'+family+'_ips');o=add('sources',form.DynamicList,key,family==='mac'?_('Source MAC addresses'):_('Source addresses')+' · '+(family==='ipv4'?'IPv4':'IPv6'));o.datatype=datatype;o.depends('sfo_access.control.lan_proxy_mode',mode);for(const [value,label] of hints[family])o.value(value,label);}
    for(const family of ['ipv4','ipv6']){o=add('destinations',form.DynamicList,'bypass_'+family,_('Destination bypass')+' · '+(family==='ipv4'?'IPv4':'IPv6'));o.datatype=family==='ipv4'?'or(ip4addr,cidr4)':'or(ip6addr,cidr6)';}
@@ -382,9 +393,23 @@ return view.extend({
    E('span', {class:'sfo-core-version'}, 'sing-box '+(features.version||'—')),
    E('a', {class:'sfo-diagnostics',href:L.url('admin/services/sfo/status')}, _('Diagnostics')), powerMessage
   ]));
-  root.appendChild(E('section',{class:'sfo-core-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('div',{},[E('h3',{},_('Core & Interception Environment')),E('span',{class:'sfo-scope-label'},_('Global · all profiles')),coreDirty]),coreButton]),coreHost,coreMessage]));
-  root.appendChild(E('section',{class:'sfo-access-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('div',{},[E('h3',{},_('Access Control')),E('span',{class:'sfo-scope-label'},_('Global · firewall only')),accessDirty]),accessButton]),accessHost,E('p',{class:'sfo-policy-hint'},_('Applies independently without restarting the core. The scope stays the same when switching profiles.')),accessMessage]));
-  root.appendChild(E('section',{class:'sfo-profile-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('h3',{},_('Profiles')),profileDirty]),E('div',{class:'sfo-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'sfo-policy-tools'},[create,copy,remove,...(!readonly?[E('button',{type:'button',class:'btn',click:event=>importProfile(event.currentTarget)},_('Import policy'))]:[])])]),profileWarning,profileHost,E('footer',{class:'sfo-profile-footer'},[activate,save]),profileMessage]));
+  const tablist=E('ul',{class:'cbi-tabmenu sfo-workspace-tabs',role:'tablist','aria-label':_('Client Settings')});root.appendChild(tablist);
+  const panels=[
+   ['profiles',_('Profiles'),E('section',{class:'sfo-profile-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('h3',{},_('Profiles')),profileDirty]),E('div',{class:'sfo-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'sfo-policy-tools'},[create,copy,remove,...(!readonly?[E('button',{type:'button',class:'btn',click:event=>importProfile(event.currentTarget)},_('Import policy'))]:[])])]),profileWarning,profileHost,E('footer',{class:'sfo-profile-footer'},[activate,save]),profileMessage])],
+   ['access',_('Access Control'),E('section',{class:'sfo-access-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('div',{},[E('h3',{},_('Access Control')),E('span',{class:'sfo-scope-label'},_('Global · firewall only')),accessDirty]),accessButton]),accessHost,E('p',{class:'sfo-policy-hint'},_('Applies independently without restarting the core. The scope stays the same when switching profiles.')),accessMessage])],
+   ['core',_('Core Environment'),E('section',{class:'sfo-core-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('div',{},[E('h3',{},_('Core Environment')),E('span',{class:'sfo-scope-label'},_('Global · all profiles')),coreDirty]),coreButton]),coreHost,coreMessage])]
+  ];
+  for(const [id,title,panel] of panels){
+   const badge=E('span',{class:'sfo-tab-dirty',role:'img','aria-label':_('Unsaved changes'),title:_('Unsaved changes')},'●');badge.hidden=true;
+   const tab=E('button',{type:'button',role:'tab',id:'sfo-tab-'+id,'aria-controls':'sfo-panel-'+id,'aria-selected':String(id==='profiles'),tabindex:id==='profiles'?'0':'-1',click:()=>showWorkspace(id),keydown:event=>{
+    const index=workspaceTabs.findIndex(entry=>entry.id===id),key=event.key;
+    const next=key==='Home'?0:key==='End'?workspaceTabs.length-1:key==='ArrowRight'?(index+1)%workspaceTabs.length:key==='ArrowLeft'?(index+workspaceTabs.length-1)%workspaceTabs.length:null;
+    if(next!==null){event.preventDefault();showWorkspace(workspaceTabs[next].id,true);}
+   }},[title,badge]);
+   const item=E('li',{role:'presentation',class:id==='profiles'?'cbi-tab':'cbi-tab-disabled'},tab);tablist.appendChild(item);
+   panel.setAttribute('id','sfo-panel-'+id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','sfo-tab-'+id);panel.setAttribute('tabindex','0');panel.hidden=id!=='profiles';root.appendChild(panel);
+   workspaceTabs.push({id,tab,item,panel,badge});
+  }
   window.addEventListener('beforeunload',event=>{profileEditor?.capture();accessEditor?.capture();coreEditor?.capture();if(store.anyDirty()){event.preventDefault();event.returnValue='';}});
   poll.add(()=>getClientStatus().then(value=>{if(value.error)throw new Error(value.error);if(!busy){statusSnapshot={...statusSnapshot,...value};if(acceptNodeLabels(value.node_labels))profileEditor?.refresh();sync();}}).catch(()=>{runtimeState.textContent=_('Status unavailable');runtimeState.dataset.state='unknown';}),5);
   await buildCore();await buildAccess();await showProfile(selected);sync();return root;

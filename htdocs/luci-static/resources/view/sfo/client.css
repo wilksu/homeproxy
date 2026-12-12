@@ -157,6 +157,16 @@
 }
 
 /* Independent global access controls and the profile being edited. */
+#sfo-client > .sfo-workspace-tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border-color-medium, #ddd); }
+#sfo-client > .sfo-workspace-tabs > li { float: none; margin: 0 0 -1px; padding: 0; border: 0; background: none; }
+#sfo-client .sfo-workspace-tabs [role="tab"] { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1rem; margin: 0; border: 1px solid transparent; border-radius: 4px 4px 0 0; background: transparent; color: var(--text-color-medium, #666); font: inherit; cursor: pointer; }
+#sfo-client .sfo-workspace-tabs [aria-selected="true"] { border-color: var(--border-color-medium, #ddd); border-bottom-color: var(--background-color-high, #fff); background: var(--background-color-high, #fff); color: var(--primary-color-medium, #069); font-weight: 600; }
+#sfo-client .sfo-workspace-tabs [role="tab"]:focus-visible { outline: 2px solid var(--primary-color-medium, #069); outline-offset: -3px; }
+#sfo-client .sfo-tab-dirty { color: var(--warn-color-high, #995900); font-size: .65em; }
+#sfo-client .sfo-tab-dirty[hidden], #sfo-client > [role="tabpanel"][hidden] { display: none; }
+#sfo-client > [role="tabpanel"] { border-top: 0; border-radius: 0 0 4px 4px; }
+#sfo-client .sfo-advanced-core { margin-top: .8rem; border-top: 1px solid var(--border-color-medium, #ddd); padding-top: .75rem; }
+#sfo-client .sfo-advanced-core > summary { cursor: pointer; font-weight: 600; margin-bottom: .75rem; }
 #sfo-client .sfo-runtime-controls { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
 #sfo-client .sfo-enable-control { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
 #sfo-client .sfo-runtime-profile { margin-top: .6rem; overflow-wrap: anywhere; }
@@ -183,6 +193,12 @@
  #sfo-client .sfo-core-workspace, #sfo-client .sfo-access-workspace, #sfo-client .sfo-profile-workspace { padding: .65rem; }
  #sfo-client .sfo-workspace-heading > .btn { width: 100%; }
  #sfo-client .sfo-profile-toolbar select { width: 100%; }
+ #sfo-client .cbi-value:not(.hidden) { display: block; }
+ #sfo-client .cbi-value > .cbi-value-title { display: block; float: none; flex-basis: auto; width: 100%; text-align: left; padding: 0 0 .45rem; }
+ #sfo-client .cbi-value > .cbi-value-field { display: block; margin-left: 0; width: 100%; max-width: 100%; min-width: 0; }
+ #sfo-client .cbi-input-text, #sfo-client select.cbi-input-select, #sfo-client .cbi-select,
+ #sfo-client .cbi-dropdown:not(.btn):not(.cbi-button), #sfo-client .cbi-dynlist { width: 100%; box-sizing: border-box; }
+ #sfo-client .sfo-workspace-tabs [role="tab"] { padding: .65rem .7rem; gap: .35rem; }
 }
 
 #sfo-client .sfo-power-toggle { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; min-width: 6rem; justify-content: center; }

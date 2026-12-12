@@ -21,6 +21,12 @@ class ProfileModelTests(unittest.TestCase):
   for p in profiles:self.assertEqual(p['main_node'],'nil');self.assertEqual(p['sniff'],'1');self.assertNotIn('core',p)
   r=self.probe("print(sprintf('%J',{catalog:catalog(u),core:coreConfig(u)}));",c)
   self.assertEqual(len(r['core']),9);self.assertNotIn('sniff',r['core'])
+  self.assertEqual(r['core']['udp_timeout'],'');self.assertEqual(r['core']['udp_nat_max'],'')
+  self.assertEqual(r['core']['bind_interface'],'');self.assertNotIn('listen_interfaces',c['control'])
+ def test_udp_runtime_defaults_and_uint32_boundaries(self):
+  r=self.probe("const valid=[],invalid=[];for(let key in ['udp_timeout','udp_nat_max']){for(let value in ['','0','300','4294967295'])push(valid,validateCore({[key]:value})[key]);for(let value in ['-1','1.2','abc',' 1','4294967296',1,false,null]){try{validateCore({[key]:value});push(invalid,false);}catch(e){push(invalid,true);}}}print(sprintf('%J',{valid,invalid,defaults:validateCore({})}));")
+  self.assertEqual(r['valid'],['','0','300','4294967295']*2);self.assertEqual(r['invalid'],[True]*16)
+  self.assertEqual(r['defaults']['udp_timeout'],'');self.assertEqual(r['defaults']['udp_nat_max'],'')
  def test_sniff_changes_are_local_and_never_copy_global_core_settings(self):
   r=self.probe("const p=readProfile(u,'profile_custom');p.sniff='0';writeProfile(u,validateProfile(u,p));print(sprintf('%J',{profile:readProfile(u,p.id),other:readProfile(u,'preset_global'),core:coreConfig(u),raw:u.get_all('sfo',p.id)}));")
   self.assertEqual(r['profile']['sniff'],'0');self.assertEqual(r['other']['sniff'],'1');self.assertNotIn('core',r['raw']);self.assertEqual(r['core']['proxy_mode'],'redirect_tproxy')

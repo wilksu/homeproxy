@@ -76,6 +76,7 @@ export function createElement(tag, attrs, children) {
 					node.appendChild(item.children);
 					continue;
 				}
+				if (item.parentNode) item.remove();
 				item.parentNode = node;
 				node.children.push(item);
 			}

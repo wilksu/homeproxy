@@ -11,7 +11,7 @@ class TransactionConcurrencyTests(unittest.TestCase):
     read=subprocess.run(['ucode',str(f.scripts/'profile_command.uc'),'get'],capture_output=True,text=True,env=f.env,timeout=2)
     self.assertEqual(read.returncode,0,read.stderr);self.assertEqual(json.loads(read.stdout)['active'],'profile_custom')
     access=json.loads(read.stdout)['control'];access['proxy_self']='0'
-    for key in ['lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6']:access.setdefault(key,[])
+    for key in ['listen_interfaces','lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6']:access.setdefault(key,[])
     result=f.client(f.request('save_access',control=access));self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     core=f.client(f.request('save_core',core={'log_level':'debug'}));self.assertEqual(core.returncode,0,core.stdout+core.stderr)
     cfg=f.config();p={k:v for k,v in cfg['profile_custom'].items() if not k.startswith('.')};p.update(id='profile_other',label='Other')

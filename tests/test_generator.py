@@ -83,6 +83,15 @@ class GeneratorTests(unittest.TestCase):
      for i in ins:
       self.assertEqual(i['udp_mapping'],'address_dependent');self.assertEqual(i['udp_filtering'],'address_dependent')
       self.assertEqual(i['udp_nat_max'],2048);self.assertEqual(i['udp_timeout'],'123s')
+ def test_empty_udp_defaults_use_300_seconds_and_null_session_limit(self):
+  for proxy in ['redirect_tproxy','tun']:
+   for maximum in ['', '0']:
+    with self.subTest(proxy=proxy,maximum=maximum):
+     c=copy.deepcopy(BASE);c['config'].update(proxy_mode=proxy,udp_timeout='',udp_nat_max=maximum)
+     r=self.generate(c)
+     for inbound in r['inbounds']:
+      if inbound['type'] in ['tproxy','tun']:
+       self.assertEqual(inbound['udp_timeout'],'300s');self.assertIsNone(inbound['udp_nat_max'])
  def test_disabled_udp_has_no_tproxy_listener(self):
   c=copy.deepcopy(BASE);c['config']['proxy_mode']='redirect'
   self.assertFalse(any(i['type']=='tproxy' for i in self.generate(c)['inbounds']))

@@ -5413,7 +5413,7 @@ msgstr ""
 msgid "The active preset is read only. Duplicate it in Client Settings before choosing another node."
 msgstr ""
 
-msgid "Controls traffic initiated by the router itself. Apply access control to take effect."
+msgid "Controls traffic initiated by the router itself. Save access control to take effect."
 msgstr ""
 
 msgid "Bind outbound"
@@ -5550,7 +5550,7 @@ msgid "Save this profile and activate its policy and protocol sniffing?"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/sfo/client.js:161
-msgid "Unsaved core environment and access control changes are kept in their own cards."
+msgid "Unsaved core environment and access control changes are kept in their own tabs."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/sfo/client.js:215
@@ -5570,7 +5570,7 @@ msgid "Applies to all profiles. Empty enables automatic detection."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/sfo/client.js:374
-msgid "Core & Interception Environment"
+msgid "Core Environment"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/sfo/client.js:374
@@ -5596,4 +5596,16 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/sfo/node.js:62
 msgid "These inactive profiles will keep their original node IDs and require rebinding before activation:"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Advanced tuning"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Leave empty for the default timeout of 300 seconds."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Leave empty or enter 0 for unlimited sessions."
 msgstr ""

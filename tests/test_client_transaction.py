@@ -10,7 +10,7 @@ class ClientTransactionTests(unittest.TestCase):
     if operation=='save_core':payload={'core':{k:before['config'][k] for k in ['proxy_mode','ipv6_support','bind_interface','log_level','tcpip_stack','udp_mapping','udp_filtering','udp_timeout','udp_nat_max']}};payload['core']['log_level']='debug';affected='config'
     elif operation=='save_access':
      control={**before['control'],'proxy_self':'0'};control.pop('.type')
-     for key in ['lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6']:control[key]=[]
+     for key in ['listen_interfaces','lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6']:control[key]=[]
      payload={'control':control};affected='control'
     else:
      p={k:v for k,v in before['profile_custom'].items() if not k.startswith('.')};payload={'profile':{**p,'id':'profile_custom','sniff':'0'}};affected='profile_custom'

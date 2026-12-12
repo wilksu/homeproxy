@@ -190,13 +190,18 @@ export function loadClientView({ sfo, uci, features, hosts = {}, catalog, update
         }
         async render() {
             this.root=createElement('div',{class:'cbi-map'});
-            for(const section of this.children) for(const field of section.children) if(field.cfgvalue) this.root.appendChild(field.cfgvalue());
+            for(const section of this.children) for(const field of section.children) {
+                const frame=field.renderFrame();frame.setAttribute('data-name',field.option);
+                const matches=frame.matches;frame.matches=selector=>selector==='[data-name="'+field.option+'"]'||matches(selector);
+                if(field.cfgvalue)frame.appendChild(field.cfgvalue());
+                this.root.appendChild(frame);
+            }
             return this.root;
         }
     }
     const defaultCatalog=()=>{
         const active=uci.get('sfo','config','active_policy')||'test_profile',p=uci.get('sfo',active)||{},template=p.template||'global';
-        return {profiles:[{id:active,label:'Test profile',template,main_node:p.main_node||'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',sniff:'1',native:template==='custom'?(p.native||JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns'}})):null}],core:{proxy_mode:'redirect_tproxy',ipv6_support:'1',bind_interface:'',log_level:'warn',tcpip_stack:'system',udp_mapping:'endpoint_independent',udp_filtering:'endpoint_independent',udp_timeout:'300',udp_nat_max:'0'},active,enabled:true,revision:'revision',control:{},running:{client:true,server:false},runtime:{id:active,label:'Test profile'}};
+        return {profiles:[{id:active,label:'Test profile',template,main_node:p.main_node||'nil',dns_server:'8.8.8.8',china_dns_server:'223.5.5.5',sniff:'1',native:template==='custom'?(p.native||JSON.stringify({route:{rules:[],rule_set:[],final:'direct-out'},dns:{servers:[{type:'local',tag:'dns'}],rules:[],final:'dns'}})):null}],core:{proxy_mode:'redirect_tproxy',ipv6_support:'1',bind_interface:'',log_level:'warn',tcpip_stack:'system',udp_mapping:'endpoint_independent',udp_filtering:'endpoint_independent',udp_timeout:'',udp_nat_max:''},active,enabled:true,revision:'revision',control:{},running:{client:true,server:false},runtime:{id:active,label:'Test profile'}};
     };
     const classes = {
         JSONMap: RecordingJSONMap,

@@ -5,7 +5,7 @@ import { nodeModel } from 'node_model';
 
 export const coreDefaults = {
  proxy_mode: 'redirect_tproxy', ipv6_support: '1', bind_interface: '', log_level: 'warn',
- tcpip_stack: 'system', udp_mapping: 'endpoint_independent', udp_filtering: 'endpoint_independent', udp_timeout: '300', udp_nat_max: '0'
+ tcpip_stack: 'system', udp_mapping: 'endpoint_independent', udp_filtering: 'endpoint_independent', udp_timeout: '', udp_nat_max: ''
 };
 export const accessKeys = ['listen_interfaces','proxy_self','lan_proxy_mode','lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6','bypass_cn_traffic'];
 function parse(value, fallback) { if (!value) return fallback; try { return json(value); } catch(e) { die('Invalid profile JSON: ' + e); } }
@@ -44,7 +44,7 @@ export function validateCore(core) {
  const enums={proxy_mode:['redirect','redirect_tproxy','redirect_tun','tun'],ipv6_support:['0','1'],log_level:['trace','debug','info','warn','error','fatal'],tcpip_stack:['system','mixed','gvisor'],udp_mapping:['endpoint_independent','address_dependent','address_and_port_dependent'],udp_filtering:['endpoint_independent','address_dependent','address_and_port_dependent']};
  for(let key in keys(c))if(type(c[key]) !== 'string')die('Core setting must be text: '+key);
  for(let key in keys(enums))if(!(c[key] in enums[key]))die('Invalid core setting: '+key);
- for(let key in ['udp_timeout','udp_nat_max'])if(!match(c[key],/^[0-9]+$/) || length(c[key])>10 || +c[key]>4294967295)die('Invalid UDP setting: '+key);
+ for(let key in ['udp_timeout','udp_nat_max'])if(c[key]!=='' && (!match(c[key],/^[0-9]+$/) || length(c[key])>10 || +c[key]>4294967295))die('Invalid UDP setting: '+key);
  if(c.bind_interface && !match(c.bind_interface,/^[a-zA-Z0-9_.:@-]{1,64}$/))die('Invalid egress interface');
  return c;
 };

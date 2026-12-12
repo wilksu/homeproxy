@@ -6,7 +6,7 @@ import { loadClientView, renderClientForm, uciFixture, Recorder } from './suppor
 async function workspace({ hosts = {}, service } = {}) {
  const uci = uciFixture([{ '.name': 'config', '.type': 'sfo' }]);
  const { sfo } = loadSfo({ uci });
- const view = loadClientView({ sfo, uci, service, features: { version: '1.14.0', sfo_has_tproxy: true, sfo_has_tun: true, sfo_has_ip_full: true, with_gvisor: true } });
+ const view = loadClientView({ sfo, uci, service, features: { version: '1.14.6', sfo_has_tproxy: true, sfo_has_tun: true, sfo_has_ip_full: true, with_gvisor: true } });
  const map = await renderClientForm(view, 'sfo', hosts, {}, { sfo: { instances: { 'sing-box-c': { running: true } } } });
  return { map, view };
 }
@@ -23,6 +23,46 @@ test('nine core fields have a global map; sniff stays in the six-tab profile edi
  assert.deepEqual(access.find('lan_proxy_ipv6_ips').deps,[{'sfo_access.control.lan_proxy_mode':'listed_only'}]);
  assert.ok(map.core.find('udp_timeout').deps.every(dep=>Object.hasOwn(dep,'sfo_core.config.proxy_mode')));
  assert.equal(map.find('native'),null);
+});
+
+test('advanced tuning stays collapsed inside the same nine-field core map',async()=>{
+ const {map}=await workspace(),details=map.core.root.all().find(n=>n.tag==='details');
+ assert.equal(details.attributes.class,'sfo-advanced-core');assert.notEqual(details.open,true);
+ assert.deepEqual(details.children.slice(1).map(n=>n.attributes['data-name']),['tcpip_stack','udp_mapping','udp_filtering','udp_timeout','udp_nat_max','log_level']);
+ assert.deepEqual(map.core.root.children.filter(n=>n.tag!=='details').map(n=>n.attributes['data-name']),['proxy_mode','ipv6_support','bind_interface']);
+ assert.equal(map.core.children.length,1);assert.equal(map.core.children[0].children.length,9);
+ assert.equal(map.core.find('udp_timeout').formvalue(),'');assert.equal(map.core.find('udp_nat_max').formvalue(),'');
+ assert.equal(map.core.find('udp_timeout').placeholder,'300');assert.equal(map.core.find('udp_nat_max').placeholder,'0');
+ assert.match(map.core.find('udp_timeout').description,/300 seconds/);assert.match(map.core.find('udp_nat_max').description,/unlimited/);
+ assert.equal(map.access.find('listen_interfaces').description,'Only process traffic from specific interfaces. Leave empty for all.');
+});
+
+test('workspace tabs keep every map mounted, retain drafts and expose keyboard navigation',async()=>{
+ const {map}=await workspace(),root=map.rendered;
+ const tabs=root.all().filter(n=>n.attributes.role==='tab'),panels=root.children.filter(n=>n.attributes.role==='tabpanel');
+ const maps=[map,map.access,map.core],roots=maps.map(m=>m.root);
+ assert.deepEqual(tabs.map(n=>n.children[0].text),['Profiles','Access Control','Core Environment']);
+ assert.equal(root.all().find(n=>n.attributes.role==='tablist').tag,'ul');
+ assert.deepEqual(panels.map(n=>n.hidden),[false,true,true]);
+ for(let i=0;i<3;i++){assert.equal(tabs[i].attributes['aria-controls'],panels[i].attributes.id);assert.equal(panels[i].attributes['aria-labelledby'],tabs[i].attributes.id);}
+ map.find('sniff').formvalue=()=> '0';map.root.listeners.input[0]({target:{closest:()=>null}});
+ map.access.find('proxy_self').formvalue=()=> '0';map.access.root.listeners.input[0]();
+ map.core.find('udp_timeout').formvalue=()=> '123';map.core.root.listeners.input[0]();
+ for(let i=0;i<3;i++){
+  tabs[i].attributes.click();
+  assert.deepEqual(panels.map(n=>n.hidden),panels.map((_,j)=>j!==i));
+  assert.deepEqual(tabs.map(n=>n.attributes['aria-selected']),tabs.map((_,j)=>String(j===i)));
+  assert.deepEqual(tabs.map(n=>n.attributes.tabindex),tabs.map((_,j)=>j===i?'0':'-1'));
+  assert.deepEqual(maps.map(m=>m.root),roots);assert.equal(Recorder.instances.filter(n=>n.sfoRole).length,3);
+  assert.deepEqual(root.all().filter(n=>n.attributes.class==='sfo-tab-dirty').map(n=>n.hidden),[false,false,false]);
+ }
+ let prevented=0;
+ for(const [index,key,next] of [[2,'ArrowRight',0],[0,'End',2],[2,'Home',0],[0,'ArrowLeft',2],[2,'ArrowLeft',1]]){
+  tabs[index].attributes.keydown({key,preventDefault(){prevented++;}});
+  assert.equal(tabs[next].attributes['aria-selected'],'true');
+ }
+ assert.equal(prevented,5);
+ assert.equal(map.core.find('udp_timeout').formvalue(),'123');assert.equal(map.find('sniff').formvalue(),'0');
 });
 
 test('host hints provide names for both address families and MACs without restricting CIDR entry', async () => {
@@ -158,12 +198,13 @@ test('New starts with defaults and an empty starting point; Copy keeps the compl
 });
 
 
-test('status, profile and access blocks follow visual order; router traffic stays in Interface Control',async()=>{
+test('profiles open first beneath the status and workspace tabs; router traffic stays in Interface Control',async()=>{
  const {map}=await workspace(),blocks=map.rendered.children.filter(n=>['header','section'].includes(n.tag));
- assert.deepEqual(blocks.map(n=>n.attributes.class),['sfo-status-bar','sfo-core-workspace','sfo-access-workspace','sfo-profile-workspace']);
+ assert.deepEqual(blocks.map(n=>n.attributes.class),['sfo-status-bar','sfo-profile-workspace','sfo-access-workspace','sfo-core-workspace']);
+ assert.deepEqual(blocks.slice(1).map(n=>n.hidden),[false,true,true]);
  assert.ok(blocks[0].children.some(n=>n.attributes.class==='sfo-runtime-profile'),'running profile shares the status flex row');
  const flag=map.access.find('proxy_self');assert.equal(flag.tabName,'interface');assert.equal(flag.deps,undefined);assert.equal(flag.rmempty,false);
- assert.match(flag.description,/router itself/);
+ assert.match(flag.description,/router itself\. Save access control/);
 });
 
 test('independent core save preserves profile and access edits and sends only global settings',async()=>{
@@ -184,7 +225,8 @@ test('independent core save preserves profile and access edits and sends only gl
  assert.equal(requests.length,1);assert.equal(requests[0].operation,'save_core');assert.equal(requests[0].core.log_level,'error');
  assert.equal('profile' in requests[0],false);assert.equal('control' in requests[0],false);assert.equal('sniff' in requests[0].core,false);
  assert.equal(button.disabled,true);
- const dirty=root.all().filter(n=>n.attributes.class==='sfo-dirty');assert.deepEqual(dirty.map(n=>n.dataset.dirty),['false','true','true']);
+ const dirty=root.all().filter(n=>n.attributes.class==='sfo-dirty');assert.deepEqual(dirty.map(n=>n.dataset.dirty),['true','true','false']);
+ assert.deepEqual(root.all().filter(n=>n.attributes.class==='sfo-tab-dirty').map(n=>n.hidden),[false,false,true]);
  let prevented=false;events.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,true);
 });
 
