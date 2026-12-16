@@ -110,7 +110,12 @@ SFO_DIR="$FIXTURE"
 RUN_DIR="$FIXTURE/run"
 LOG_PATH="$FIXTURE/log"
 DNSMASQ_DIR="$FIXTURE/dnsmasq.d/dnsmasq-sfo.d"
-mkdir -p "$FIXTURE/scripts" "$FIXTURE/crontabs" "$FIXTURE/dnsmasq.d" "$RUN_DIR"
+mkdir -p "$FIXTURE/scripts" "$FIXTURE/crontabs" "$FIXTURE/dnsmasq.d" "$FIXTURE/bin" "$RUN_DIR"
+cat <<'EOF' > "$FIXTURE/bin/sing-box"; chmod +x "$FIXTURE/bin/sing-box"
+#!/bin/sh
+echo "sing-box version 1.14.6"
+EOF
+PATH="$FIXTURE/bin:$PATH"
 cat <<'EOF' > "$FIXTURE/cron-bin"; chmod +x "$FIXTURE/cron-bin"
 #!/bin/sh
 echo "cron:$*" >> "$FIXTURE/calls"
@@ -127,7 +132,6 @@ config_get() {{
 config_get_bool() {{ eval "$1=1"; }}
 log() {{ echo "$*" >> "$LOG_PATH"; }}
 mkdir_p() {{ :; }}
-sing-box() {{ echo "sing-box version 1.14.6"; }}
 chown() {{ echo "chown:$*" >> "$FIXTURE/chown-calls"; }}
 chmod() {{ command chmod "$@"; }}
 ip() {{

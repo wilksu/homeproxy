@@ -135,6 +135,7 @@ class RuleSeedBootTests(unittest.TestCase):
                         time.sleep(.025)
                     else:
                         self.fail('Updated rules were not used: ' + self.log(log))
+                    self.wait_log(log, 'updated rule-set seed')
             finally:
                 server.shutdown()
                 server.server_close()
