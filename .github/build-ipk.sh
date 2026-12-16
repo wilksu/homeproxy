@@ -81,7 +81,9 @@ else
 fi
 
 if [ "$PKG_MGR" == "apk" ]; then
-	find "$TEMP_PKG_DIR" -type f,l -printf '/%P\n' | sort > "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.list"
+	: > "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.list"
+	find "$TEMP_PKG_DIR" -type f,l -printf '/%P\n' | sort > "$TEMP_DIR/$PKG_NAME.list"
+	mv "$TEMP_DIR/$PKG_NAME.list" "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.list"
 	touch "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles"
 	[ -n "$LANGUAGE" ] || printf "/etc/config/sfo\n/etc/sfo/api.secret\n" >> "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles"
 	cat "$TEMP_PKG_DIR/lib/apk/packages/$PKG_NAME.conffiles" | while IFS= read -r file; do

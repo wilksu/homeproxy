@@ -50,7 +50,7 @@ with (p/'curl-calls').open('a') as f:f.write(' '.join(sys.argv[1:])+'\\n')
 while os.environ.get('BLOCK_FETCH')=='1' and not (p/'release-fetch').exists():time.sleep(.01)
 if os.environ.get('FAILURE')=='fetch':sys.exit(22)
 url=sys.argv[-1]
-if os.environ.get('REDIRECT_URL') and url!=os.environ['REDIRECT_URL']:
+if os.environ.get('REDIRECT_URL') and url!=os.environ.get('REDIRECT_FINAL_URL',os.environ['REDIRECT_URL']):
  hdr=sys.argv[sys.argv.index('-D')+1]
  pathlib.Path(hdr).write_text('HTTP/1.1 302 Found\\r\\nLocation: '+os.environ['REDIRECT_URL']+'\\r\\n\\r\\n')
  print('\\n302',end='');sys.exit(0)

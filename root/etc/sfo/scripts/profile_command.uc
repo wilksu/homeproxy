@@ -1,6 +1,6 @@
 #!/usr/bin/ucode
 /* SPDX-License-Identifier: GPL-2.0-only */
-import { readfile, writefile } from 'fs';
+import { glob, readfile, writefile } from 'fs';
 import { cursor } from 'uci';
 import { connect } from 'ubus';
 import { emptyPolicy, outboundReferences } from 'policy';
@@ -44,10 +44,20 @@ function nodeReferences(uci,ids,inactiveOnly){
  return refs;
 }
 function checkHomeproxyRunning(){
- let response=null;try{response=connect().call('service','list',{name:'homeproxy'});}catch(e){}
+ let response=null;try{response=connect()?.call('service','list',{name:'homeproxy'});}catch(e){}
  const instances=response?.homeproxy?.instances;
  if(instances?.['sing-box-c']?.running || instances?.['sing-box-s']?.running)
   die('HomeProxy is currently running. Stop HomeProxy before starting SFO.');
+ const proc=getenv('SFO_PROC_ROOT') || '/proc';
+ for(let p in glob(proc+'/[0-9]*/cmdline') || []){
+  let raw='';
+  try{raw=readfile(p) || '';}catch(e){}
+  const args=split(raw,"\x00");
+  const prog=args[0] || '';
+  if((prog==='sing-box' || substr(prog,-9)==='/sing-box') &&
+     ('/var/run/homeproxy/sing-box-c.json' in args || '/var/run/homeproxy/sing-box-s.json' in args))
+   die('HomeProxy is currently running. Stop HomeProxy before starting SFO.');
+ }
 }
 try {
  if(ARGV[0]==='refresh_runtime'){let runtime;try{runtime=json(readfile('/var/run/sfo/client-profile.json'));}catch(e){}const current=activeProfile(u);if(runtime&&same(effectiveProfile(runtime),effectiveProfile(current)))writefile('/var/run/sfo/client-profile.json',sprintf('%J',current));exit(0);}
@@ -80,7 +90,12 @@ try {
   const blocked=nodeReferences(u,ids,false);
   if(length(blocked))die('These nodes are still referenced. Update these settings before removing them: '+join('; ',blocked));
   const inactive=nodeReferences(u,ids,true);
-  if(length(inactive) && request.allow_inactive!==true)die('These nodes are referenced by inactive profiles: '+join('; ',inactive));
+  const confirmed=request.confirmed_inactive;
+  const allConfirmed=type(confirmed)==='array'?length(filter(inactive,ref=>!(ref in confirmed)))===0:true;
+  if(length(inactive) && (request.allow_inactive!==true || !allConfirmed)){
+   print(sprintf('%J',{error:'These nodes are referenced by inactive profiles: '+join('; ',inactive),code:'inactive_references',inactive_references:inactive}));
+   exit(1);
+  }
   for(let id in ids)u.delete('sfo',id);
   if(before.template==='custom' || before.main_node!=='nil')validateProfileNodes(u,before);
  } else if(request.operation==='save_core'){

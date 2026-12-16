@@ -1,9 +1,15 @@
-import { readfile, writefile } from 'fs';
+import { access, readfile, writefile } from 'fs';
 export function cursor(configDir,saveDir) {
  const path=getenv('SFO_TEST_UCI') || (configDir?configDir+'/sfo':getenv('SFO_TEST_LIVE_CONFIG'));
- const sections = json(readfile(path));
+ let sections = path && access(path) ? json(readfile(path)) : {};
  return {
-  load: () => true,
+  load: (cfg) => {
+   if (cfg && configDir && access(configDir + '/' + cfg)) {
+    sections = json(readfile(configDir + '/' + cfg));
+    return true;
+   }
+   return true;
+  },
   get: (config, name, key) => key ? sections[name]?.[key] : sections[name]?.['.type'],
   get_all: (config, name) => sections[name] ? { ...sections[name], '.name': name } : null,
   foreach: (config, kind, fn) => { for (let name in keys(sections)) if (sections[name]['.type'] === kind) fn({ ...sections[name], '.name': name }); },

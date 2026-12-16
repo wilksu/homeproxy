@@ -22,10 +22,20 @@ const callClientUpdate = rpc.declare({
 	expect: { '': {} }
 });
 
-function deleteNodes(ids) {
-	return callClientUpdate({ operation: 'delete_nodes', ids, allow_inactive: true }).then(result => {
-		if (result?.error)
-			throw new Error(result.error);
+function deleteNodes(ids, options = {}) {
+	return callClientUpdate({
+		operation: 'delete_nodes',
+		ids,
+		allow_inactive: !!options.allow_inactive,
+		...(options.confirmed_inactive ? { confirmed_inactive: options.confirmed_inactive } : {})
+	}).then(result => {
+		if (result?.error) {
+			const error = new Error(result.error);
+			if (result.code) error.code = result.code;
+			if (Array.isArray(result.inactive_references))
+				error.inactive_references = result.inactive_references;
+			throw error;
+		}
 		return result;
 	});
 }
@@ -71,14 +81,33 @@ function nodeReferences(sections, deleted, inactiveOnly = false) {
  return [...new Set(references)];
 }
 
-function confirmInactiveRemoval(sections,ids,remove) {
- const affected=nodeReferences(sections,ids,true);
- if(!affected.length)return remove();
+function showInactiveRemovalModal(affected, remove, cancel) {
  return ui.showModal(_('Remove nodes used by inactive profiles?'),[
   E('p',{},_('These inactive profiles will keep their original node IDs and require rebinding before activation:')),
   E('ul',{},affected.map(label=>E('li',{},label))),
-  E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),
+  E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:()=>{ui.hideModal();cancel?.();}},_('Cancel')),
    E('button',{type:'button',class:'btn cbi-button-negative',click:()=>{ui.hideModal();return remove();}},_('Delete'))])]);
+}
+
+function confirmInactiveRemoval(sections,ids,remove,cancel) {
+ const affected=nodeReferences(sections,ids,true);
+ if(!affected.length)return remove();
+ return showInactiveRemovalModal(affected,remove,cancel);
+}
+
+function deleteNodesWithConfirmation(ids, onDeleted, onError, confirmedInactive = null) {
+ return deleteNodes(ids, confirmedInactive ? { allow_inactive: true, confirmed_inactive: confirmedInactive } : { allow_inactive: false })
+  .then(onDeleted, err => {
+   if (err?.code === 'inactive_references' && Array.isArray(err.inactive_references) && err.inactive_references.length) {
+    const latest = err.inactive_references;
+    return new Promise((resolve, reject) => {
+     showInactiveRemovalModal(latest, () =>
+      deleteNodesWithConfirmation(ids, onDeleted, onError, latest).then(resolve, reject),
+      () => resolve({ cancelled: true }));
+    });
+   }
+   return onError(err);
+  });
 }
 
 function subscriptionMatchesNode(uciConfig, section_id, info) {
@@ -130,29 +159,26 @@ function removeNode(section_id, ev) {
 		return;
 	}
 
-	return confirmInactiveRemoval(uci.sections(config),[section_id],()=>{
-	 if(nodeReferences(uci.sections(config),[section_id]).length){ui.addNotification(null,E('p',{},_('These nodes are still referenced. Update these settings before removing them:')),'error');return;}
-	 return deleteNodes([section_id]).then(() => {
-	  row?.remove();
-	  requestAnimationFrame(() => focusTarget?.focus());
-	  if (this.map.data?.unload) {
-	   this.map.data.unload(config);
-	   return this.map.data.load(config);
-	  }
-	 }, err => {
-	  // Reload authoritative disk state so a stale tab reflects active profile changes.
-	  if (this.map.data?.unload) {
-	   this.map.data.unload(config);
-	   return this.map.data.load(config)
-	    .then(() => this.map.reset?.())
-	    .then(() => ui.addNotification(null,
-	     E('p', {}, err?.message || _('Removing the node failed. The node is still present in the configuration.')),
-	     'error'));
-	  }
-	  return ui.addNotification(null,
-	   E('p', {}, err?.message || _('Removing the node failed. The node is still present in the configuration.')),
-	   'error');
-	 });
+	return deleteNodesWithConfirmation([section_id], () => {
+	 row?.remove();
+	 requestAnimationFrame(() => focusTarget?.focus());
+	 if (this.map.data?.unload) {
+	  this.map.data.unload(config);
+	  return this.map.data.load(config);
+	 }
+	}, err => {
+	 // Reload authoritative disk state so a stale tab reflects active profile changes.
+	 if (this.map.data?.unload) {
+	  this.map.data.unload(config);
+	  return this.map.data.load(config)
+	   .then(() => this.map.reset?.())
+	   .then(() => ui.addNotification(null,
+	    E('p', {}, err?.message || _('Removing the node failed. The node is still present in the configuration.')),
+	    'error'));
+	 }
+	 return ui.addNotification(null,
+	  E('p', {}, err?.message || _('Removing the node failed. The node is still present in the configuration.')),
+	  'error');
 	});
 }
 
@@ -1416,8 +1442,7 @@ return view.extend({
 				ui.addNotification(null, E('p', {}, _('These nodes are still referenced. Update these settings before removing them:') + ' ' + references.join('; ')), 'error');
 				return;
 			}
-			return confirmInactiveRemoval(uci.sections(data[0]),subnodes,()=>this.map.save()
-				.then(()=>deleteNodes(subnodes).then(()=>{
+			return this.map.save().then(() => deleteNodesWithConfirmation(subnodes, ()=>{
 					if(this.map.data?.unload){
 						this.map.data.unload(data[0]);
 						return this.map.data.load(data[0]).then(()=>this.map.reset?.());
@@ -1429,7 +1454,7 @@ return view.extend({
 							.then(()=>ui.addNotification(null,E('p',{},err?.message || _('Removing the node failed. The node is still present in the configuration.')),'error'));
 					}
 					return ui.addNotification(null,E('p',{},err?.message || _('Removing the node failed. The node is still present in the configuration.')),'error');
-				})));
+				}));
 		}
 		/* Subscriptions settings end */
 

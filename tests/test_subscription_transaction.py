@@ -59,6 +59,59 @@ class TransactionTests(unittest.TestCase):
     self.assertNotEqual(f.subscription(**extra).returncode,0)
     self.assertFalse((f.path/'curl-calls').exists())
 
+ def test_direct_query_only_and_relative_redirects(self):
+  with TransactionFixture() as f:
+   for initial_url,location,final_url in [
+    ('https://sub.example.test/folder/feed','?token=fixture','https://sub.example.test/folder/feed?token=fixture'),
+    ('https://sub.example.test/folder/feed','feed2?v=2','https://sub.example.test/folder/feed2?v=2'),
+    ('https://sub.example.test/folder/feed','https://cdn.example.test/next','https://cdn.example.test/next'),
+   ]:
+    with self.subTest(location=location):
+     cfg=f.config();cfg['subscription'].update(update_via_proxy='0',subscription_url=[initial_url]);f.write(cfg)
+     (f.path/'feed').write_text('socks://192.0.2.9:1080#ok')
+     (f.path/'feed2').write_text('socks://192.0.2.9:1080#ok2')
+     (f.path/'dig-calls').unlink(missing_ok=True);(f.path/'curl-calls').unlink(missing_ok=True)
+     r=f.subscription(SFO_TEST_DIG_IP='203.0.113.10',REDIRECT_URL=location,REDIRECT_FINAL_URL=final_url)
+     self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+     curl_lines=(f.path/'curl-calls').read_text().splitlines()
+     self.assertTrue(any(line.endswith(' '+final_url) for line in curl_lines),curl_lines)
+     self.assertEqual(len((f.path/'dig-calls').read_text().splitlines()),4)
+
+ def test_direct_local_hosts_and_dhcp_domains_resolve_without_external_dns(self):
+  with TransactionFixture() as f:
+   hosts=f.path/'hosts';hosts.write_text('203.0.113.20 nas.internal\n')
+   dhcp_dir=f.path/'dhcp-uci';dhcp_dir.mkdir()
+   (dhcp_dir/'dhcp').write_text(json.dumps({
+    '@dnsmasq[0]':{'.type':'dnsmasq','domain':'lan','address':['/sub.lan/203.0.113.21']},
+    'h1':{'.type':'domain','name':'router-feed','ip':'203.0.113.22'}
+   }))
+   # Even when external DNS fails and active policy configures FakeIP, local hostnames still resolve directly.
+   cfg=f.config()
+   cfg['profile_custom']['native']=json.dumps({
+    'dns':{
+     'servers':[
+      {'type':'udp','tag':'default-dns','server':'223.5.5.5','detour':'direct-out'},
+      {'type':'fakeip','tag':'fakeip','inet4_range':'198.18.0.0/15'}
+     ],
+     'rules':[{'query_type':['A'],'server':'fakeip'}],
+     'final':'default-dns'
+    },
+    'route':{'rules':[],'rule_set':[],'final':'direct-out','default_domain_resolver':'default-dns'}
+   })
+   for url,expected_resolve in [
+    ('https://nas.internal/sub','nas.internal:443:203.0.113.20'),
+    ('https://api.sub.lan/sub','api.sub.lan:443:203.0.113.21'),
+    ('https://router-feed.lan/sub','router-feed.lan:443:203.0.113.22'),
+   ]:
+    with self.subTest(url=url):
+     cfg['subscription'].update(update_via_proxy='0',subscription_url=[url]);f.write(cfg)
+     (f.path/'feed').write_text('socks://192.0.2.9:1080#local')
+     (f.path/'dig-calls').unlink(missing_ok=True);(f.path/'curl-calls').unlink(missing_ok=True)
+     r=f.subscription(FAILURE='dns',SFO_DIRECT_HOSTS=str(hosts),SFO_DHCP_CONF_DIR=str(dhcp_dir),SFO_DIRECT_LEASES='/nonexistent',SFO_DIRECT_DNSMASQ_CONF='/nonexistent')
+     self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+     self.assertFalse((f.path/'dig-calls').exists())
+     self.assertIn('--resolve '+expected_resolve,(f.path/'curl-calls').read_text())
+
  def test_referenced_subscription_rejection_does_not_block_other_healthy_source(self):
   import hashlib
   with TransactionFixture() as f:

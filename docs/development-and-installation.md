@@ -1,6 +1,6 @@
 # SFO development and installation
 
-SFO means **Sing-box for OpenWrt**. The application is `luci-app-sfo`, the optional Chinese translation is `luci-i18n-sfo-zh-cn`, and the RPC object is `luci.sfo`. The package conflicts with `luci-app-homeproxy`; it owns only SFO configuration, data, runtime paths and firewall includes. It does not import or migrate an existing HomeProxy configuration.
+SFO means **Sing-box for OpenWrt**. The application is `luci-app-sfo`, the optional Chinese translation is `luci-i18n-sfo-zh-cn`, and the RPC object is `luci.sfo`. SFO is co-installable with `luci-app-homeproxy` (no package conflict) and owns only SFO configuration, data, runtime paths and firewall includes. At runtime, SFO checks both procd `ubus` state and live `/proc` HomeProxy core processes to block simultaneous takeover, and idle SFO stop/uninstall leaves any running HomeProxy dataplane untouched; symmetric mutual exclusion when starting HomeProxy against an already running SFO requires the corresponding check on HomeProxy's side. SFO does not import or migrate an existing HomeProxy configuration.
 
 ## Package ownership
 
@@ -11,7 +11,7 @@ SFO means **Sing-box for OpenWrt**. The application is `luci-app-sfo`, the optio
 - `/usr/share/ucode/sfo.uc`, `sfo_runtime.uc`, `sfo_certificates.uc`: shared backend modules.
 - `/etc/init.d/sfo`, `luci.sfo`, LuCI `admin/services/sfo`: service, RPC and page entry points.
 
-Core/package versions and Go toolchain come from `root/usr/share/sfo/compat.json` through `scripts/pairing.py` and `pairing.mk`. The paired core is sing-box **1.14.6-r1**. Dependencies include curl, flock with timed waits, capsh (`libcap-bin`), OpenSSL, dig, firewall4, nft TProxy and ucode digest.
+Core/package versions and Go toolchain come from `root/usr/share/sfo/compat.json` through `scripts/pairing.py` and `pairing.mk`. The paired core build is sing-box **1.14.6-r1**, while application packages accept any compatible sing-box in **`>=1.14.0` and `<1.15.0`**. Dependencies include curl, flock with timed waits, capsh (`libcap-bin`), OpenSSL, dig (`bind-dig`), firewall4, nft TProxy and ucode digest.
 
 ## Local verification
 
@@ -26,7 +26,7 @@ Python refuses missing prerequisites, empty selections and skipped tests. Fixtur
 
 ## CI and installation boundary
 
-`.github/build-ipk.sh` stages application and translation payloads separately for APK and IPK, with the exact core dependency and application conflict. `scripts/build-sdk.sh` uses a disposable SDK for the paired packages. Workflows use SFO names, source paths and public-key filename; upstream source URLs and public-key contents retain their provenance. Package metadata tests use fake packagers and do not create installable packages.
+`.github/build-ipk.sh` stages application and translation payloads separately for APK and IPK, with the `sing-box` `>=1.14.0` / `<1.15.0` dependency range and co-installable package metadata. `scripts/build-sdk.sh` uses a disposable SDK for the paired packages. Workflows use SFO names, source paths and public-key filename; upstream source URLs and public-key contents retain their provenance. Package metadata tests use fake packagers and do not create installable packages.
 
 Stage 3 ends at Gate 3 audit. Real package builds/installation, offline cold start and full browser/data-plane regression are Stage 4 acceptance work. No live package installation is authorized before Gate 3. Existing development images are historical recovery artifacts; updating a source-overlay recipe does not mean that recipe has been run against the live validation container.
 

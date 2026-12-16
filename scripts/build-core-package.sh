@@ -15,11 +15,15 @@ signing_key="${APK_SIGNING_KEY_FILE:?APK_SIGNING_KEY_FILE is required}"
 mkdir -p "$root_dir/lib/apk/packages" "$output_dir"
 
 printf '%s\n' 'sing-box=5566:sing-box=5566' > "$root_dir/lib/apk/packages/sing-box.rusers"
-find "$root_dir" -type f,l -printf '/%P\n' | sort > "$root_dir/lib/apk/packages/sing-box.list"
+: > "$root_dir/lib/apk/packages/sing-box.list"
+pkg_list=$(mktemp)
+trap 'rm -f "$pkg_list"' EXIT
+find "$root_dir" -type f,l -printf '/%P\n' | sort > "$pkg_list"
+mv "$pkg_list" "$root_dir/lib/apk/packages/sing-box.list"
 chown -R 0:0 "$root_dir"
 
 post_install=$(mktemp)
-trap 'rm -f "$post_install"' EXIT
+trap 'rm -f "$pkg_list" "$post_install"' EXIT
 printf '%s\n' \
   '#!/bin/sh' \
   '[ "${IPKG_NO_SCRIPT}" = "1" ] && exit 0' \

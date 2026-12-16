@@ -69,10 +69,17 @@ ucode() {
  def test_check_homeproxy_conflict_blocks_when_homeproxy_running(self):
   source=(ROOT/'root/etc/init.d/sfo').read_text()
   fn=source[source.index('check_homeproxy_conflict()'):source.index('# Build and check candidates')]
-  for hp_running,expect_ok in [(False,True),(True,False)]:
-   with self.subTest(hp_running=hp_running),tempfile.TemporaryDirectory() as tmp:
+  for case_name,env_extra,expect_ok in [
+   ('idle',{'SFO_TEST_HOMEPROXY_RUNNING':'0'},True),
+   ('ubus_running',{'SFO_TEST_HOMEPROXY_RUNNING':'1'},False),
+   ('proc_running',{'SFO_TEST_HOMEPROXY_RUNNING':'0','SIMULATE_PROC':'1'},False),
+  ]:
+   with self.subTest(case=case_name),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp)
     (p/'sfo.uc').write_text("export const SFO_DIR='/etc/sfo'; export const RUN_DIR='/var/run/sfo'; export function isEmpty(v) { return !length(v); };")
+    proc_dir=p/'proc';proc_dir.mkdir()
+    if env_extra.pop('SIMULATE_PROC',None):
+     (proc_dir/'999').mkdir();(proc_dir/'999/cmdline').write_bytes(b'/usr/bin/sing-box\x00run\x00--config\x00/var/run/homeproxy/sing-box-c.json\x00')
     script=f'''set -eu
 LOG_PATH="$FIXTURE/log"
 log() {{ echo "$*" >> "$LOG_PATH"; }}
@@ -80,6 +87,103 @@ ucode() {{ {UCODE!r} -L "$FIXTURE/*.uc" -L {str(ROOT/'tests/support/*.uc')!r} "$
 {fn}
 check_homeproxy_conflict
 '''
-    r=subprocess.run(['sh','-c',script],env={**os.environ,'FIXTURE':tmp,'SFO_TEST_HOMEPROXY_RUNNING':'1' if hp_running else '0'},capture_output=True,text=True)
+    r=subprocess.run(['sh','-c',script],env={**os.environ,'FIXTURE':tmp,'SFO_PROC_ROOT':str(proc_dir),**env_extra},capture_output=True,text=True)
     self.assertEqual(r.returncode==0,expect_ok,r.stderr)
     if not expect_ok:self.assertIn('HomeProxy is currently running',r.stderr)
+
+ @unittest.skipUnless(UCODE,'UCODE is required')
+ def test_stop_and_service_stopped_only_tear_down_owned_dataplane(self):
+  source=(ROOT/'root/etc/init.d/sfo').read_text()
+  funcs=(
+   source[source.index('load_sfo_config()'):source.index("# we don't know")]
+   +source[source.index('check_homeproxy_conflict()'):source.index('# Build and check candidates')]
+   +source[source.index('install_configs()'):source.index('restart()')]
+   +source[source.index('start_client_instance()'):source.index('reload_service()')]
+  )
+  def run_shell(work,cmd,hp_running='0',proxy_mode='tun'):
+   (work/'sfo.uc').write_text("export const SFO_DIR='/etc/sfo'; export const RUN_DIR='/var/run/sfo'; export function isEmpty(v) { return !length(v); };")
+   script=f'''set -eu
+CONF=sfo
+PROG=/bin/true
+initscript=sfo
+SFO_DIR="$FIXTURE"
+RUN_DIR="$FIXTURE/run"
+LOG_PATH="$FIXTURE/log"
+DNSMASQ_DIR="$FIXTURE/dnsmasq.d/dnsmasq-sfo.d"
+mkdir -p "$FIXTURE/scripts" "$FIXTURE/crontabs" "$FIXTURE/dnsmasq.d" "$RUN_DIR"
+cat <<'EOF' > "$FIXTURE/cron-bin"; chmod +x "$FIXTURE/cron-bin"
+#!/bin/sh
+echo "cron:$*" >> "$FIXTURE/calls"
+EOF
+cat <<'EOF' > "$FIXTURE/dnsmasq-bin"; chmod +x "$FIXTURE/dnsmasq-bin"
+#!/bin/sh
+echo "dnsmasq:$*" >> "$FIXTURE/calls"
+EOF
+touch "$FIXTURE/crontabs/root"
+config_load() {{ :; }}
+config_get() {{
+ eval "$1=\\"${{4:-}}\\""
+}}
+config_get_bool() {{ eval "$1=1"; }}
+log() {{ echo "$*" >> "$LOG_PATH"; }}
+mkdir_p() {{ :; }}
+sing-box() {{ echo "sing-box version 1.14.6"; }}
+chown() {{ :; }}
+ip() {{ echo "ip:$*" >> "$FIXTURE/calls"; }}
+fw4() {{ echo "fw4:$*" >> "$FIXTURE/calls"; }}
+grep_orig=$(command -v grep)
+ucode() {{
+ if [ "${{1:-}}" = -e ]; then {UCODE!r} -L "$FIXTURE/*.uc" -L {str(ROOT/'tests/support/*.uc')!r} "$@"; return $?; fi
+ case "${{1:-}}:${{2:-}}" in
+  *profile_value.uc:proxy_mode) echo "{proxy_mode}";;
+  *profile_value.uc:ipv6_support) echo "1";;
+  *firewall_pre.uc*) echo "pre" > "$RUN_DIR/fw4_forward.nft";;
+  *) :;;
+ esac
+}}
+procd_open_instance() {{ :; }}
+procd_set_param() {{ :; }}
+procd_append_param() {{ :; }}
+procd_close_instance() {{ :; }}
+procd_add_jail() {{ :; }}
+procd_add_jail_mount() {{ :; }}
+procd_add_jail_mount_rw() {{ :; }}
+sleep() {{ :; }}
+'''+funcs.replace('/etc/crontabs/root','$FIXTURE/crontabs/root').replace('/etc/init.d/cron','$FIXTURE/cron-bin').replace('/etc/init.d/dnsmasq','$FIXTURE/dnsmasq-bin')+f'\n{cmd}\n'
+   return subprocess.run(['sh','-c',script],env={**os.environ,'FIXTURE':str(work),'SFO_TEST_HOMEPROXY_RUNNING':hp_running},capture_output=True,text=True)
+
+  # 1. Idle / never-started stop + service_stopped leaves shared HomeProxy routes/TUN/fw4 untouched.
+  with tempfile.TemporaryDirectory() as tmp:
+   w=pathlib.Path(tmp)
+   r=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='1')
+   self.assertEqual(r.returncode,0,r.stderr)
+   self.assertFalse((w/'calls').exists(),(w/'calls').read_text() if (w/'calls').exists() else '')
+
+  # 2. Blocked start refuses before installing configs and subsequent stop performs no ip/fw4 cleanup.
+  with tempfile.TemporaryDirectory() as tmp:
+   w=pathlib.Path(tmp);prep=w/'prep';prep.mkdir();(prep/'sing-box-c.json').write_text('{"x":1}')
+   r=run_shell(w,f'SFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='1')
+   self.assertNotEqual(r.returncode,0)
+   self.assertFalse((w/'run/sing-box-c.json').exists())
+   self.assertFalse((w/'run/dataplane.state').exists())
+   r2=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='1')
+   self.assertEqual(r2.returncode,0,r2.stderr)
+   self.assertFalse((w/'calls').exists())
+
+  # 3. Active SFO writes ownership state and tears down its own routes, TUN, dnsmasq and fw4 on stop.
+  with tempfile.TemporaryDirectory() as tmp:
+   w=pathlib.Path(tmp);prep=w/'prep';prep.mkdir();(prep/'sing-box-c.json').write_text('{"x":1}')
+   r=run_shell(w,f'SFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='0',proxy_mode='tun')
+   self.assertEqual(r.returncode,0,r.stderr)
+   self.assertTrue((w/'run/dataplane.state').exists())
+   self.assertTrue((w/'run/tun.state').exists())
+   (w/'calls').unlink()
+   r2=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='0')
+   self.assertEqual(r2.returncode,0,r2.stderr)
+   calls=(w/'calls').read_text()
+   self.assertIn('ip:rule del fwmark 102 table 100',calls)
+   self.assertIn('ip:tuntap del mode tun name singtun0',calls)
+   self.assertIn('fw4:reload',calls)
+   self.assertIn('dnsmasq:restart',calls)
+   self.assertFalse((w/'run/dataplane.state').exists())
+   self.assertFalse((w/'run/tun.state').exists())

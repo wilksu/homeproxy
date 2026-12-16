@@ -76,6 +76,48 @@ class ResourceTests(unittest.TestCase):
    self.assertEqual(cur.stat().st_mode&0o777,0o755)
    self.assertEqual((cur/'rules.srs').stat().st_mode&0o777,0o644)
 
+ def test_upgrade_ensure_resources_repairs_legacy_0700_permissions(self):
+  from support.transactions import TransactionFixture
+  with TransactionFixture() as f:
+   data=f.path/'data/resources'
+   cn_ip=data/'cn-ip'
+   gen=cn_ip/(cn_ip/'current').readlink()
+   for path in [gen/'rules.srs',gen/'addresses.json',gen/'version']:
+    path.chmod(0o600)
+   for d in [gen,cn_ip,data]:
+    d.chmod(0o700)
+   res=subprocess.run(['sh',str(f.scripts/'ensure_resources.sh')],env=f.env,capture_output=True,text=True)
+   self.assertEqual(res.returncode,0,res.stdout+res.stderr)
+   self.assertEqual(data.stat().st_mode&0o777,0o755)
+   self.assertEqual(cn_ip.stat().st_mode&0o777,0o755)
+   self.assertEqual(gen.stat().st_mode&0o777,0o755)
+   for path in [gen/'rules.srs',gen/'addresses.json',gen/'version']:
+    self.assertEqual(path.stat().st_mode&0o777,0o644)
+
+ def test_scoped_pruning_preserves_user_files_across_generation_rotations(self):
+  from support.transactions import TransactionFixture
+  with TransactionFixture() as f:
+   resource=f.path/'data/resources/cn-ip'
+   user_file=resource/'custom-policy.srs';user_file.write_bytes(b'custom-srs-data')
+   user_dir=resource/'user-notes';user_dir.mkdir();(user_dir/'readme.txt').write_text('keep me')
+   def fetch(rules,failure=''):
+    (f.path/'input.json').write_text(json.dumps({'version':3,'rules':rules}))
+    subprocess.run([CORE,'rule-set','compile','--output',str(f.path/'input.srs'),str(f.path/'input.json')],check=True,capture_output=True)
+    return f.subscription(SFO_SKIP_SUBSCRIPTIONS='1',SFO_UPDATE_RESOURCES='1',SFO_FORCE_RESOURCE='1',FAILURE=failure)
+   for cidr in ['1.0.1.0/24','1.0.2.0/24','1.0.3.0/24']:
+    prev=(resource/'current').readlink()
+    self.assertEqual(fetch([{'ip_cidr':[cidr]}]).returncode,0)
+   self.assertTrue(user_file.is_file() and user_file.read_bytes()==b'custom-srs-data')
+   self.assertTrue((user_dir/'readme.txt').is_file() and (user_dir/'readme.txt').read_text()=='keep me')
+   gens=[x.name for x in resource.iterdir() if x.is_dir() and x.name not in ['current','next','rollback','user-notes']]
+   self.assertEqual(set(gens),{str((resource/'current').readlink()),str(prev)})
+   # Activation failure rolls back to previous generation while preserving user artifacts.
+   before_fail=(resource/'current').readlink()
+   self.assertNotEqual(fetch([{'ip_cidr':['1.0.4.0/24']}],failure='activation').returncode,0)
+   self.assertEqual((resource/'current').readlink(),before_fail)
+   self.assertTrue(user_file.is_file())
+   self.assertTrue((user_dir/'readme.txt').is_file())
+
 class ResourceActivationTests(unittest.TestCase):
  def test_failed_activation_restores_generation_before_service(self):
   from support.transactions import TransactionFixture

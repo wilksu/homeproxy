@@ -64,6 +64,24 @@ sfo_rollback_config() {
  sfo_unlock_commit
  return "$result"
 }
+sfo_ensure_resource_perms() {
+ local r_root="${1:-/etc/sfo/resources/cn-ip}"
+ local r_parent="${r_root%/*}" target="" f
+ [ ! -d "$r_parent" ] || chmod 755 "$r_parent" || return 1
+ [ ! -d "$r_root" ] || chmod 755 "$r_root" || return 1
+ if [ -L "$r_root/current" ]; then
+  target=$(readlink "$r_root/current" 2>/dev/null || true)
+  case "$target" in ''|/*) ;; *) target="$r_root/$target";; esac
+ elif [ -d "$r_root/current" ]; then
+  target="$r_root/current"
+ fi
+ if [ -n "$target" ] && [ -d "$target" ]; then
+  chmod 755 "$target" || return 1
+  for f in "$target/rules.srs" "$target/addresses.json" "$target/version"; do
+   [ ! -f "$f" ] || chmod 644 "$f" || return 1
+  done
+ fi
+}
 sfo_prune_resources() {
  local keep_current keep_previous entry base
  keep_current=$(readlink "$resource_root/current" 2>/dev/null || true)
@@ -74,12 +92,21 @@ sfo_prune_resources() {
   case "$base" in current|next|rollback) continue;; esac
   [ -z "$keep_current" ] || [ "$base" != "$keep_current" ] || continue
   [ -z "$keep_previous" ] || [ "$base" != "$keep_previous" ] || continue
-  rm -rf "$entry"
+  [ -d "$entry" ] && [ ! -L "$entry" ] || continue
+  case "$base" in
+   .publish.*) rm -rf "$entry";;
+   *)
+    if [ -f "$entry/rules.srs" ] && [ -f "$entry/addresses.json" ] && [ -f "$entry/version" ] &&
+       [ "$(cat "$entry/version" 2>/dev/null || true)" = "$base" ]; then
+     rm -rf "$entry"
+    fi
+    ;;
+  esac
  done
 }
 sfo_publish_resource() {
  resource_root=/etc/sfo/resources/cn-ip
- if [ -d "$resource_root" ]; then chmod 755 "${resource_root%/*}" "$resource_root" || return 1; fi
+ sfo_ensure_resource_perms "$resource_root" || return 1
  [ -s "$work/resource/version" ] || return 0
  resource_after=$(cat "$work/resource/version")
  resource_before=$(readlink "$resource_root/current" 2>/dev/null || true)

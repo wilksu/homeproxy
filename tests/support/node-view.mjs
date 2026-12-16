@@ -31,7 +31,7 @@ export function loadNodeHelpers(deps = {}) {
 			values[index] = deps[name];
 	});
 
-	const load = new Function(...names, `${body}\nreturn { deleteNodes, nodeReferences, confirmInactiveRemoval, subscriptionMatchesNode, isSubscriptionNode, subscriptionNodeIDs, validateSubscriptionURLs, removeNode, indexMapFieldsDuringDependencyCheck };`);
+	const load = new Function(...names, `${body}\nreturn { deleteNodes, showInactiveRemovalModal, deleteNodesWithConfirmation, nodeReferences, confirmInactiveRemoval, subscriptionMatchesNode, isSubscriptionNode, subscriptionNodeIDs, validateSubscriptionURLs, removeNode, indexMapFieldsDuringDependencyCheck };`);
 	return load(...values);
 }
 

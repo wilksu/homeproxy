@@ -68,12 +68,24 @@ class ClientTransactionTests(unittest.TestCase):
    # Simulate cross-tab profile activation moving 'active_node' into active profile while node tab is stale.
    r=f.client({'operation':'delete_nodes','ids':['active_node'],'allow_inactive':True})
    self.assertNotEqual(r.returncode,0);self.assertIn('still referenced',r.stdout);self.assertEqual(f.config(),before)
-   # Inactive profile deletion requires allow_inactive=True and preserves core PID (no restart).
+   # Inactive profile deletion requires allow_inactive=True and returns structured inactive_references list.
    r=f.client({'operation':'delete_nodes','ids':['inactive_only'],'allow_inactive':False})
-   self.assertNotEqual(r.returncode,0);self.assertIn('inactive profiles',r.stdout);self.assertEqual(f.config(),before)
-   r=f.client({'operation':'delete_nodes','ids':['unused','inactive_only'],'allow_inactive':True})
+   self.assertNotEqual(r.returncode,0);payload=json.loads(r.stdout)
+   self.assertEqual(payload.get('code'),'inactive_references')
+   self.assertEqual(payload.get('inactive_references'),['Inactive · main_node'])
+   self.assertEqual(f.config(),before)
+   # Stale confirmation list missing a newly added inactive reference must also be rejected.
+   r=f.client({'operation':'delete_nodes','ids':['inactive_only'],'allow_inactive':True,'confirmed_inactive':['Other · main_node']})
+   self.assertNotEqual(r.returncode,0);self.assertEqual(json.loads(r.stdout).get('code'),'inactive_references')
+   self.assertEqual(f.config(),before)
+   r=f.client({'operation':'delete_nodes','ids':['unused','inactive_only'],'allow_inactive':True,'confirmed_inactive':['Inactive · main_node']})
    self.assertEqual(r.returncode,0,r.stdout+r.stderr)
    self.assertNotIn('unused',f.config());self.assertNotIn('inactive_only',f.config());self.assertEqual(f.actions(),[])
   with TransactionFixture('0 0') as f:
    before=f.config();r=f.client(f.request('set_enabled',enabled=True),SFO_TEST_HOMEPROXY_RUNNING='1')
+   self.assertNotEqual(r.returncode,0);self.assertIn('HomeProxy is currently running',r.stdout);self.assertEqual(f.config(),before)
+   # Also block when HomeProxy sing-box process is present in /proc cmdline even if ubus state is absent.
+   proc_dir=f.path/'proc';(proc_dir/'4321').mkdir(parents=True)
+   (proc_dir/'4321/cmdline').write_bytes(b'/usr/bin/sing-box\x00run\x00--config\x00/var/run/homeproxy/sing-box-c.json\x00')
+   r=f.client(f.request('set_enabled',enabled=True),SFO_PROC_ROOT=str(proc_dir))
    self.assertNotEqual(r.returncode,0);self.assertIn('HomeProxy is currently running',r.stdout);self.assertEqual(f.config(),before)

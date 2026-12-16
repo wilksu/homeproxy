@@ -33,8 +33,7 @@ apk update
 apk add luci-app-sfo luci-i18n-sfo-zh-cn
 ```
 
-The release does not contain sing-box. A matching `sing-box 1.14.6-r1` package
-must already be installed or available from another configured repository.
+The release does not contain sing-box. Any compatible `sing-box` package in `>=1.14.0` and `<1.15.0` (the paired release is **1.14.6-r1**) must already be installed or available from another configured repository.
 After the key and feed have been installed, SFO appears as a normal
 trusted package; apk resolves the remaining dependencies from configured feeds.
 

@@ -91,12 +91,12 @@ test('bulk cleanup waits for other fields to validate before removing nodes', as
 		sections: () => sections,
 		remove: (_config, id) => removed.push(id)
 	};
-	const { subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, deleteNodes } = loadNodeHelpers({
+	const { subscriptionNodeIDs, nodeReferences, deleteNodesWithConfirmation } = loadNodeHelpers({
 		callClientUpdate: async req => { removed.push(...req.ids); return {}; }
 	});
-	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'confirmInactiveRemoval', 'deleteNodes', 'ui', 'E', '_', 'data',
+	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'deleteNodesWithConfirmation', 'ui', 'E', '_', 'data',
 		`const o = {}; ${nodeViewSource.slice(start, end + 4)}; return o.onclick;`)(
-		uci, subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, deleteNodes, { addNotification: () => {} }, () => {}, value => value, ['sfo']);
+		uci, subscriptionNodeIDs, nodeReferences, deleteNodesWithConfirmation, { addNotification: () => {} }, () => {}, value => value, ['sfo']);
 	const map = {
 		readonly: false,
 		invalid: true,
@@ -146,7 +146,7 @@ test('subscription URLs accept only unique HTTP and HTTPS sources', () => {
 });
 
 /** Everything one remove click touches: the row, its table, the buttons and UCI. */
-function removalFixture({ fail, readonly, sections = [{ '.name': 'group', '.type': 'node', group_nodes: ['used'] }], showModal } = {}) {
+function removalFixture({ fail, readonly, inactiveRefs = [], sections = [{ '.name': 'group', '.type': 'node', group_nodes: ['used'] }], showModal } = {}) {
 	const calls = [];
 	const notices = [];
 	const table = { name: 'table' };
@@ -166,9 +166,19 @@ function removalFixture({ fail, readonly, sections = [{ '.name': 'group', '.type
 		ui: { addNotification: (...args) => notices.push(args), showModal, hideModal() {} },
 		requestAnimationFrame: callback => callback(),
 		callClientUpdate: async req => {
-			calls.push(`rpc:${req.operation}:${req.ids.join(',')}`);
+			calls.push(`rpc:${req.operation}:${req.ids.join(',')}:${req.allow_inactive ? 'confirmed' : 'initial'}`);
 			if (fail)
 				return { error: typeof fail === 'string' ? fail : 'uci save rejected' };
+			const list = typeof inactiveRefs === 'function' ? inactiveRefs(req) : inactiveRefs;
+			const confirmed = Array.isArray(req.confirmed_inactive) ? req.confirmed_inactive : [];
+			const missing = list.filter(ref => !confirmed.includes(ref));
+			if (list.length && (!req.allow_inactive || missing.length)) {
+				return {
+					error: 'These nodes are referenced by inactive profiles: ' + list.join('; '),
+					code: 'inactive_references',
+					inactive_references: list
+				};
+			}
 			return {};
 		}
 	});
@@ -199,25 +209,40 @@ test('individual removal blocks referenced nodes without touching the configurat
 	assert.deepEqual(calls, []);
 });
 
-test('removal drops the row only after the authoritative RPC succeeds, even after modal clears currentTarget', async () => {
-	let modalNodes;
-	const sections = [
-		{ '.name': 'config', active_policy: 'profile_active' },
-		{ '.name': 'profile_inactive', '.type': 'policy_profile', label: 'Travel', main_node: 'unused' }
-	];
+test('stale node tab prompts from authoritative server inactive references before deleting, even after modal clears currentTarget', async () => {
+	let modalNodes, onModal;
+	const nextModal = () => new Promise(resolve => { onModal = resolve; });
 	const { calls, remove } = removalFixture({
-		sections,
-		showModal(_title, nodes) { modalNodes = nodes; }
+		// Local cached UCI has NO inactive reference; server reports a newly added inactive reference.
+		sections: [{ '.name': 'config', active_policy: 'profile_active' }],
+		inactiveRefs: ['Travel · main_node'],
+		showModal(_title, nodes) { modalNodes = nodes; onModal?.(nodes); }
 	});
 
+	let waitModal = nextModal();
 	const pending = remove('unused', true);
+	await waitModal;
 	const flatten = n => [n, ...(Array.isArray(n?.children) ? n.children.flatMap(flatten) : n?.children && typeof n.children === 'object' ? flatten(n.children) : [])];
+	const all = modalNodes.flatMap(flatten);
+	assert.ok(all.some(n => n?.tag === 'li' && n.children === 'Travel · main_node'));
+
+	const cancelBtn = all.find(n => n?.tag === 'button' && n.children === 'Cancel');
+	cancelBtn.attrs.click();
+	const cancelled = await pending;
+	assert.deepEqual(cancelled, { cancelled: true });
+	assert.deepEqual(calls, ['rpc:delete_nodes:unused:initial']);
+
+	waitModal = nextModal();
+	const pendingConfirm = remove('unused', true);
+	await waitModal;
 	const confirmBtn = modalNodes.flatMap(flatten).find(n => n?.tag === 'button' && (n.children === 'Delete' || n.children?.some?.(c => c === 'Delete' || c?.text === 'Delete')));
 	await (confirmBtn.attrs?.click || confirmBtn.attributes?.click)();
-	await pending;
+	await pendingConfirm;
 
 	assert.deepEqual(calls, [
-		'rpc:delete_nodes:unused',
+		'rpc:delete_nodes:unused:initial',
+		'rpc:delete_nodes:unused:initial',
+		'rpc:delete_nodes:unused:confirmed',
 		'row-remove',
 		'focus-next',
 		'data-unload:sfo',
@@ -231,7 +256,7 @@ test('a failed removal reloads the package and keeps the row visible', async () 
 	await remove('unused');
 
 	assert.deepEqual(calls, [
-		'rpc:delete_nodes:unused',
+		'rpc:delete_nodes:unused:initial',
 		'data-unload:sfo',
 		'data-load:sfo',
 		'map-reset'
