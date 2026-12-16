@@ -3,7 +3,7 @@ SFO (Sing-box for OpenWrt)
 A LuCI proxy client and server with native sing-box routing policies, multiple
 profiles, independent core/access settings and subscription node management.
 
-Package: luci-app-sfo (co-installable with luci-app-homeproxy; runtime mutual exclusion prevents dual takeover)
+Package: luci-app-sfo (co-installable with luci-app-homeproxy; one-way runtime guard blocks starting SFO while HomeProxy is active — do not start HomeProxy while SFO is running)
 Configuration: /etc/config/sfo
 Runtime and data: /var/run/sfo and /etc/sfo
 RPC: luci.sfo

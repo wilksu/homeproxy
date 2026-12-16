@@ -1,12 +1,12 @@
 # SFO development and installation
 
-SFO means **Sing-box for OpenWrt**. The application is `luci-app-sfo`, the optional Chinese translation is `luci-i18n-sfo-zh-cn`, and the RPC object is `luci.sfo`. SFO is co-installable with `luci-app-homeproxy` (no package conflict) and owns only SFO configuration, data, runtime paths and firewall includes. At runtime, SFO checks both procd `ubus` state and live `/proc` HomeProxy core processes to block simultaneous takeover, and idle SFO stop/uninstall leaves any running HomeProxy dataplane untouched; symmetric mutual exclusion when starting HomeProxy against an already running SFO requires the corresponding check on HomeProxy's side. SFO does not import or migrate an existing HomeProxy configuration.
+SFO means **Sing-box for OpenWrt**. The application is `luci-app-sfo`, the optional Chinese translation is `luci-i18n-sfo-zh-cn`, and the RPC object is `luci.sfo`. SFO is co-installable with `luci-app-homeproxy` (no package conflict) and owns only SFO configuration, data, runtime paths and firewall includes. At runtime, SFO checks both procd `ubus` state and live `/proc` HomeProxy core processes to block starting SFO while HomeProxy is active, and idle SFO stop/uninstall leaves any running HomeProxy dataplane untouched; this protection is one-way unless HomeProxy adds the corresponding check, so operators must not start HomeProxy while SFO is running. SFO does not import or migrate an existing HomeProxy configuration.
 
 ## Package ownership
 
 - `/etc/config/sfo`: complete factory multi-profile configuration.
 - `/etc/sfo`: scripts, seeds, API secret, certificates, Tailscale state and core cache.
-- `/var/run/sfo`: locks, candidates, runtime metadata, generated configs, firewall inputs and logs.
+- `/var/run/sfo`: root-owned (`0755`) runtime directory for locks, candidates, generated configs, firewall inputs and logs, with root-only ownership state (`0700`) under `/var/run/sfo/state` and minimal per-file `sing-box` ownership on core configs and logs.
 - `/usr/share/sfo`: compatibility metadata, fetch GID and dashboard connector.
 - `/usr/share/ucode/sfo.uc`, `sfo_runtime.uc`, `sfo_certificates.uc`: shared backend modules.
 - `/etc/init.d/sfo`, `luci.sfo`, LuCI `admin/services/sfo`: service, RPC and page entry points.

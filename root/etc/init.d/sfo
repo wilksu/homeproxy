@@ -148,6 +148,132 @@ install_configs() {
 	SFO_PREPARED_DIR=""
 }
 
+state_dir() {
+	printf '%s' "${STATE_DIR:-$RUN_DIR/state}"
+}
+
+ensure_state_dir() {
+	local sdir
+	sdir=$(state_dir)
+	mkdir -p "$RUN_DIR" "$sdir" || return 1
+	chown root:root "$RUN_DIR" "$sdir" 2>"/dev/null" || true
+	chmod 755 "$RUN_DIR" || return 1
+	chmod 700 "$sdir" || return 1
+}
+
+write_state_file() {
+	local target="$1" sdir tmp
+	ensure_state_dir || return 1
+	sdir=$(state_dir)
+	tmp=$(mktemp "$sdir/.tmp.XXXXXX") || return 1
+	if ! cat > "$tmp"; then
+		rm -f "$tmp"
+		return 1
+	fi
+	chmod 600 "$tmp" || { rm -f "$tmp"; return 1; }
+	chown root:root "$tmp" 2>"/dev/null" || true
+	mv "$tmp" "$target" || { rm -f "$tmp"; return 1; }
+}
+
+is_safe_uint() {
+	case "${1:-}" in
+	''|*[!0-9]*) return 1 ;;
+	*) return 0 ;;
+	esac
+}
+
+is_safe_ifname() {
+	case "${1:-}" in
+	''|*[!a-zA-Z0-9_.-]*) return 1 ;;
+	esac
+	[ "${#1}" -le 15 ]
+}
+
+read_dataplane_state() {
+	local file key val
+	file="$(state_dir)/dataplane.state"
+	[ -f "$file" ] && [ ! -L "$file" ] || return 1
+	while IFS='=' read -r key val || [ -n "${key:-}${val:-}" ]; do
+		case "$key" in
+		''|'#'*) continue ;;
+		client_active)
+			case "$val" in 0|1) client_active="$val" ;; esac ;;
+		server_active)
+			case "$val" in 0|1) server_active="$val" ;; esac ;;
+		proxy_mode)
+			case "$val" in redirect|redirect_tproxy|redirect_tun|tun) proxy_mode="$val" ;; esac ;;
+		ipv6_support)
+			case "$val" in 0|1) ipv6_support="$val" ;; esac ;;
+		table_mark)
+			if is_safe_uint "$val"; then table_mark="$val"; fi ;;
+		tproxy_mark)
+			if is_safe_uint "$val"; then tproxy_mark="$val"; fi ;;
+		tun_mark)
+			if is_safe_uint "$val"; then tun_mark="$val"; fi ;;
+		tun_name)
+			if is_safe_ifname "$val"; then tun_name="$val"; fi ;;
+		esac
+	done < "$file"
+	return 0
+}
+
+read_tun_state() {
+	local file key val
+	file="$(state_dir)/tun.state"
+	[ -f "$file" ] && [ ! -L "$file" ] || return 1
+	tun_name=""
+	while IFS='=' read -r key val || [ -n "${key:-}${val:-}" ]; do
+		case "$key" in
+		''|'#'*) continue ;;
+		tun_name)
+			if is_safe_ifname "$val"; then tun_name="$val"; fi ;;
+		esac
+	done < "$file"
+	[ -n "$tun_name" ]
+}
+
+rollback_failed_start() {
+	local sdir
+	sdir=$(state_dir)
+	if [ "${created_routes:-0}" = 1 ]; then
+		if [ -n "${table_mark:-}" ] && [ -n "${tproxy_mark:-}" ]; then
+			ip rule del fwmark "$tproxy_mark" table "$table_mark" 2>"/dev/null" || true
+			ip route del local 0.0.0.0/0 dev lo table "$table_mark" 2>"/dev/null" || true
+			ip -6 rule del fwmark "$tproxy_mark" table "$table_mark" 2>"/dev/null" || true
+			ip -6 route del local ::/0 dev lo table "$table_mark" 2>"/dev/null" || true
+		fi
+		if [ -n "${table_mark:-}" ] && [ -n "${tun_mark:-}" ] && [ -n "${tun_name:-}" ]; then
+			ip route del default dev "$tun_name" table "$table_mark" 2>"/dev/null" || true
+			ip rule del fwmark "$tun_mark" table "$table_mark" 2>"/dev/null" || true
+			ip -6 route del default dev "$tun_name" table "$table_mark" 2>"/dev/null" || true
+			ip -6 rule del fwmark "$tun_mark" table "$table_mark" 2>"/dev/null" || true
+		fi
+	fi
+	if [ "${created_tun:-0}" = 1 ] && [ -n "${tun_name:-}" ]; then
+		ip link set "$tun_name" down 2>"/dev/null" || true
+		ip tuntap del mode tun name "$tun_name" 2>"/dev/null" || true
+	fi
+	if [ "${created_cron:-0}" = 1 ] && grep -q "#${CONF}_autosetup" "/etc/crontabs/root" 2>"/dev/null"; then
+		sed -i "/#${CONF}_autosetup/d" "/etc/crontabs/root" 2>"/dev/null"
+		/etc/init.d/cron restart >"/dev/null" 2>&1 || true
+	fi
+	if [ "${created_dnsmasq:-0}" = 1 ]; then
+		rm -rf "$DNSMASQ_DIR/../dnsmasq-sfo.conf" "$DNSMASQ_DIR"
+		/etc/init.d/dnsmasq restart >"/dev/null" 2>&1 || true
+	fi
+	if [ "${created_fw:-0}" = 1 ]; then
+		mkdir -p "$RUN_DIR"
+		echo 2>"/dev/null" > "$RUN_DIR/fw4_forward.nft"
+		echo 2>"/dev/null" > "$RUN_DIR/fw4_input.nft"
+		echo 2>"/dev/null" > "$RUN_DIR/fw4_post.nft"
+		fw4 reload >"/dev/null" 2>&1 || true
+	elif [ -e "$RUN_DIR/fw4_post.nft" ]; then
+		echo 2>"/dev/null" > "$RUN_DIR/fw4_post.nft"
+	fi
+	rm -f "$RUN_DIR/sing-box-c.json" "$RUN_DIR/sing-box-s.json" "$RUN_DIR/client-profile.json" \
+		"$sdir/dataplane.state" "$sdir/tun.state" "$RUN_DIR/dataplane.state" "$RUN_DIR/tun.state"
+}
+
 restart() {
 	prepare_configs || return 1
 	stop
@@ -212,7 +338,7 @@ restart_core() (
   sleep 1; attempts=$((attempts+1))
  done
  chmod 600 "$candidate"/*
- chown sing-box:sing-box "$candidate"/*
+ chown sing-box:sing-box "$candidate/sing-box-c.json"
  mv "$candidate/sing-box-c.json" "$candidate/client-profile.json" "$RUN_DIR/" || return 1
  procd_open_service "$CONF" "$initscript"
  start_client_instance
@@ -253,28 +379,85 @@ start_service() {
 		return 1
 	}
 
-	mkdir -p "$RUN_DIR"
+	ensure_state_dir || {
+		rm -rf "$SFO_PREPARED_DIR"
+		SFO_PREPARED_DIR=""
+		return 1
+	}
 	install_configs
 
 	local ipv6_support table_mark tproxy_mark tun_mark tun_name client_active
-	ipv6_support=$(ucode "$SFO_DIR/scripts/profile_value.uc" ipv6_support) || return 1
+	local created_tun=0 created_routes=0 created_cron=0 created_dnsmasq=0 created_fw=0 sdir
+	sdir=$(state_dir)
+	ipv6_support=$(ucode "$SFO_DIR/scripts/profile_value.uc" ipv6_support) || { rollback_failed_start; return 1; }
 	config_get table_mark "infra" "table_mark" "100"
 	config_get tproxy_mark "infra" "tproxy_mark" "101"
 	config_get tun_mark "infra" "tun_mark" "102"
 	config_get tun_name "infra" "tun_name" "singtun0"
 	client_active=0
 	[ "$outbound_node" = "nil" ] || client_active=1
-	printf "client_active='%s'\nserver_active='%s'\nproxy_mode='%s'\nipv6_support='%s'\ntable_mark='%s'\ntproxy_mark='%s'\ntun_mark='%s'\ntun_name='%s'\n" \
-		"$client_active" "$server_enabled" "$proxy_mode" "$ipv6_support" "$table_mark" "$tproxy_mark" "$tun_mark" "$tun_name" > "$RUN_DIR/dataplane.state"
-	chmod 600 "$RUN_DIR/dataplane.state"
 
 	if [ "$outbound_node" != "nil" ]; then
+		# Setup routing table before touching system services so failures leave no ownership artifacts.
+		case "$proxy_mode" in
+		"redirect_tproxy")
+			if [ "$client_enabled" = 1 ]; then
+				created_routes=1
+				ip rule add fwmark "$tproxy_mark" table "$table_mark" >>"$LOG_PATH" 2>&1 &&
+				ip route add local 0.0.0.0/0 dev lo table "$table_mark" >>"$LOG_PATH" 2>&1 || {
+					log "Failed to configure redirect_tproxy routing."
+					rollback_failed_start
+					return 1
+				}
+
+				if [ "${ipv6_support:-0}" = "1" ]; then
+					ip -6 rule add fwmark "$tproxy_mark" table "$table_mark" >>"$LOG_PATH" 2>&1 &&
+					ip -6 route add local ::/0 dev lo table "$table_mark" >>"$LOG_PATH" 2>&1 || {
+						log "Failed to configure IPv6 redirect_tproxy routing."
+						rollback_failed_start
+						return 1
+					}
+				fi
+			fi
+			;;
+		"redirect_tun"|"tun")
+			if ! ip tuntap add mode tun user root name "$tun_name" >>"$LOG_PATH" 2>&1; then
+				log "Failed to create TUN interface $tun_name."
+				rollback_failed_start
+				return 1
+			fi
+			created_tun=1
+			printf "tun_name=%s\n" "$tun_name" | write_state_file "$sdir/tun.state" || {
+				log "Failed to record TUN ownership state."
+				rollback_failed_start
+				return 1
+			}
+			sleep 1s
+			created_routes=1
+			ip link set "$tun_name" up >>"$LOG_PATH" 2>&1 &&
+			ip route replace default dev "$tun_name" table "$table_mark" >>"$LOG_PATH" 2>&1 &&
+			ip rule add fwmark "$tun_mark" lookup "$table_mark" >>"$LOG_PATH" 2>&1 || {
+				log "Failed to configure TUN routing for $tun_name."
+				rollback_failed_start
+				return 1
+			}
+			if [ "${ipv6_support:-0}" = "1" ]; then
+				ip -6 route replace default dev "$tun_name" table "$table_mark" >>"$LOG_PATH" 2>&1 &&
+				ip -6 rule add fwmark "$tun_mark" lookup "$table_mark" >>"$LOG_PATH" 2>&1 || {
+					log "Failed to configure IPv6 TUN routing for $tun_name."
+					rollback_failed_start
+					return 1
+				}
+			fi
+			;;
+		esac
 
 		# Auto update
 		local auto_update_time
 		config_get auto_update_time "subscription" "auto_update_time" "2"
 		sed -i "/#${CONF}_autosetup/d" "/etc/crontabs/root" 2>"/dev/null"
 		echo -e "0 $auto_update_time * * * $SFO_DIR/scripts/update_crond.sh #${CONF}_autosetup" >> "/etc/crontabs/root"
+		created_cron=1
 		/etc/init.d/cron restart
 
 		# DNSMasq rules
@@ -287,39 +470,18 @@ start_service() {
 			no-resolv
 			server=127.0.0.1#$dns_port
 		EOF
+		created_dnsmasq=1
 		/etc/init.d/dnsmasq restart >"/dev/null" 2>&1
-
-		# Setup routing table
-		case "$proxy_mode" in
-		"redirect_tproxy")
-			if [ "$client_enabled" = 1 ]; then
-				ip rule add fwmark "$tproxy_mark" table "$table_mark"
-				ip route add local 0.0.0.0/0 dev lo table "$table_mark"
-
-				if [ "$ipv6_support" -eq "1" ]; then
-					ip -6 rule add fwmark "$tproxy_mark" table "$table_mark"
-					ip -6 route add local ::/0 dev lo table "$table_mark"
-				fi
-			fi
-			;;
-		"redirect_tun"|"tun")
-			printf "tun_name='%s'\n" "$tun_name" > "$RUN_DIR/tun.state"
-			chmod 600 "$RUN_DIR/tun.state"
-
-			ip tuntap add mode tun user root name "$tun_name"
-			sleep 1s
-			ip link set "$tun_name" up
-
-			ip route replace default dev "$tun_name" table "$table_mark"
-			ip rule add fwmark "$tun_mark" lookup "$table_mark"
-
-			ip -6 route replace default dev "$tun_name" table "$table_mark"
-			ip -6 rule add fwmark "$tun_mark" lookup "$table_mark"
-			;;
-		esac
 
 		start_client_instance
 	fi
+
+	printf "client_active=%s\nserver_active=%s\nproxy_mode=%s\nipv6_support=%s\ntable_mark=%s\ntproxy_mark=%s\ntun_mark=%s\ntun_name=%s\n" \
+		"$client_active" "$server_enabled" "$proxy_mode" "$ipv6_support" "$table_mark" "$tproxy_mark" "$tun_mark" "$tun_name" | write_state_file "$sdir/dataplane.state" || {
+		log "Failed to record dataplane ownership state."
+		rollback_failed_start
+		return 1
+	}
 
 	if [ "$server_enabled" = "1" ]; then
 
@@ -369,26 +531,46 @@ start_service() {
 		mkdir -p "$SFO_DIR/certs"
 	fi
 
-	# Update permissions for ujail
-	chown -R sing-box:sing-box "$RUN_DIR"
+	# Keep RUN_DIR and state root-owned; grant sing-box access only to its own core files.
+	ensure_state_dir || {
+		rollback_failed_start
+		return 1
+	}
+	local runtime_file
+	for runtime_file in "$RUN_DIR/sing-box-c.json" "$RUN_DIR/sing-box-c.log" "$RUN_DIR/sing-box-s.json" "$RUN_DIR/sing-box-s.log"; do
+		[ -f "$runtime_file" ] || continue
+		chmod 600 "$runtime_file"
+		chown sing-box:sing-box "$runtime_file"
+	done
 
 	# Setup firewall
 	ucode "$SFO_DIR/scripts/firewall_pre.uc"
-	fw4 reload >>"$LOG_PATH" 2>&1 || { log "Firewall activation failed."; return 1; }
+	created_fw=1
+	fw4 reload >>"$LOG_PATH" 2>&1 || {
+		log "Firewall activation failed."
+		rollback_failed_start
+		return 1
+	}
 
 	log "sing-box $(sing-box version -n) started."
 }
 
 stop_service() {
+	local sdir
+	sdir=$(state_dir)
+	if [ -d "$RUN_DIR" ]; then
+		chown root:root "$RUN_DIR" 2>"/dev/null" || true
+		chmod 755 "$RUN_DIR" 2>"/dev/null" || true
+	fi
+
 	if grep -q "#${CONF}_autosetup" "/etc/crontabs/root" 2>"/dev/null"; then
 		sed -i "/#${CONF}_autosetup/d" "/etc/crontabs/root" 2>"/dev/null"
 		/etc/init.d/cron restart >"/dev/null" 2>&1
 	fi
 
-	local owned=0 client_active=0 proxy_mode="" table_mark tproxy_mark tun_mark tun_name
-	if [ -f "$RUN_DIR/dataplane.state" ]; then
+	local owned=0 client_active=0 server_active=0 proxy_mode="" ipv6_support="" table_mark="" tproxy_mark="" tun_mark="" tun_name=""
+	if read_dataplane_state; then
 		owned=1
-		. "$RUN_DIR/dataplane.state"
 	elif [ -f "$RUN_DIR/sing-box-c.json" ] && check_homeproxy_conflict >"/dev/null" 2>&1; then
 		owned=1
 		client_active=1
@@ -399,21 +581,25 @@ stop_service() {
 		config_get tun_name "infra" "tun_name" "singtun0"
 	fi
 
-	if [ "$owned" = 1 ] && [ "${client_active:-1}" = 1 ]; then
+	if [ "$owned" = 1 ] && [ "${client_active:-0}" = 1 ]; then
 		case "${proxy_mode:-}" in
 		redirect_tproxy|'')
-			ip rule del fwmark "$tproxy_mark" table "$table_mark" 2>"/dev/null"
-			ip route del local 0.0.0.0/0 dev lo table "$table_mark" 2>"/dev/null"
-			ip -6 rule del fwmark "$tproxy_mark" table "$table_mark" 2>"/dev/null"
-			ip -6 route del local ::/0 dev lo table "$table_mark" 2>"/dev/null"
+			if [ -n "$table_mark" ] && [ -n "$tproxy_mark" ]; then
+				ip rule del fwmark "$tproxy_mark" table "$table_mark" 2>"/dev/null"
+				ip route del local 0.0.0.0/0 dev lo table "$table_mark" 2>"/dev/null"
+				ip -6 rule del fwmark "$tproxy_mark" table "$table_mark" 2>"/dev/null"
+				ip -6 route del local ::/0 dev lo table "$table_mark" 2>"/dev/null"
+			fi
 			;;
 		esac
 		case "${proxy_mode:-}" in
 		redirect_tun|tun|'')
-			ip route del default dev "$tun_name" table "$table_mark" 2>"/dev/null"
-			ip rule del fwmark "$tun_mark" table "$table_mark" 2>"/dev/null"
-			ip -6 route del default dev "$tun_name" table "$table_mark" 2>"/dev/null"
-			ip -6 rule del fwmark "$tun_mark" table "$table_mark" 2>"/dev/null"
+			if [ -n "$table_mark" ] && [ -n "$tun_mark" ] && [ -n "$tun_name" ]; then
+				ip route del default dev "$tun_name" table "$table_mark" 2>"/dev/null"
+				ip rule del fwmark "$tun_mark" table "$table_mark" 2>"/dev/null"
+				ip -6 route del default dev "$tun_name" table "$table_mark" 2>"/dev/null"
+				ip -6 rule del fwmark "$tun_mark" table "$table_mark" 2>"/dev/null"
+			fi
 			;;
 		esac
 	fi
@@ -431,20 +617,20 @@ stop_service() {
 		/etc/init.d/dnsmasq restart >"/dev/null" 2>&1
 	fi
 
-	rm -f "$RUN_DIR/sing-box-c.json" "$RUN_DIR/sing-box-s.json" "$RUN_DIR/client-profile.json" "$RUN_DIR/dataplane.state"
+	rm -f "$RUN_DIR/sing-box-c.json" "$RUN_DIR/sing-box-s.json" "$RUN_DIR/client-profile.json" \
+		"$sdir/dataplane.state" "$RUN_DIR/dataplane.state"
 
 	log "Service stopped."
 }
 
 service_stopped() {
-	[ -f "$RUN_DIR/tun.state" ] || return 0
-	local tun_name=""
-	. "$RUN_DIR/tun.state"
-	if [ -n "$tun_name" ]; then
+	local sdir tun_name=""
+	sdir=$(state_dir)
+	if read_tun_state; then
 		ip link set "$tun_name" down 2>"/dev/null" || true
 		ip tuntap del mode tun name "$tun_name" 2>"/dev/null" || true
 	fi
-	rm -f "$RUN_DIR/tun.state"
+	rm -f "$sdir/tun.state" "$RUN_DIR/tun.state"
 	return 0
 }
 

@@ -3,6 +3,7 @@
 set -eu
 umask 077
 mkdir -p /etc/sfo /var/run/sfo /etc/sfo/cache
+chmod 755 /var/run/sfo
 chown -R sing-box:sing-box /etc/sfo/cache
 chmod 700 /etc/sfo/cache
 if [ ! -s /etc/sfo/api.secret ]; then

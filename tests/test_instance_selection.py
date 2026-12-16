@@ -128,8 +128,14 @@ config_get_bool() {{ eval "$1=1"; }}
 log() {{ echo "$*" >> "$LOG_PATH"; }}
 mkdir_p() {{ :; }}
 sing-box() {{ echo "sing-box version 1.14.6"; }}
-chown() {{ :; }}
-ip() {{ echo "ip:$*" >> "$FIXTURE/calls"; }}
+chown() {{ echo "chown:$*" >> "$FIXTURE/chown-calls"; }}
+chmod() {{ command chmod "$@"; }}
+ip() {{
+ echo "ip:$*" >> "$FIXTURE/calls"
+ if [ "${{FAIL_IP_OP:-}}" != "" ] && echo "$*" | "$grep_orig" -q "$FAIL_IP_OP"; then
+  return 1
+ fi
+}}
 fw4() {{ echo "fw4:$*" >> "$FIXTURE/calls"; }}
 grep_orig=$(command -v grep)
 ucode() {{
@@ -165,7 +171,7 @@ sleep() {{ :; }}
    r=run_shell(w,f'SFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='1')
    self.assertNotEqual(r.returncode,0)
    self.assertFalse((w/'run/sing-box-c.json').exists())
-   self.assertFalse((w/'run/dataplane.state').exists())
+   self.assertFalse((w/'run/state/dataplane.state').exists())
    r2=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='1')
    self.assertEqual(r2.returncode,0,r2.stderr)
    self.assertFalse((w/'calls').exists())
@@ -175,8 +181,8 @@ sleep() {{ :; }}
    w=pathlib.Path(tmp);prep=w/'prep';prep.mkdir();(prep/'sing-box-c.json').write_text('{"x":1}')
    r=run_shell(w,f'SFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='0',proxy_mode='tun')
    self.assertEqual(r.returncode,0,r.stderr)
-   self.assertTrue((w/'run/dataplane.state').exists())
-   self.assertTrue((w/'run/tun.state').exists())
+   self.assertTrue((w/'run/state/dataplane.state').exists())
+   self.assertTrue((w/'run/state/tun.state').exists())
    (w/'calls').unlink()
    r2=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='0')
    self.assertEqual(r2.returncode,0,r2.stderr)
@@ -185,5 +191,50 @@ sleep() {{ :; }}
    self.assertIn('ip:tuntap del mode tun name singtun0',calls)
    self.assertIn('fw4:reload',calls)
    self.assertIn('dnsmasq:restart',calls)
-   self.assertFalse((w/'run/dataplane.state').exists())
-   self.assertFalse((w/'run/tun.state').exists())
+   self.assertFalse((w/'run/state/dataplane.state').exists())
+   self.assertFalse((w/'run/state/tun.state').exists())
+
+  # 4. TUN creation failure does not write tun.state or delete a pre-existing TUN device on stop.
+  with tempfile.TemporaryDirectory() as tmp:
+   w=pathlib.Path(tmp);prep=w/'prep';prep.mkdir();(prep/'sing-box-c.json').write_text('{"x":1}');(prep/'fw4_post.nft').write_text('chain x {}')
+   r=run_shell(w,f'FAIL_IP_OP="tuntap add"\nSFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='0',proxy_mode='tun')
+   self.assertNotEqual(r.returncode,0)
+   self.assertFalse((w/'run/state/tun.state').exists())
+   self.assertFalse((w/'run/state/dataplane.state').exists())
+   calls=(w/'calls').read_text() if (w/'calls').exists() else ''
+   self.assertNotIn('dnsmasq:',calls)
+   self.assertNotIn('tuntap del',calls)
+   (w/'calls').unlink(missing_ok=True)
+   r2=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='0')
+   self.assertEqual(r2.returncode,0,r2.stderr)
+   self.assertNotIn('tuntap del',(w/'calls').read_text() if (w/'calls').exists() else '')
+
+  # 5. Failure after TUN creation rolls back only the newly created TUN device and clears state files.
+  with tempfile.TemporaryDirectory() as tmp:
+   w=pathlib.Path(tmp);prep=w/'prep';prep.mkdir();(prep/'sing-box-c.json').write_text('{"x":1}');(prep/'fw4_post.nft').write_text('chain x {}')
+   r=run_shell(w,f'FAIL_IP_OP="link set singtun0 up"\nSFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='0',proxy_mode='tun')
+   self.assertNotEqual(r.returncode,0)
+   self.assertIn('ip:tuntap del mode tun name singtun0',(w/'calls').read_text())
+   self.assertFalse((w/'run/state/tun.state').exists())
+   self.assertFalse((w/'run/state/dataplane.state').exists())
+
+  # 6. Runtime ownership stays minimal (no chown -R on RUN_DIR) and state parser ignores shell injection.
+  with tempfile.TemporaryDirectory() as tmp:
+   w=pathlib.Path(tmp);prep=w/'prep';prep.mkdir();(prep/'sing-box-c.json').write_text('{"x":1}');(prep/'sing-box-s.json').write_text('{"y":1}')
+   r=run_shell(w,f'SFO_PREPARED_DIR={str(prep)!r}\nstart_service',hp_running='0',proxy_mode='tun')
+   self.assertEqual(r.returncode,0,r.stderr)
+   chown_calls=(w/'chown-calls').read_text().splitlines()
+   self.assertFalse(any('-R' in c for c in chown_calls),chown_calls)
+   singbox_chowns=[c for c in chown_calls if 'sing-box:sing-box' in c]
+   self.assertTrue(all(any(c.endswith(f) for f in ('/sing-box-c.json','/sing-box-c.log','/sing-box-s.json','/sing-box-s.log')) for c in singbox_chowns),singbox_chowns)
+   self.assertEqual((w/'run/state').stat().st_mode&0o777,0o700)
+   self.assertEqual((w/'run').stat().st_mode&0o777,0o755)
+   (w/'run/state/dataplane.state').write_text(f'client_active=1\nproxy_mode=tun\ntable_mark=100\ntun_mark=102\ntun_name=$(touch {w}/pwned1)\n$(touch {w}/pwned2)=1\n')
+   (w/'run/state/tun.state').write_text(f'tun_name=$(touch {w}/pwned3)\n')
+   (w/'calls').unlink(missing_ok=True)
+   r2=run_shell(w,'SFO_PREPARED_DIR=""\nstop_service\nservice_stopped',hp_running='0')
+   self.assertEqual(r2.returncode,0,r2.stderr)
+   for pwned in ['pwned1','pwned2','pwned3']:self.assertFalse((w/pwned).exists())
+   stop_calls=(w/'calls').read_text() if (w/'calls').exists() else ''
+   self.assertNotIn('pwned',stop_calls)
+   self.assertNotIn('tuntap del',stop_calls)

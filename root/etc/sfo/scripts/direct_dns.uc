@@ -174,6 +174,25 @@ function dnsmasqDomainMatches(pattern, target) {
 	return length(target) > length(suffix) && substr(target, length(target) - length(suffix)) === suffix;
 }
 
+function matchesLocalName(entryName, target, localDomain) {
+	const n = normalizeName(entryName);
+	if (!n || !target) return false;
+	if (n === target) return true;
+	if (localDomain) {
+		if (index(n, '.') < 0 && (n + '.' + localDomain) === target) return true;
+		if (index(target, '.') < 0 && (target + '.' + localDomain) === n) return true;
+	}
+	return false;
+}
+
+function qualifyTargetName(name, localDomain) {
+	const n = normalizeName(name);
+	if (!n) return '';
+	if (n === 'localhost' || iptoarr(n)) return n;
+	if (localDomain && index(n, '.') < 0) return n + '.' + localDomain;
+	return n;
+}
+
 function localHostFiles(opts) {
 	const raw = opts.hostsFiles ?? getenv('SFO_DIRECT_HOSTS');
 	if (raw !== null && raw !== '')
@@ -181,18 +200,19 @@ function localHostFiles(opts) {
 	return ['/etc/hosts', ...(glob('/tmp/hosts/*') || [])];
 }
 
-export function resolveLocalHost(host, options) {
+function resolveLocalHostEntry(host, options) {
 	const opts = options || {};
-	const target = normalizeName(host);
-	if (!target) return [];
+	const initial = normalizeName(host);
+	if (!initial) return { ips: [], canonical: '', loop: false };
 	const allowIPv6 = opts.ipv6Support === '1';
-	const ips = [], seen = {};
-	const addIP = candidate => {
-		const c = safeTrim(candidate);
-		if (!c || seen[c] || !isUsableLocalIP(c, allowIPv6, opts.fakeCidrs)) return;
-		seen[c] = true;
-		push(ips, c);
-	};
+
+	const hostEntries = [];
+	const uciDomains = [];
+	const leases = [];
+	const hostRecords = [];
+	const addressRules = [];
+	const rawCnames = [];
+	let localDomain = '';
 
 	for (let path in localHostFiles(opts)) {
 		let content = null;
@@ -203,12 +223,10 @@ export function resolveLocalHost(host, options) {
 			if (!body) continue;
 			const tokens = filter(split(body, /[ \t]+/), length);
 			if (length(tokens) < 2 || !isUsableLocalIP(tokens[0], allowIPv6, opts.fakeCidrs)) continue;
-			for (let i = 1; i < length(tokens); i++)
-				if (normalizeName(tokens[i]) === target) { addIP(tokens[0]); break; }
+			push(hostEntries, { ip: tokens[0], names: slice(tokens, 1) });
 		}
 	}
 
-	let localDomain = null;
 	const dhcpDir = opts.dhcpConfDir ?? getenv('SFO_DHCP_CONF_DIR');
 	const useSystemDhcp = dhcpDir !== null || (!getenv('SFO_TEST_UCI') && !getenv('SFO_TEST_LIVE_CONFIG'));
 	if (useSystemDhcp) {
@@ -216,22 +234,18 @@ export function resolveLocalHost(host, options) {
 			const d = cursor(dhcpDir || null);
 			if (d && d.load('dhcp')) {
 				localDomain = normalizeName(d.get('dhcp', '@dnsmasq[0]', 'domain') || '');
-				const matchName = name => {
-					const n = normalizeName(name);
-					if (!n) return false;
-					if (n === target) return true;
-					return localDomain && index(n, '.') < 0 && (n + '.' + localDomain) === target;
-				};
-				d.foreach('dhcp', 'domain', s => { if (matchName(s.name) && s.ip) addIP(s.ip); });
-				d.foreach('dhcp', 'host', s => { if (matchName(s.name) && s.ip) addIP(s.ip); });
+				d.foreach('dhcp', 'domain', s => { if (s.name && s.ip) push(uciDomains, { name: s.name, ip: s.ip }); });
+				d.foreach('dhcp', 'host', s => { if (s.name && s.ip) push(uciDomains, { name: s.name, ip: s.ip }); });
 				d.foreach('dhcp', 'dnsmasq', s => {
 					const list = type(s.address) === 'array' ? s.address : (s.address ? [s.address] : []);
+					for (let entry in list) push(addressRules, entry);
+				});
+				d.foreach('dhcp', 'cname', s => {
+					if (!s.target || !s.cname) return;
+					const list = type(s.cname) === 'array' ? s.cname : [s.cname];
 					for (let entry in list) {
-						const parts = split(safeTrim(entry), '/');
-						if (length(parts) < 3) continue;
-						const ip = parts[length(parts) - 1];
-						for (let idx = 1; idx < length(parts) - 1; idx++)
-							if (dnsmasqDomainMatches(parts[idx], target)) { addIP(ip); break; }
+						for (let alias in map(split(entry, ','), safeTrim))
+							if (alias) push(rawCnames, { alias, target: s.target });
 					}
 				});
 			}
@@ -240,15 +254,13 @@ export function resolveLocalHost(host, options) {
 
 	const leasesPath = opts.leasesFile ?? getenv('SFO_DIRECT_LEASES') ?? '/tmp/dhcp.leases';
 	if (leasesPath) {
-		let leases = null;
-		try { leases = readfile(leasesPath); } catch (e) {}
-		if (leases) {
-			for (let line in split(leases, '\n')) {
+		let content = null;
+		try { content = readfile(leasesPath); } catch (e) {}
+		if (content) {
+			for (let line in split(content, '\n')) {
 				const cols = filter(split(safeTrim(line), /[ \t]+/), length);
 				if (length(cols) < 4 || cols[3] === '*') continue;
-				const leaseName = normalizeName(cols[3]);
-				if (leaseName === target || (localDomain && index(leaseName, '.') < 0 && (leaseName + '.' + localDomain) === target))
-					addIP(cols[2]);
+				push(leases, { name: cols[3], ip: cols[2] });
 			}
 		}
 	}
@@ -263,28 +275,130 @@ export function resolveLocalHost(host, options) {
 				if (!body) continue;
 				const am = match(body, /^address=(.+)$/);
 				if (am) {
-					const parts = split(safeTrim(am[1]), '/');
-					if (length(parts) >= 3) {
-						const ip = parts[length(parts) - 1];
-						for (let idx = 1; idx < length(parts) - 1; idx++)
-							if (dnsmasqDomainMatches(parts[idx], target)) { addIP(ip); break; }
-					}
+					push(addressRules, am[1]);
 					continue;
 				}
 				const hm = match(body, /^host-record=(.+)$/);
 				if (hm) {
-					const parts = map(split(hm[1], ','), safeTrim);
-					let matched = false;
-					for (let item in parts) {
-						if (iptoarr(item)) { if (matched) addIP(item); }
-						else if (normalizeName(item) === target) matched = true;
+					push(hostRecords, map(split(hm[1], ','), safeTrim));
+					continue;
+				}
+				const cm = match(body, /^cname=(.+)$/);
+				if (cm) {
+					const tokens = filter(map(split(cm[1], ','), safeTrim), length);
+					if (length(tokens) >= 2 && match(tokens[length(tokens) - 1], /^[0-9]+$/))
+						pop(tokens);
+					if (length(tokens) >= 2) {
+						const target = pop(tokens);
+						for (let alias in tokens)
+							push(rawCnames, { alias, target });
 					}
 				}
 			}
 		}
 	}
 
-	return ips;
+	const cnames = {};
+	for (let pair in rawCnames) {
+		const alias = normalizeName(pair.alias);
+		const target = qualifyTargetName(pair.target, localDomain);
+		if (!alias || !target) continue;
+		if (!cnames[alias]) cnames[alias] = target;
+		if (localDomain && index(alias, '.') < 0 && !cnames[alias + '.' + localDomain])
+			cnames[alias + '.' + localDomain] = target;
+	}
+
+	const lookupCname = name => {
+		if (cnames[name]) return cnames[name];
+		if (localDomain) {
+			const suffix = '.' + localDomain;
+			if (length(name) > length(suffix) && substr(name, length(name) - length(suffix)) === suffix) {
+				const bare = substr(name, 0, length(name) - length(suffix));
+				if (cnames[bare]) return cnames[bare];
+			} else if (index(name, '.') < 0 && cnames[name + suffix]) {
+				return cnames[name + suffix];
+			}
+		}
+		return null;
+	};
+
+	const collectExactIPs = target => {
+		const ips = [], seen = {};
+		const addIP = candidate => {
+			const c = safeTrim(candidate);
+			if (!c || seen[c] || !isUsableLocalIP(c, allowIPv6, opts.fakeCidrs)) return;
+			seen[c] = true;
+			push(ips, c);
+		};
+		for (let entry in hostEntries) {
+			for (let name in entry.names)
+				if (normalizeName(name) === target || (localDomain && matchesLocalName(name, target, localDomain))) {
+					addIP(entry.ip);
+					break;
+				}
+		}
+		for (let entry in uciDomains)
+			if (matchesLocalName(entry.name, target, localDomain)) addIP(entry.ip);
+		for (let entry in leases)
+			if (matchesLocalName(entry.name, target, localDomain)) addIP(entry.ip);
+		for (let parts in hostRecords) {
+			let matched = false;
+			for (let item in parts) {
+				if (iptoarr(item)) { if (matched) addIP(item); }
+				else if (matchesLocalName(item, target, localDomain)) matched = true;
+			}
+		}
+		return ips;
+	};
+
+	const collectWildcardIPs = target => {
+		const ips = [], seen = {};
+		const addIP = candidate => {
+			const c = safeTrim(candidate);
+			if (!c || seen[c] || !isUsableLocalIP(c, allowIPv6, opts.fakeCidrs)) return;
+			seen[c] = true;
+			push(ips, c);
+		};
+		for (let entry in addressRules) {
+			const parts = split(safeTrim(entry), '/');
+			if (length(parts) < 3) continue;
+			const ip = parts[length(parts) - 1];
+			for (let idx = 1; idx < length(parts) - 1; idx++)
+				if (dnsmasqDomainMatches(parts[idx], target)) { addIP(ip); break; }
+		}
+		return ips;
+	};
+
+	let current = initial;
+	const visited = {};
+	for (let hop = 0; hop < 8; hop++) {
+		if (visited[current])
+			return { ips: [], canonical: current, loop: true };
+		visited[current] = true;
+
+		const exact = collectExactIPs(current);
+		if (length(exact))
+			return { ips: exact, canonical: current, loop: false };
+
+		const next = lookupCname(current);
+		if (next) {
+			if (visited[next])
+				return { ips: [], canonical: next, loop: true };
+			current = next;
+			continue;
+		}
+
+		const wildcard = collectWildcardIPs(current);
+		if (length(wildcard))
+			return { ips: wildcard, canonical: current, loop: false };
+		break;
+	}
+
+	return { ips: [], canonical: current, loop: false };
+}
+
+export function resolveLocalHost(host, options) {
+	return resolveLocalHostEntry(host, options).ips;
 };
 
 export function resolveDirectHost(host, options) {
@@ -293,8 +407,18 @@ export function resolveDirectHost(host, options) {
 	if (!match(host, /^[a-zA-Z0-9._-]+$/)) return { error: 'Invalid host: ' + host };
 
 	const opts = options || {};
-	const localIPs = resolveLocalHost(host, opts);
-	if (length(localIPs)) return { literal: false, ips: localIPs };
+	const local = resolveLocalHostEntry(host, opts);
+	if (length(local.ips)) return { literal: false, ips: local.ips };
+	if (local.loop) return { error: sprintf('Local CNAME loop detected for host %s', host) };
+
+	const lookupHost = local.canonical || normalizeName(host);
+	if (lookupHost === 'localhost') return { literal: false, ips: ['127.0.0.1'] };
+	if (iptoarr(lookupHost)) {
+		if (!isUsableLocalIP(lookupHost, opts.ipv6Support === '1', opts.fakeCidrs))
+			return { error: sprintf('Disallowed local CNAME target IP %s for host %s', lookupHost, host) };
+		return { literal: false, ips: [lookupHost] };
+	}
+	if (!match(lookupHost, /^[a-zA-Z0-9._-]+$/)) return { error: 'Invalid CNAME target: ' + lookupHost };
 
 	const launcher = (opts.launcher === false || opts.launcher === '') ? [] : [opts.launcher || '/etc/sfo/scripts/direct_fetch.sh'];
 	const digBin = opts.dig || '/usr/bin/dig';
@@ -304,7 +428,7 @@ export function resolveDirectHost(host, options) {
 
 	for (let server in servers) {
 		for (let rr in recordTypes) {
-			const cmd = join(' ', map([...launcher, digBin, '+time=2', '+tries=1', '+short', '@' + server, host, rr], shellQuote));
+			const cmd = join(' ', map([...launcher, digBin, '+time=2', '+tries=1', '+short', '@' + server, lookupHost, rr], shellQuote));
 			const res = executeCommand(cmd);
 			if (res.exitcode !== 0 || !res.stdout) continue;
 			for (let line in split(res.stdout, '\n')) {
@@ -319,7 +443,7 @@ export function resolveDirectHost(host, options) {
 		}
 		if (length(ips)) return { literal: false, ips };
 	}
-	return { error: sprintf('Failed to resolve host %s via direct upstream DNS', host) };
+	return { error: sprintf('Failed to resolve host %s via direct upstream DNS', lookupHost) };
 };
 
 function resolveRedirectTarget(current, location) {
