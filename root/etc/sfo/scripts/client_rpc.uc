@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 import { mkstemp } from 'fs';
 export function clientRequest(request) {
- if(!(request?.operation in ['get','status','save_core','save_access','save_profile','activate_profile','delete_profile','set_enabled']))return {error:'Unknown client operation'};
+ if(!(request?.operation in ['get','status','save_core','save_access','save_profile','activate_profile','delete_profile','delete_nodes','set_enabled']))return {error:'Unknown client operation'};
  const input=mkstemp(),output=mkstemp(),error=mkstemp();
  input.write(sprintf('%J',request));input.seek(0);
  const command=request.operation in ['get','status'] ? 'ucode /etc/sfo/scripts/profile_command.uc '+request.operation : '/etc/sfo/scripts/client_transaction.sh';

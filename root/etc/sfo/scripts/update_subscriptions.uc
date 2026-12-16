@@ -9,6 +9,8 @@
 
 import { md5 } from 'digest';
 import { importNodes, nodeID, subscriptionDocument } from 'node_import';
+import { directFetch } from 'direct_dns';
+import { activeProfile, fakeIPRanges } from 'profile_model';
 import { open } from 'fs';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
@@ -47,6 +49,7 @@ const ucimain = 'config',
 const allow_insecure = uci.get(uciconfig, ucisubscription, 'allow_insecure') || '0',
       filter_mode = uci.get(uciconfig, ucisubscription, 'filter_nodes') || 'disabled',
       filter_keywords = uci.get(uciconfig, ucisubscription, 'filter_keywords') || [],
+      ipv6_support = uci.get(uciconfig, ucimain, 'ipv6_support') || '0',
       packet_encoding = uci.get(uciconfig, ucisubscription, 'packet_encoding') || 'xudp',
       configured_subscription_urls = uniqueSubscriptionURLs(uci.get(uciconfig, ucisubscription, 'subscription_url') || []),
       user_agent = uci.get(uciconfig, ucisubscription, 'user_agent'),
@@ -178,10 +181,12 @@ function main() {
 
 		node_cache[groupHash] = {};
 
-		const proxyArgs = via_proxy === '1' ? ['--noproxy', '', '--socks5-hostname', '127.0.0.1:' + (uci.get(uciconfig, 'infra', 'mixed_port') || '5330')] : ['--noproxy', '*'];
-		const launcher = via_proxy === '1' ? [] : ['/etc/sfo/scripts/direct_fetch.sh'];
-		const fetched = executeCommand(join(' ', map([...launcher, '/usr/bin/curl', '--fail', '--silent', '--show-error', '--location', '--proto', '=http,https', '--proto-redir', '=http,https', '--max-time', '30', '--write-out', '\n%{http_code}', '--user-agent', user_agent || 'SFO', ...proxyArgs, url], shellQuote)));
-		const status = match(fetched.stdout || '', /\n([0-9]{3})$/)?.[1] || '000';
+		let fakeCidrs = [];
+		try { fakeCidrs = fakeIPRanges(uci, activeProfile(uci)); } catch (e) {}
+		const fetched = via_proxy === '1'
+			? executeCommand(join(' ', map(['/usr/bin/curl', '--fail', '--silent', '--show-error', '--location', '--proto', '=http,https', '--proto-redir', '=http,https', '--max-time', '30', '--write-out', '\n%{http_code}', '--user-agent', user_agent || 'SFO', '--noproxy', '', '--socks5-hostname', '127.0.0.1:' + (uci.get(uciconfig, 'infra', 'mixed_port') || '5330'), url], shellQuote)))
+			: directFetch(url, { uci, ipv6Support: ipv6_support, fakeCidrs, maxTime: '30', userAgent: user_agent || 'SFO', runDir: RUN_DIR });
+		const status = fetched.status || match(fetched.stdout || '', /\n([0-9]{3})$/)?.[1] || '000';
 		if (fetched.truncated) {
 			log(sprintf('Subscription %s rejected: download exceeds the 512 KiB output limit; existing nodes are unchanged.', groupHash));
 			continue;

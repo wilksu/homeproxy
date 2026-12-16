@@ -91,10 +91,12 @@ test('bulk cleanup waits for other fields to validate before removing nodes', as
 		sections: () => sections,
 		remove: (_config, id) => removed.push(id)
 	};
-	const { subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval } = loadNodeHelpers();
-	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'confirmInactiveRemoval', 'ui', 'E', '_', 'data',
+	const { subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, deleteNodes } = loadNodeHelpers({
+		callClientUpdate: async req => { removed.push(...req.ids); return {}; }
+	});
+	const click = new Function('uci', 'subscriptionNodeIDs', 'nodeReferences', 'confirmInactiveRemoval', 'deleteNodes', 'ui', 'E', '_', 'data',
 		`const o = {}; ${nodeViewSource.slice(start, end + 4)}; return o.onclick;`)(
-		uci, subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, { addNotification: () => {} }, () => {}, value => value, ['sfo']);
+		uci, subscriptionNodeIDs, nodeReferences, confirmInactiveRemoval, deleteNodes, { addNotification: () => {} }, () => {}, value => value, ['sfo']);
 	const map = {
 		readonly: false,
 		invalid: true,
@@ -144,7 +146,7 @@ test('subscription URLs accept only unique HTTP and HTTPS sources', () => {
 });
 
 /** Everything one remove click touches: the row, its table, the buttons and UCI. */
-function removalFixture({ fail, readonly } = {}) {
+function removalFixture({ fail, readonly, sections = [{ '.name': 'group', '.type': 'node', group_nodes: ['used'] }], showModal } = {}) {
 	const calls = [];
 	const notices = [];
 	const table = { name: 'table' };
@@ -156,28 +158,33 @@ function removalFixture({ fail, readonly } = {}) {
 	const button = { name: 'button', closest: selector => selector === '.tr' ? row : table };
 	const next = { name: 'next-button', focus() { calls.push('focus-next'); } };
 	const data = {
-		remove: (config, sid) => calls.push(`data-remove:${config}:${sid}`),
-		save: async () => {
-			calls.push('data-save');
-			if (fail)
-				throw new Error('uci save rejected');
-		},
 		unload: config => calls.push(`data-unload:${config}`),
 		load: async config => { calls.push(`data-load:${config}`); }
 	};
 	const { removeNode } = loadNodeHelpers({
-		uci: { sections: () => [{ '.name': 'group', '.type': 'node', group_nodes: ['used'] }] },
-		ui: { addNotification: (...args) => notices.push(args) },
-		requestAnimationFrame: callback => callback()
+		uci: { sections: () => sections },
+		ui: { addNotification: (...args) => notices.push(args), showModal, hideModal() {} },
+		requestAnimationFrame: callback => callback(),
+		callClientUpdate: async req => {
+			calls.push(`rpc:${req.operation}:${req.ids.join(',')}`);
+			if (fail)
+				return { error: typeof fail === 'string' ? fail : 'uci save rejected' };
+			return {};
+		}
 	});
 	const section = {
-		map: { config: 'sfo', readonly: !!readonly, data }
+		map: { config: 'sfo', readonly: !!readonly, data, reset() { calls.push('map-reset'); } }
 	};
 
 	return {
 		calls,
 		notices,
-		remove: sid => removeNode.call(section, sid, { currentTarget: button })
+		remove: (sid, clearCurrentTarget = false) => {
+			const ev = { currentTarget: button };
+			const p = removeNode.call(section, sid, ev);
+			if (clearCurrentTarget) ev.currentTarget = null;
+			return p;
+		}
 	};
 }
 
@@ -192,34 +199,47 @@ test('individual removal blocks referenced nodes without touching the configurat
 	assert.deepEqual(calls, []);
 });
 
-test('removal drops the row only after the direct save succeeded', async () => {
-	const { calls, remove } = removalFixture();
+test('removal drops the row only after the authoritative RPC succeeds, even after modal clears currentTarget', async () => {
+	let modalNodes;
+	const sections = [
+		{ '.name': 'config', active_policy: 'profile_active' },
+		{ '.name': 'profile_inactive', '.type': 'policy_profile', label: 'Travel', main_node: 'unused' }
+	];
+	const { calls, remove } = removalFixture({
+		sections,
+		showModal(_title, nodes) { modalNodes = nodes; }
+	});
 
-	await remove('unused');
+	const pending = remove('unused', true);
+	const flatten = n => [n, ...(Array.isArray(n?.children) ? n.children.flatMap(flatten) : n?.children && typeof n.children === 'object' ? flatten(n.children) : [])];
+	const confirmBtn = modalNodes.flatMap(flatten).find(n => n?.tag === 'button' && (n.children === 'Delete' || n.children?.some?.(c => c === 'Delete' || c?.text === 'Delete')));
+	await (confirmBtn.attrs?.click || confirmBtn.attributes?.click)();
+	await pending;
 
 	assert.deepEqual(calls, [
-		'data-remove:sfo:unused',
-		'data-save',
+		'rpc:delete_nodes:unused',
 		'row-remove',
-		'focus-next'
+		'focus-next',
+		'data-unload:sfo',
+		'data-load:sfo'
 	]);
 });
 
 test('a failed removal reloads the package and keeps the row visible', async () => {
-	const { calls, notices, remove } = removalFixture({ fail: true });
+	const { calls, notices, remove } = removalFixture({ fail: 'These nodes are still referenced.' });
 
 	await remove('unused');
 
 	assert.deepEqual(calls, [
-		'data-remove:sfo:unused',
-		'data-save',
+		'rpc:delete_nodes:unused',
 		'data-unload:sfo',
-		'data-load:sfo'
+		'data-load:sfo',
+		'map-reset'
 	]);
-	assert.ok(!calls.includes('row-remove'), 'the row must stay while the deletion never reached UCI');
+	assert.ok(!calls.includes('row-remove'), 'the row must stay while the deletion was rejected');
 	assert.equal(notices.length, 1);
 	assert.equal(notices[0][2], 'error');
-	assert.match(String(notices[0][1].children), /still present in the configuration/);
+	assert.match(String(notices[0][1].children), /still referenced/);
 });
 
 test('a readonly map ignores removal requests', () => {

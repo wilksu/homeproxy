@@ -19,8 +19,25 @@ own_fetch=0
 if [ "${SFO_FETCH_LOCKED:-0}" != 1 ]; then sfo_lock_fetch || exit 1;own_fetch=1; fi
 if [ "${2:-}" = --seed ] || [ "${2:-}" = --seed-stage ]; then cp /etc/sfo/resources/cn.srs "$work/resource/rules.srs"
 else
- "$scripts/direct_fetch.sh" /usr/bin/curl --fail --silent --show-error --location --noproxy '*' --proto '=https' --proto-redir '=https' --max-time 45 --max-filesize 2097152 \
-  'https://raw.githubusercontent.com/1715173329/IPCIDR-CHINA/rule-set/cn.srs' -o "$work/resource/rules.srs"
+	SFO_DIRECT_RUN_DIR="$work" ucode -L "$scripts/*.uc" -e '
+		import { cursor } from "uci";
+		import { directFetch } from "direct_dns";
+		const u = cursor(getenv("SFO_UCI_CONF_DIR"), getenv("SFO_UCI_SAVE_DIR"));
+		u.load("sfo");
+		const res = directFetch(ARGV[0], {
+			uci: u,
+			ipv6Support: u.get("sfo", "config", "ipv6_support") || "0",
+			httpsOnly: true,
+			maxTime: "45",
+			maxFilesize: "2097152",
+			outputFile: ARGV[1],
+			runDir: getenv("SFO_DIRECT_RUN_DIR") || "/var/run/sfo"
+		});
+		if (res.exitcode !== 0 || !match(res.status, /^2[0-9]{2}$/)) {
+			if (res.stderr) warn(res.stderr + "\n");
+			exit(res.exitcode || 1);
+		}
+	' 'https://raw.githubusercontent.com/1715173329/IPCIDR-CHINA/rule-set/cn.srs' "$work/resource/rules.srs"
 fi
 sing-box rule-set decompile --output "$work/source.json" "$work/resource/rules.srs"
 ucode "$scripts/ip_resource.uc" "$work/source.json" "$work/resource/addresses.json"

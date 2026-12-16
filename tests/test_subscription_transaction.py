@@ -36,3 +36,40 @@ class TransactionTests(unittest.TestCase):
    (f.path/'feed').write_text(json.dumps({'outbounds':[{'type':'socks','tag':'member','server':'192.0.2.8','server_port':1080},{'type':'selector','tag':'group','outbounds':['member']}]}))
    result=f.subscription();self.assertNotEqual(result.returncode,0,result.stdout+result.stderr);self.assertEqual(f.config(),before)
    self.assertIn('filtering removed a referenced node',(f.path/'run/sfo.log').read_text())
+
+ def test_direct_domain_fetch_resolves_via_gid_dig_and_fails_closed(self):
+  import hashlib
+  with TransactionFixture() as f:
+   url='https://sub.example.test/feed';gh=hashlib.md5(url.encode()).hexdigest()
+   cfg=f.config();cfg['subscription'].update(update_via_proxy='0',subscription_url=[url]);f.write(cfg)
+   (f.path/'feed2').write_text('socks://192.0.2.9:1080#cdn')
+   (f.path/'dig-calls').unlink(missing_ok=True);(f.path/'curl-calls').unlink(missing_ok=True);(f.path/'direct-fetch-calls').unlink(missing_ok=True)
+   result=f.subscription(SFO_TEST_DIG_IP='203.0.113.10',REDIRECT_URL='https://cdn.example.test/feed2')
+   self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+   dig_log=(f.path/'dig-calls').read_text()
+   curl_log=(f.path/'curl-calls').read_text()
+   df_log=(f.path/'direct-fetch-calls').read_text()
+   self.assertIn('sub.example.test A',dig_log);self.assertIn('cdn.example.test A',dig_log)
+   self.assertIn('--resolve sub.example.test:443:203.0.113.10',curl_log)
+   self.assertIn('--resolve cdn.example.test:443:203.0.113.10',curl_log)
+   self.assertIn('/dig ',df_log);self.assertIn('/curl ',df_log)
+   # Failing direct DNS lookup or returning FakeIP must fail closed without calling curl.
+   (f.path/'curl-calls').unlink(missing_ok=True)
+   for extra in [{'FAILURE':'dns'},{'SFO_TEST_DIG_IP':'198.18.0.5'}]:
+    self.assertNotEqual(f.subscription(**extra).returncode,0)
+    self.assertFalse((f.path/'curl-calls').exists())
+
+ def test_referenced_subscription_rejection_does_not_block_other_healthy_source(self):
+  import hashlib
+  with TransactionFixture() as f:
+   url2='http://healthy.test/feed2';gh2=hashlib.md5(url2.encode()).hexdigest()
+   cfg=f.config();cfg['subscription']['subscription_url']=['http://fixture.test/feed',url2]
+   cfg['profile_custom']['main_node']=OLD
+   cfg['n_other']={'.type':'node','type':'socks','address':'192.0.2.10','port':'1080','label':'old2','grouphash':gh2,'node_id':'n_other','socks_version':'5'}
+   f.write(cfg);(f.path/'feed2').write_text('socks://192.0.2.11:1080#healthy-new')
+   result=f.subscription();self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+   after=f.config()
+   self.assertIn(OLD,after)
+   self.assertNotIn('n_other',after)
+   self.assertTrue(any(v.get('label')=='healthy-new' and v.get('grouphash')==gh2 for v in after.values()))
+   self.assertIn('rejected:',(f.path/'run/sfo.log').read_text())

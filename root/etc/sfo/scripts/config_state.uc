@@ -32,6 +32,7 @@ export function revisionKeys(request) {
  if(op==='save_core')return ['core'];
  if(op==='save_access')return ['control'];
  if(op==='set_enabled')return ['active'];
+ if(op==='delete_nodes')return type(request.revisions)==='object'&&('nodes' in keys(request.revisions))?['nodes']:[];
  if(op in ['save_profile','activate_profile','delete_profile'])return op==='activate_profile'?['profile:'+id,'active']:['profile:'+id];
  die('Unknown client operation');
 };
@@ -45,6 +46,7 @@ export function checkPending(uci,request,committed) {
   const op=request.operation,id=request.profile?.id || request.id,s=change[1],key=change[2];
   const node=(uci.get('sfo',s) || committed?.get('sfo',s)) === 'node' || change[0]==='add' && key==='node';
   const conflict=op==='subscription' ? s==='subscription'||node :
+   op==='delete_nodes' ? node || (s==='config' && (key===null || key==='active_policy')) :
    op==='save_core' ? s==='config' && (key===null || key in keys(coreDefaults)) :
    op==='save_access' ? s==='control' :
    op==='set_enabled' ? s==='config' && (key===null || key==='enabled') :

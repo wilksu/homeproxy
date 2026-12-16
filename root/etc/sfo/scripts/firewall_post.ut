@@ -55,7 +55,8 @@ if (get('control', 'bypass_cn_traffic', '0') === '1') {
 }
 const arr = list => '{ ' + join(', ', list) + ' }';
 const interface_arr = '{ ' + join(', ', map(interfaces, v => sprintf('%J', v))) + ' }';
-const dns_port = uci.get('dhcp', '@dnsmasq[0]', 'port') || '53';
+const dhcp_uci = getenv('SFO_DHCP_CONF_DIR') ? cursor(getenv('SFO_DHCP_CONF_DIR')) : cursor();
+const dns_port = dhcp_uci.get('dhcp', '@dnsmasq[0]', 'port') || '53';
 const dns_redirect = get('infra', 'dns_redirect', '1') === '1';
 const redirect_port = get('infra', 'redirect_port', '5331');
 const tproxy_port = get('infra', 'tproxy_port', '5332');

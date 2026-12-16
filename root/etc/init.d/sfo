@@ -44,6 +44,15 @@ log() {
 	echo -e "$(date "+%Y-%m-%d %H:%M:%S") [DAEMON] $*" >> "$LOG_PATH"
 }
 
+check_homeproxy_conflict() {
+	if ucode -e 'import{connect}from"ubus";const i=connect()?.call("service","list",{name:"homeproxy"})?.homeproxy?.instances;for(let k in keys(i||{}))if(i[k]?.running)exit(1);exit(0);' 2>/dev/null; then
+		return 0
+	fi
+	log "HomeProxy is currently running. Stop HomeProxy before starting SFO."
+	echo "HomeProxy is currently running. Stop HomeProxy before starting SFO." >&2
+	return 1
+}
+
 # Build and check candidates before touching a running service or its firewall.
 prepare_configs_inner() {
 	load_sfo_config
@@ -60,6 +69,9 @@ prepare_configs_inner() {
 	# Apply restoration masks before generating or checking dormant instances.
 	[ "${SFO_START_CLIENT:-1}" != 0 ] || node=nil
 	[ "${SFO_START_SERVER:-1}" != 0 ] || enabled=0
+	if [ "$node" != nil ] || [ "$enabled" = 1 ]; then
+		check_homeproxy_conflict || return 1
+	fi
 	SFO_PREPARED_DIR="$(mktemp -d "$RUN_DIR/candidate.XXXXXX")" || return 1
 	chmod 700 "$SFO_PREPARED_DIR"
 	if [ "$node" != nil ]; then
@@ -176,6 +188,7 @@ restart_core() (
  SFO_OUTPUT_DIR="$candidate" ucode "$SFO_DIR/scripts/generate_client.uc" &&
  ucode "$SFO_DIR/scripts/validate.uc" "$candidate/sing-box-c.json" || return 1
  load_sfo_config
+ check_homeproxy_conflict || return 1
  procd_kill "$CONF" sing-box-c || return 1
  attempts=0
  while procd_running "$CONF" sing-box-c; do
@@ -217,6 +230,7 @@ start_service() {
 	if [ "$outbound_node" = "nil" ] && [ "$server_enabled" = "0" ]; then
 		return 1
 	fi
+	check_homeproxy_conflict || return 1
 
 	mkdir -p "$RUN_DIR"
 

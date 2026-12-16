@@ -7,12 +7,28 @@
 'use strict';
 'require form';
 'require fs';
+'require rpc';
 'require uci';
 'require ui';
 'require view';
 
 'require sfo as sfo';
 'require tools.widgets as widgets';
+
+const callClientUpdate = rpc.declare({
+	object: 'luci.sfo',
+	method: 'client_update',
+	params: ['request'],
+	expect: { '': {} }
+});
+
+function deleteNodes(ids) {
+	return callClientUpdate({ operation: 'delete_nodes', ids, allow_inactive: true }).then(result => {
+		if (result?.error)
+			throw new Error(result.error);
+		return result;
+	});
+}
 
 function runSubscriptionUpdate(hash) {
  return fs.exec_direct('/etc/sfo/scripts/update_subscriptions_ui.sh', hash ? [hash] : [], 'json').then(result => {
@@ -102,6 +118,11 @@ function validateSubscriptionURLs(values) {
 
 function removeNode(section_id, ev) {
 	if (this.map.readonly) return;
+	const button = ev?.currentTarget;
+	const row = button?.closest('.tr');
+	const buttons = row?.parentElement ? Array.from(row.parentElement.querySelectorAll('.cbi-button-remove')) : [];
+	const buttonIndex = buttons.indexOf(button);
+	const focusTarget = buttons[buttonIndex + 1] || buttons[buttonIndex - 1];
 	const config = this.uciconfig || this.map.config;
 	const references = nodeReferences(uci.sections(config), [section_id]);
 	if (references.length) {
@@ -111,27 +132,27 @@ function removeNode(section_id, ev) {
 
 	return confirmInactiveRemoval(uci.sections(config),[section_id],()=>{
 	 if(nodeReferences(uci.sections(config),[section_id]).length){ui.addNotification(null,E('p',{},_('These nodes are still referenced. Update these settings before removing them:')),'error');return;}
-	const row = ev?.currentTarget?.closest('.tr');
-	const buttons = row?.parentElement ? Array.from(row.parentElement.querySelectorAll('.cbi-button-remove')) : [];
-	const buttonIndex = buttons.indexOf(ev?.currentTarget);
-	const focusTarget = buttons[buttonIndex + 1] || buttons[buttonIndex - 1];
-
-	// A row deletion changes one UCI section, so save it directly instead of
-	// parsing and reloading every node editor field.
-	this.map.data.remove(config, section_id);
-	return this.map.data.save().then(() => {
-		row?.remove();
-		requestAnimationFrame(() => focusTarget?.focus());
-	}, () => {
-		// uci.save() keeps pending deltas in the shared cache, so a rejected
-		// save would delete this node on any later save. Discard the package
-		// and re-read it from disk to make the reverted state authoritative.
-		this.map.data.unload(config);
-		return this.map.data.load(config)
-			.then(() => ui.addNotification(null,
-				E('p', {}, _('Removing the node failed. The node is still present in the configuration.')),
-				'error'));
-	});
+	 return deleteNodes([section_id]).then(() => {
+	  row?.remove();
+	  requestAnimationFrame(() => focusTarget?.focus());
+	  if (this.map.data?.unload) {
+	   this.map.data.unload(config);
+	   return this.map.data.load(config);
+	  }
+	 }, err => {
+	  // Reload authoritative disk state so a stale tab reflects active profile changes.
+	  if (this.map.data?.unload) {
+	   this.map.data.unload(config);
+	   return this.map.data.load(config)
+	    .then(() => this.map.reset?.())
+	    .then(() => ui.addNotification(null,
+	     E('p', {}, err?.message || _('Removing the node failed. The node is still present in the configuration.')),
+	     'error'));
+	  }
+	  return ui.addNotification(null,
+	   E('p', {}, err?.message || _('Removing the node failed. The node is still present in the configuration.')),
+	   'error');
+	 });
 	});
 }
 
@@ -1395,9 +1416,20 @@ return view.extend({
 				ui.addNotification(null, E('p', {}, _('These nodes are still referenced. Update these settings before removing them:') + ' ' + references.join('; ')), 'error');
 				return;
 			}
-			return confirmInactiveRemoval(uci.sections(data[0]),subnodes,()=>this.map.save(() => {
-				for (const id of subnodes) uci.remove(data[0], id);
-			}));
+			return confirmInactiveRemoval(uci.sections(data[0]),subnodes,()=>this.map.save()
+				.then(()=>deleteNodes(subnodes).then(()=>{
+					if(this.map.data?.unload){
+						this.map.data.unload(data[0]);
+						return this.map.data.load(data[0]).then(()=>this.map.reset?.());
+					}
+				}, err=>{
+					if(this.map.data?.unload){
+						this.map.data.unload(data[0]);
+						return this.map.data.load(data[0]).then(()=>this.map.reset?.())
+							.then(()=>ui.addNotification(null,E('p',{},err?.message || _('Removing the node failed. The node is still present in the configuration.')),'error'));
+					}
+					return ui.addNotification(null,E('p',{},err?.message || _('Removing the node failed. The node is still present in the configuration.')),'error');
+				})));
 		}
 		/* Subscriptions settings end */
 

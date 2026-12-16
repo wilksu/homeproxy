@@ -29,7 +29,9 @@ class SubscriptionIntegrityTests(unittest.TestCase):
    output=body+ ('\n200' if trailer else '')
    feed=path/'feed';feed.write_text(output)
    curl=path/'curl';curl.write_text('#!/bin/sh\ncat '+str(feed)+'\nexit '+str(status)+'\n');curl.chmod(0o755)
-   script=path/'update.uc';script.write_text((ROOT/'root/etc/sfo/scripts/update_subscriptions.uc').read_text().replace('/usr/bin/curl',str(curl)).replace('/etc/sfo/scripts/direct_fetch.sh','/usr/bin/env'))
+   dig=path/'dig';dig.write_text('#!/bin/sh\nfor last; do :; done\n[ "$last" = A ] && echo 203.0.113.10\nexit 0\n');dig.chmod(0o755)
+   (mods/'direct_dns.uc').write_text((ROOT/'root/etc/sfo/scripts/direct_dns.uc').read_text().replace('/usr/bin/curl',str(curl)).replace('/usr/bin/dig',str(dig)).replace('/etc/sfo/scripts/direct_fetch.sh','/usr/bin/env'))
+   script=path/'update.uc';script.write_text((ROOT/'root/etc/sfo/scripts/update_subscriptions.uc').read_text().replace('/usr/bin/curl',str(curl)))
    result=subprocess.run([UCODE,'-L',str(mods/'*.uc'),'-L',str(ROOT/'tests/support/*.uc'),
     '-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),str(script)],capture_output=True,text=True,timeout=20,
     env={**os.environ,'SFO_UCI_CONF_DIR':str(path),'SFO_TEST_UCI':str(original),'SFO_TEST_UCI_SAVE':str(saved)})

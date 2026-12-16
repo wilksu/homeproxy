@@ -19,10 +19,9 @@ LUCI_DEPENDS:= \
 	+kmod-nft-tproxy \
 	+ucode-mod-digest
 
-LUCI_EXTRA_DEPENDS:=sing-box (=$(SFO_CORE_PACKAGE_VERSION))
+LUCI_EXTRA_DEPENDS:=sing-box (>=$(SFO_CORE_MIN_VERSION)), sing-box (<<$(SFO_CORE_MAX_VERSION))
 
 PKG_NAME:=luci-app-sfo
-CONFLICTS:=luci-app-homeproxy
 
 define Package/luci-app-sfo/conffiles
 /etc/config/sfo
@@ -30,16 +29,6 @@ define Package/luci-app-sfo/conffiles
 /etc/sfo/tailscale/
 /etc/sfo/certs/
 /etc/sfo/cache/
-endef
-
-# LuCI 25.12 resets package defaults and does not forward a top-level CONFLICTS.
-# Scope this default to the application, leaving optional translations independent.
-include $(INCLUDE_DIR)/package-defaults.mk
-SFO_APP_CONFLICTS:=$(CONFLICTS)
-SFO_PACKAGE_DEFAULT:=$(value Package/Default)
-override define Package/Default
-$(SFO_PACKAGE_DEFAULT)
-  CONFLICTS:=$(if $(filter luci-app-sfo,$(1)),$(SFO_APP_CONFLICTS))
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk

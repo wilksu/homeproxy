@@ -55,6 +55,26 @@ class ResourceTests(unittest.TestCase):
    for rules,failure in [([{'ip_cidr':['2.0.0.0/8']}],'fetch'),([{'ip_cidr':['2.0.0.0/8'],'domain':['example.test']}],'')]:
     self.assertNotEqual(fetch(rules,failure).returncode,0);self.assertEqual((resource/'current').readlink(),new)
    self.assertTrue((resource/old).is_dir());self.assertFalse(list(resource.glob('.publish.*')))
+   for third in ['1.0.2.0/24','1.0.3.0/24']:
+    prev=(resource/'current').readlink()
+    self.assertEqual(fetch([{'ip_cidr':[third]}]).returncode,0)
+   gens=[x.name for x in resource.iterdir() if x.is_dir() and x.name not in ['current','next','rollback']]
+   self.assertEqual(set(gens),{str((resource/'current').readlink()),str(prev)})
+
+ def test_fresh_cn_ip_publication_sets_traversable_permissions_under_umask(self):
+  from support.transactions import TransactionFixture
+  with TransactionFixture() as f:
+   data=f.path/'data/resources'
+   # Run update_resources.sh directly with cn-ip and parent resources missing under umask 077.
+   shutil.rmtree(data)
+   data.mkdir(mode=0o700);(data/'cn.srs').write_bytes((ROOT/'root/etc/sfo/resources/cn.srs').read_bytes())
+   res=subprocess.run(['sh',str(f.scripts/'update_resources.sh'),'cn_ip','--seed'],env=f.env,capture_output=True,text=True)
+   self.assertEqual(res.returncode,0,res.stdout+res.stderr)
+   self.assertEqual(data.stat().st_mode&0o777,0o755)
+   self.assertEqual((data/'cn-ip').stat().st_mode&0o777,0o755)
+   cur=data/'cn-ip'/((data/'cn-ip/current').readlink())
+   self.assertEqual(cur.stat().st_mode&0o777,0o755)
+   self.assertEqual((cur/'rules.srs').stat().st_mode&0o777,0o644)
 
 class ResourceActivationTests(unittest.TestCase):
  def test_failed_activation_restores_generation_before_service(self):

@@ -29,7 +29,7 @@ function editor(nodes, source = nodeViewSource) {
 		this.children.push(field);
 		return field;
 	} };
-	const context = vm.createContext({ form, uci, sfo, L, E, fs: {}, ui: {}, widgets: { DeviceSelect: {} },
+	const context = vm.createContext({ form, uci, sfo, L, E, fs: {}, ui: {}, rpc: { declare: () => async () => ({}) }, widgets: { DeviceSelect: {} },
 		countLookup() {
 			if (++lookups > 16 * size)
 				throw new Error('Node validation exceeded its collection lookup budget');

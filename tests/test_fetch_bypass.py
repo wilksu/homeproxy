@@ -35,3 +35,28 @@ class FetchBypassTests(unittest.TestCase):
   for start in [first,second]:
    with self.assertRaises(AssertionError):check(source[:start]+source[start:].replace(' meta skgid {{ fetch_gid }} return','',1))
   self.assertIn('+flock',(ROOT/'Makefile').read_text());self.assertIn('+libcap-bin',(ROOT/'Makefile').read_text())
+ def test_firewall_reads_system_dhcp_port_outside_sfo_snapshot(self):
+  from test_generator import ROOT,UCODE,BASE
+  if not UCODE:self.skipTest('UCODE required')
+  source=(ROOT/'root/etc/sfo/scripts/firewall_post.ut').read_text().split('{%-',1)[1].split('-%}',1)[0]
+  header=source.replace('/etc/sfo/scripts/policy.uc','policy').replace('/usr/share/sfo/fetch-gid',os.devnull)
+  with tempfile.TemporaryDirectory() as tmp:
+   p=pathlib.Path(tmp)
+   (p/'sfo_only.json').write_text(json.dumps(BASE))
+   (p/'dhcp.json').write_text(json.dumps({'@dnsmasq[0]':{'.type':'dnsmasq','port':'1053'}}))
+   mock_uci=(ROOT/'tests/support/uci.uc').read_text()
+   # Replace header cursor helper so dhcp_uci loads dhcp.json while sfo uci loads sfo_only.json.
+   code="""
+import {readfile} from 'fs';
+const sfoData=json(readfile(getenv('SFO_UCI_CONF_DIR')+'/sfo'));
+const dhcpData=json(readfile(getenv('SFO_DHCP_CONF_DIR')+'/dhcp'));
+const cursor=(dir)=>{const map=(dir===getenv('SFO_DHCP_CONF_DIR'))?dhcpData:sfoData;return {load:()=>true,get:(_c,s,k)=>map[s]?.[k]};};
+const require=()=>({parse_subnet:()=>true});
+const policyFor=()=>({policy:{dns:{servers:[]}}});
+const fetch_gid='5568';
+"""+header[header.index('const running'):]+'\nprint(dns_port);'
+   (p/'sfo').write_text(json.dumps(BASE))
+   (p/'dhcp').write_text(json.dumps({'@dnsmasq[0]':{'.type':'dnsmasq','port':'1053'}}))
+   env={**os.environ,'SFO_UCI_CONF_DIR':tmp,'SFO_DHCP_CONF_DIR':tmp}
+   r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),'-e',code],capture_output=True,text=True,env=env)
+   self.assertEqual(r.returncode,0,r.stderr);self.assertEqual(r.stdout,'1053')

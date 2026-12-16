@@ -55,3 +55,25 @@ class ClientTransactionTests(unittest.TestCase):
    for request in [f.request('activate_profile',id='profile_unknown'),f.request('save_profile',profile={'id':'profile_custom','label':'Broken','template':'custom','sniff':'1','main_node':'nil','native':'{bad json'})]:
     before=f.config();result=f.client(request)
     self.assertNotEqual(result.returncode,0);self.assertIn('error',json.loads(result.stdout));self.assertEqual(f.config(),before);self.assertEqual(f.actions(),[])
+
+ def test_atomic_delete_nodes_checks_latest_active_profile_and_runtime_guard(self):
+  with TransactionFixture('1 0') as f:
+   cfg=f.config()
+   cfg['active_node']={'.type':'node','type':'socks','address':'192.0.2.11','port':'1080','label':'ActiveNode'}
+   cfg['profile_custom']['main_node']='active_node'
+   cfg['unused']={'.type':'node','type':'socks','address':'192.0.2.12','port':'1080','label':'Unused'}
+   cfg['inactive_only']={'.type':'node','type':'socks','address':'192.0.2.13','port':'1080','label':'InactiveOnly'}
+   cfg['profile_inactive']={**cfg['profile_custom'],'label':'Inactive','main_node':'inactive_only'}
+   f.write(cfg);before=f.config()
+   # Simulate cross-tab profile activation moving 'active_node' into active profile while node tab is stale.
+   r=f.client({'operation':'delete_nodes','ids':['active_node'],'allow_inactive':True})
+   self.assertNotEqual(r.returncode,0);self.assertIn('still referenced',r.stdout);self.assertEqual(f.config(),before)
+   # Inactive profile deletion requires allow_inactive=True and preserves core PID (no restart).
+   r=f.client({'operation':'delete_nodes','ids':['inactive_only'],'allow_inactive':False})
+   self.assertNotEqual(r.returncode,0);self.assertIn('inactive profiles',r.stdout);self.assertEqual(f.config(),before)
+   r=f.client({'operation':'delete_nodes','ids':['unused','inactive_only'],'allow_inactive':True})
+   self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+   self.assertNotIn('unused',f.config());self.assertNotIn('inactive_only',f.config());self.assertEqual(f.actions(),[])
+  with TransactionFixture('0 0') as f:
+   before=f.config();r=f.client(f.request('set_enabled',enabled=True),SFO_TEST_HOMEPROXY_RUNNING='1')
+   self.assertNotEqual(r.returncode,0);self.assertIn('HomeProxy is currently running',r.stdout);self.assertEqual(f.config(),before)

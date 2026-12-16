@@ -22,6 +22,7 @@ config_load() { :; }
 config_get() { :; }
 config_get_bool() { eval "$1=1"; }
 log() { :; }
+check_homeproxy_conflict() { :; }
 utpl() { :; }
 nft() { [ "$BAD" != firewall ]; }
 ucode() {
@@ -63,3 +64,22 @@ ucode() {
     self.assertEqual('singtun0' in contents,client!='0')
     self.assertEqual('16666' in contents,server!='0')
     self.assertNotIn('stale',contents)
+
+ @unittest.skipUnless(UCODE,'UCODE is required')
+ def test_check_homeproxy_conflict_blocks_when_homeproxy_running(self):
+  source=(ROOT/'root/etc/init.d/sfo').read_text()
+  fn=source[source.index('check_homeproxy_conflict()'):source.index('# Build and check candidates')]
+  for hp_running,expect_ok in [(False,True),(True,False)]:
+   with self.subTest(hp_running=hp_running),tempfile.TemporaryDirectory() as tmp:
+    p=pathlib.Path(tmp)
+    (p/'sfo.uc').write_text("export const SFO_DIR='/etc/sfo'; export const RUN_DIR='/var/run/sfo'; export function isEmpty(v) { return !length(v); };")
+    script=f'''set -eu
+LOG_PATH="$FIXTURE/log"
+log() {{ echo "$*" >> "$LOG_PATH"; }}
+ucode() {{ {UCODE!r} -L "$FIXTURE/*.uc" -L {str(ROOT/'tests/support/*.uc')!r} "$@"; }}
+{fn}
+check_homeproxy_conflict
+'''
+    r=subprocess.run(['sh','-c',script],env={**os.environ,'FIXTURE':tmp,'SFO_TEST_HOMEPROXY_RUNNING':'1' if hp_running else '0'},capture_output=True,text=True)
+    self.assertEqual(r.returncode==0,expect_ok,r.stderr)
+    if not expect_ok:self.assertIn('HomeProxy is currently running',r.stderr)

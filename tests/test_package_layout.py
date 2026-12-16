@@ -48,16 +48,18 @@ shutil.copytree(src,out/src.name);(out/(src.name+'.args')).write_text(json.dumps
      self.assertEqual(args[args.index('--sign-key')+1],str(key))
      self.assertIn('--xattrs=no',args)
      deps=next(a for a in args if a.startswith('depends:')).removeprefix('depends:').split()
-     paired=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())['core_package_version']
-     self.assertEqual(set(deps),{'libc','sing-box='+paired,'curl','flock','libcap-bin','openssl-util','bind-dig','firewall4','kmod-nft-tproxy','ucode-mod-digest','!luci-app-homeproxy'})
-     for dependency in ['openssl-util','flock','libcap-bin','!luci-app-homeproxy']:self.assertIn(dependency,deps)
-     lang_args=json.loads((capture/'luci-i18n-sfo-zh-cn.args').read_text());self.assertIn('depends:luci-app-sfo',lang_args);self.assertFalse(any('!luci-app-homeproxy' in a for a in lang_args))
+     compat=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())
+     self.assertEqual(set(deps),{'libc','sing-box>='+compat['core_min_version'],'sing-box<'+compat['core_max_version'],'curl','flock','libcap-bin','openssl-util','bind-dig','firewall4','kmod-nft-tproxy','ucode-mod-digest'})
+     for dependency in ['openssl-util','flock','libcap-bin']:self.assertIn(dependency,deps)
+     self.assertFalse(any('luci-app-homeproxy' in a for a in deps))
+     lang_args=json.loads((capture/'luci-i18n-sfo-zh-cn.args').read_text());self.assertIn('depends:luci-app-sfo',lang_args);self.assertFalse(any('luci-app-homeproxy' in a for a in lang_args))
     else:
      self.assertTrue((repo/'.github/luci-app-sfo_2026.09.12_all.ipk').exists())
      self.assertTrue((repo/'.github/luci-i18n-sfo-zh-cn_2026.09.12_all.ipk').exists())
      metadata=(main/'CONTROL/control').read_text()
-     for dependency in ['openssl-util','flock','libcap-bin']:self.assertIn(dependency,metadata)
-     self.assertEqual([line for line in metadata.splitlines() if line.startswith('Conflicts:')],['Conflicts: luci-app-homeproxy']);self.assertNotIn('Conflicts:',(lang/'CONTROL/control').read_text())
+     compat=json.loads((ROOT/'root/usr/share/sfo/compat.json').read_text())
+     for dependency in ['openssl-util','flock','libcap-bin',f"sing-box (>= {compat['core_min_version']})",f"sing-box (<< {compat['core_max_version']})"]:self.assertIn(dependency,metadata)
+     self.assertEqual([line for line in metadata.splitlines() if line.startswith('Conflicts:')],[]);self.assertNotIn('Conflicts:',(lang/'CONTROL/control').read_text())
     self.assertIn('+openssl-util',(ROOT/'Makefile').read_text())
 
  def test_sdk_metadata_keeps_conflict_on_app_and_names_translation_independent_of_checkout(self):
@@ -96,7 +98,7 @@ $(eval $(call BuildPackage,luci-i18n-$(LUCI_BASENAME)-zh-cn))
    result=subprocess.run(['make','-s','-f',str(ROOT/'Makefile'),'TOPDIR='+str(sdk),'--eval=all:;@true','all'],cwd=ROOT,capture_output=True,text=True)
    self.assertEqual(result.returncode,0,result.stderr)
    rows={row.split('|')[1]:row.split('|')[2:] for row in result.stdout.splitlines() if row.startswith('META|')}
-   app=rows['luci-app-sfo'];self.assertEqual(app[0],'SFO (Sing-box for OpenWrt)');self.assertEqual(app[1],'luci-app-homeproxy');self.assertEqual(app[2],'sing-box (=1.14.6-r1)')
+   app=rows['luci-app-sfo'];self.assertEqual(app[0],'SFO (Sing-box for OpenWrt)');self.assertEqual(app[1],'');self.assertEqual(app[2],'sing-box (>=1.14.0), sing-box (<<1.15.0)')
    for name in ['sing-box','curl','flock','libcap-bin','openssl-util','bind-dig','firewall4','kmod-nft-tproxy','ucode-mod-digest']:self.assertIn('+'+name,app[3].split())
    self.assertEqual(set(app[4].split()),{'/etc/config/sfo','/etc/sfo/api.secret','/etc/sfo/tailscale/','/etc/sfo/certs/','/etc/sfo/cache/'})
    translation=rows['luci-i18n-sfo-zh-cn'];self.assertEqual(translation[1:4],['','','luci-app-sfo'])

@@ -2,6 +2,8 @@
   "schema": 1,
   "core_version": "1.14.6",
   "core_package_version": "1.14.6-r1",
+  "core_min_version": "1.14.0",
+  "core_max_version": "1.15.0",
   "core_source_sha256": "46ba93259c6e3301f85a7b492aa9c061157ed215da52f1b7d73b0f4cdf9c809d",
   "core_go_version": "1.26.11",
   "api_version": 4,

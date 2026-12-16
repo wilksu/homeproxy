@@ -53,6 +53,7 @@ procd_add_jail() { :; }
 procd_add_jail_mount() { :; }
 procd_add_jail_mount_rw() { :; }
 fw4() { echo forbidden >> "$FIXTURE/actions"; return 99; }
+check_homeproxy_conflict() { :; }
 stop() { return 99; }
 start() { return 99; }
 ''' + helpers + '\nrestart_core\n'

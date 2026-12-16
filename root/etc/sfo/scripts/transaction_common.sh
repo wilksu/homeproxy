@@ -64,13 +64,28 @@ sfo_rollback_config() {
  sfo_unlock_commit
  return "$result"
 }
+sfo_prune_resources() {
+ local keep_current keep_previous entry base
+ keep_current=$(readlink "$resource_root/current" 2>/dev/null || true)
+ keep_previous=${1:-}
+ for entry in "$resource_root"/* "$resource_root"/.publish.*; do
+  [ -e "$entry" ] || [ -L "$entry" ] || continue
+  base=${entry##*/}
+  case "$base" in current|next|rollback) continue;; esac
+  [ -z "$keep_current" ] || [ "$base" != "$keep_current" ] || continue
+  [ -z "$keep_previous" ] || [ "$base" != "$keep_previous" ] || continue
+  rm -rf "$entry"
+ done
+}
 sfo_publish_resource() {
  resource_root=/etc/sfo/resources/cn-ip
+ if [ -d "$resource_root" ]; then chmod 755 "${resource_root%/*}" "$resource_root" || return 1; fi
  [ -s "$work/resource/version" ] || return 0
  resource_after=$(cat "$work/resource/version")
  resource_before=$(readlink "$resource_root/current" 2>/dev/null || true)
  [ "$resource_before" != "$resource_after" ] || return 0
  mkdir -p "$resource_root"
+ chmod 755 "${resource_root%/*}" "$resource_root" || return 1
  if [ ! -d "$resource_root/$resource_after" ]; then
   local temporary
   temporary=$(mktemp -d "$resource_root/.publish.XXXXXX") || return 1
@@ -81,6 +96,7 @@ sfo_publish_resource() {
  ln -s "$resource_after" "$resource_root/next"
  ucode -e 'import{rename}from"fs";if(!rename(ARGV[0],ARGV[1]))die("Cannot publish resource");' "$resource_root/next" "$resource_root/current" || return 1
  resources_changed=1
+ sfo_prune_resources "$resource_before"
 }
 sfo_restore_resource() {
  [ "$(readlink "$resource_root/current" 2>/dev/null || true)" = "$resource_after" ] || return 1

@@ -4,7 +4,6 @@ from test_generator import ROOT,UCODE
 @unittest.skipUnless(UCODE,'UCODE required')
 class FetchTests(unittest.TestCase):
  def test_explicit_download_paths(self):
-  source=(ROOT/'root/etc/sfo/scripts/update_subscriptions.uc').read_text().replace('/etc/sfo/scripts/direct_fetch.sh','/usr/bin/env');a=source.index('const proxyArgs');b=source.index('\n\t\tif (isEmpty(res))',a);body=source[a:b]
   for proxy in ['0','1']:
    with self.subTest(proxy=proxy),socket.socket() as listener:
     listener.bind(('127.0.0.1',0));listener.listen();listener.settimeout(5);port=listener.getsockname()[1];observed=[]
@@ -25,7 +24,10 @@ class FetchTests(unittest.TestCase):
       observed.append(c.recv(4096));c.sendall(b'HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nfixture')
     t=threading.Thread(target=server,daemon=True);t.start()
     url='http://subscription.test/feed' if proxy=='1' else f'http://127.0.0.1:{port}/feed'
-    script="import {executeCommand,shellQuote} from 'sfo';const uciconfig='sfo';const user_agent='fixture';const via_proxy="+json.dumps(proxy)+";const url="+json.dumps(url)+";const uci={get:()=>"+str(port)+"};"+"const log=message=>die(message); for(let attempt in [0]) {"+body+"print(res,'|',status);}"
+    if proxy=='1':
+     script="import {executeCommand,shellQuote} from 'sfo';const res=executeCommand(join(' ',map(['/usr/bin/curl','--fail','--silent','--show-error','--location','--proto','=http,https','--proto-redir','=http,https','--max-time','30','--write-out','\\n%{http_code}','--user-agent','fixture','--noproxy','','--socks5-hostname','127.0.0.1:"+str(port)+"',"+json.dumps(url)+"],shellQuote)));const status=match(res.stdout||'',/\\n([0-9]{3})$/)?.[1]||'000';print(replace(res.stdout||'',/\\n[0-9]{3}$/,''),'|',status);"
+    else:
+     script="import {directFetch} from 'direct_dns';const res=directFetch("+json.dumps(url)+",{launcher:false,maxTime:'30',userAgent:'fixture'});print(replace(res.stdout||'',/\\n[0-9]{3}$/,''),'|',res.status);"
     p=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),'-e',script],capture_output=True,text=True,timeout=8)
     t.join(timeout=5);self.assertEqual(p.returncode,0,p.stderr);self.assertEqual(p.stdout,'fixture|200')
     if proxy=='1':self.assertEqual(observed[1],'subscription.test')

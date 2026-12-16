@@ -24,7 +24,7 @@ class TransactionFixture:
   cfg[OLD]={'.type':'node','type':'socks','address':'192.0.2.8','port':'1080','label':'old','grouphash':GROUP,'node_id':OLD,'socks_version':'5'}
   self.write(cfg)
   (p/'feed').write_text('socks://192.0.2.8:1080#new')
-  replacements={'/etc/sfo/scripts':str(self.scripts),'/etc/config':str(p/'config'),'/var/run/sfo':str(p/'run'),'/etc/init.d/sfo':str(p/'service'),'/etc/sfo/resources':str(p/'data/resources'),'/usr/share/sfo/compat.json':str(ROOT/'root/usr/share/sfo/compat.json'),'/etc/sfo/api.secret':str(p/'data/api.secret'),'/usr/bin/curl':str(p/'bin/curl')}
+  replacements={'/etc/sfo/scripts':str(self.scripts),'/etc/config':str(p/'config'),'/var/run/sfo':str(p/'run'),'/etc/init.d/sfo':str(p/'service'),'/etc/sfo/resources':str(p/'data/resources'),'/usr/share/sfo/compat.json':str(ROOT/'root/usr/share/sfo/compat.json'),'/etc/sfo/api.secret':str(p/'data/api.secret'),'/usr/bin/curl':str(p/'bin/curl'),'/usr/bin/dig':str(p/'bin/dig')}
   for file in self.scripts.iterdir():
    if file.suffix not in ['.uc','.sh']:continue
    text=file.read_text()
@@ -32,19 +32,34 @@ class TransactionFixture:
    file.write_text(text)
   external=p/'external';external.mkdir();helper=modules(external)/'sfo.uc'
   self.scripts.joinpath('sfo.uc').write_text(helper.read_text().replace("'/etc/sfo'",repr(str(p/'data'))).replace("'/var/run/sfo'",repr(str(p/'run'))))
-  self.scripts.joinpath('direct_fetch.sh').write_text('#!/bin/sh\nexec "$@"\n');self.scripts.joinpath('direct_fetch.sh').chmod(0o755)
+  self.scripts.joinpath('direct_fetch.sh').write_text('#!/bin/sh\necho "$@" >> "$FIXTURE/direct-fetch-calls"\nexec "$@"\n');self.scripts.joinpath('direct_fetch.sh').chmod(0o755)
   (p/'bin/ucode').write_text('#!/bin/sh\nexec '+shlex_quote(UCODE)+' -L '+shlex_quote(str(ROOT/'tests/support/*.uc'))+' -L '+shlex_quote(str(self.scripts/'*.uc'))+' "$@"\n')
+  (p/'bin/dig').write_text('#!'+sys.executable+'''\nimport os,pathlib,sys
+p=pathlib.Path(os.environ['FIXTURE'])
+with (p/'dig-calls').open('a') as f:f.write(' '.join(sys.argv[1:])+'\\n')
+if os.environ.get('FAILURE')=='dns':sys.exit(0)
+if sys.argv[-1]=='AAAA':sys.exit(0)
+print(os.environ.get('SFO_TEST_DIG_IP','192.0.2.8'))
+''')
   (p/'bin/sing-box').symlink_to(CORE)
   (p/'bin/jsonfilter').write_text('#!'+sys.executable+"\nimport json,sys\nprint(json.load(open(sys.argv[2]))[sys.argv[-1][2:]])\n")
   (p/'bin/sleep').write_text('#!/bin/sh\nexit 0\n')
   (p/'bin/curl').write_text('#!'+sys.executable+'''\nimport os,pathlib,sys,time
 p=pathlib.Path(os.environ['FIXTURE']);(p/'fetch-started').touch()
+with (p/'curl-calls').open('a') as f:f.write(' '.join(sys.argv[1:])+'\\n')
 while os.environ.get('BLOCK_FETCH')=='1' and not (p/'release-fetch').exists():time.sleep(.01)
 if os.environ.get('FAILURE')=='fetch':sys.exit(22)
+url=sys.argv[-1]
+if os.environ.get('REDIRECT_URL') and url!=os.environ['REDIRECT_URL']:
+ hdr=sys.argv[sys.argv.index('-D')+1]
+ pathlib.Path(hdr).write_text('HTTP/1.1 302 Found\\r\\nLocation: '+os.environ['REDIRECT_URL']+'\\r\\n\\r\\n')
+ print('\\n302',end='');sys.exit(0)
 if '-o' in sys.argv:
  import shutil
- shutil.copy(p/'input.srs',sys.argv[sys.argv.index('-o')+1]);sys.exit(0)
-print((p/'feed').read_text()+'\\n200',end='')
+ shutil.copy(p/'input.srs',sys.argv[sys.argv.index('-o')+1])
+ print('\\n200',end='');sys.exit(0)
+src=(p/('feed2' if 'feed2' in url else 'feed')).read_text()
+print(src+'\\n200',end='')
 ''')
   (p/'service').write_text('#!'+sys.executable+'''\nimport json,os,pathlib,subprocess,sys
 p=pathlib.Path(os.environ['FIXTURE']);action=sys.argv[1];env=os.environ.copy()

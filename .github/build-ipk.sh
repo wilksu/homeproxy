@@ -23,11 +23,11 @@ function get_mk_value() {
 }
 
 PKG_NAME="$(get_mk_value "PKG_NAME")"
-CONFLICTS="$(get_mk_value "CONFLICTS")"
-CORE_PACKAGE_VERSION="$(python3 "$PKG_DIR/scripts/pairing.py" core_package_version)"
+CORE_MIN_VERSION="$(python3 "$PKG_DIR/scripts/pairing.py" core_min_version)"
+CORE_MAX_VERSION="$(python3 "$PKG_DIR/scripts/pairing.py" core_max_version)"
 APP_DEPENDS="curl flock libcap-bin openssl-util bind-dig firewall4 kmod-nft-tproxy ucode-mod-digest"
-APK_DEPENDS="libc sing-box=$CORE_PACKAGE_VERSION $APP_DEPENDS"
-IPK_DEPENDS="libc, sing-box (= $CORE_PACKAGE_VERSION), ${APP_DEPENDS// /, }"
+APK_DEPENDS="libc sing-box>=$CORE_MIN_VERSION sing-box<$CORE_MAX_VERSION $APP_DEPENDS"
+IPK_DEPENDS="libc, sing-box (>= $CORE_MIN_VERSION), sing-box (<< $CORE_MAX_VERSION), ${APP_DEPENDS// /, }"
 if [ -n "$LANGUAGE" ]; then
  [ -f "$PKG_DIR/po/$LANGUAGE/sfo.po" ] || exit 1
  LANGUAGE_CODE="${LANGUAGE//_/-}"
@@ -36,7 +36,6 @@ if [ -n "$LANGUAGE" ]; then
  PKG_NAME="luci-i18n-sfo-$LANGUAGE_CODE"
  APK_DEPENDS="luci-app-sfo"
  IPK_DEPENDS="luci-app-sfo"
- CONFLICTS=""
 fi
 if [ "$RELEASE_TYPE" == "release" ] && [ -z "${PKG_VERSION:-}" ]; then
 	PKG_VERSION="$(get_mk_value "PKG_VERSION")"
@@ -141,7 +140,7 @@ default_prerm' > "$TEMP_DIR/pre-deinstall"
 		--script "post-install:$TEMP_DIR/post-install" \
 		--script "post-upgrade:$TEMP_DIR/post-upgrade" \
 		--script "pre-deinstall:$TEMP_DIR/pre-deinstall" \
-		--info "depends:$APK_DEPENDS${CONFLICTS:+ !$CONFLICTS}" \
+		--info "depends:$APK_DEPENDS" \
 		--files "$TEMP_PKG_DIR" \
 		--output "$TEMP_DIR/${PKG_NAME}-${PKG_VERSION}.apk"
 
@@ -153,7 +152,6 @@ else
 		Package: $PKG_NAME
 		Version: $PKG_VERSION
 		Depends: $IPK_DEPENDS
-		${CONFLICTS:+Conflicts: $CONFLICTS}
 		Source: https://github.com/immortalwrt/homeproxy
 		SourceName: $PKG_NAME
 		Section: luci
