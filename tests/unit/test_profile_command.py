@@ -127,8 +127,7 @@ class ProfileCommandTests(unittest.TestCase):
         self.assertEqual(saved['config']['active_policy'], 'profile_other')
 
     def test_access_is_firewall_only_and_power_is_an_explicit_lifecycle_transition(self):
-        control = {'listen_interfaces': ['br-lan'], 'proxy_self': '0', 'lan_proxy_mode': 'disabled',
-                   'bypass_cn_traffic': '0'}
+        control = {'listen_interfaces': ['br-lan'], 'proxy_self': '0', 'lan_proxy_mode': 'disabled'}
         for key in ['lan_proxy_ipv4_ips', 'lan_proxy_ipv6_ips', 'lan_proxy_mac_addrs',
                     'lan_direct_ipv4_ips', 'lan_direct_ipv6_ips', 'lan_direct_mac_addrs',
                     'bypass_ipv4', 'bypass_ipv6']:

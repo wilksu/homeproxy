@@ -4,8 +4,8 @@ No router settings or external network are changed by these checks.
 """
 import copy,json,os,pathlib,shutil,subprocess,tempfile,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-UCODE=os.environ.get('UCODE',shutil.which('ucode') or '')
-CORE=os.environ.get('SING_BOX',shutil.which('sing-box') or '')
+UCODE=os.path.abspath(shutil.which(os.environ.get('UCODE','ucode')) or os.environ.get('UCODE','')) if os.environ.get('UCODE',shutil.which('ucode') or '') else ''
+CORE=os.path.abspath(shutil.which(os.environ.get('SING_BOX','sing-box')) or os.environ.get('SING_BOX','')) if os.environ.get('SING_BOX',shutil.which('sing-box') or '') else ''
 def factory_config():
  import shlex
  cfg={};section=None
@@ -34,11 +34,8 @@ class GeneratorTests(unittest.TestCase):
     .replace("'/etc/sfo/api.secret'",repr(str(tmp/'api.secret')))
     .replace("'/usr/share/sfo/compat.json'",repr(str(ROOT/'root/usr/share/sfo/compat.json'))))
    (tmp/'api.secret').write_text('0'*64)
-   resource=tmp/'resources/cn-ip/current';resource.mkdir(parents=True)
-   for seed in ['geosite-gfw.srs','geosite-geolocation-cn.srs']:shutil.copy(ROOT/'root/etc/sfo/resources'/seed,tmp/'resources'/seed)
-   source=tmp/'ip.json';source.write_text(json.dumps({'version':3,'rules':[{'ip_cidr':['192.0.2.0/24','2001:db8::/32']}]}))
-   subprocess.run([CORE,'rule-set','compile','--output',str(resource/'rules.srs'),str(source)],check=True,capture_output=True)
-   (resource/'addresses.json').write_text(json.dumps({'ipv4':['192.0.2.0/24'],'ipv6':['2001:db8::/32']}))
+   (tmp/'resources').mkdir(parents=True)
+   for seed in ['cn.srs','geosite-gfw.srs','geosite-geolocation-cn.srs']:shutil.copy(ROOT/'root/etc/sfo/resources'/seed,tmp/'resources'/seed)
    f=tmp/'uci.json';f.write_text(json.dumps(cfg));env={**os.environ,'SFO_TEST_UCI':str(f),'SFO_OUTPUT_DIR':str(tmp)}
    p=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(mods/'*.uc'),'-S',str(mods/f'generate_{instance}.uc')],capture_output=True,text=True,env=env)
    self.assertEqual(p.returncode,0,p.stderr)

@@ -17,8 +17,6 @@ class CoreRestartTests(unittest.TestCase):
                 work = pathlib.Path(work)
                 (work / 'scripts').mkdir()
                 (work / 'run').mkdir()
-                (work / 'scripts/ensure_resources.sh').write_text('#!/bin/sh\nexit 0\n')
-                (work / 'scripts/ensure_resources.sh').chmod(0o755)
                 (work / 'run/sing-box-c.json').write_text('before')
                 (work / 'run/sing-box-s.json').write_text('server')
                 (work / 'run/fw4_post.nft').write_text('firewall')

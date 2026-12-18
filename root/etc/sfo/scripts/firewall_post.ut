@@ -47,12 +47,6 @@ for (let server in policyFor(uci,null,null,running).policy.dns.servers || []) {
   push(entry[1], entry[0]);
  }
 }
-let china4 = [], china6 = [];
-if (get('control', 'bypass_cn_traffic', '0') === '1') {
- const data = json(readfile('/etc/sfo/resources/cn-ip/current/addresses.json'));
- if (type(data?.ipv4) !== 'array' || type(data?.ipv6) !== 'array') die('China IP resource is missing; update cn_ip first');
- china4 = data.ipv4; china6 = data.ipv6;
-}
 const arr = list => '{ ' + join(', ', list) + ' }';
 const interface_arr = '{ ' + join(', ', map(interfaces, v => sprintf('%J', v))) + ' }';
 const dhcp_uci = getenv('SFO_DHCP_CONF_DIR') ? cursor(getenv('SFO_DHCP_CONF_DIR')) : cursor();
@@ -115,16 +109,16 @@ set sfo_bypass_v4 {
  type ipv4_addr
  flags interval
  auto-merge
-{% if (length([...bypass4, ...china4])): %}
- elements = {{ arr([...bypass4, ...china4]) }}
+{% if (length(bypass4)): %}
+ elements = {{ arr(bypass4) }}
 {% endif %}
 }
 set sfo_bypass_v6 {
  type ipv6_addr
  flags interval
  auto-merge
-{% if (length([...bypass6, ...china6])): %}
- elements = {{ arr([...bypass6, ...china6]) }}
+{% if (length(bypass6)): %}
+ elements = {{ arr(bypass6) }}
 {% endif %}
 }
 {% for (let path in ['tcp', 'udp', 'tun', 'dns']): %}

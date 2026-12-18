@@ -7,7 +7,7 @@ class PolicyTests(unittest.TestCase):
  def policy(self,profile,native=None,extra=None,parameters=None):
   data={'config':{'active_policy':'profile_custom'},'profile_custom':{'.type':'policy_profile','template':profile,'native':json.dumps(native) if native is not None else None},'control':{}}
   for section,values in (extra or {}).items():data['profile_custom' if section=='config' else section].update(values)
-  code='import{policyFor,requiresChinaIP}from"policy";const data='+json.dumps(data)+';const u={get:(c,s,k)=>data[s]?.[k],get_all:(c,s)=>data[s]};try{printf("%J",{...policyFor(u,null,'+json.dumps(parameters)+'),needsIP:requiresChinaIP(u)});}catch(e){printf("%J",{error:""+e});}'
+  code='import{policyFor}from"policy";const data='+json.dumps(data)+';const u={get:(c,s,k)=>data[s]?.[k],get_all:(c,s)=>data[s]};try{printf("%J",policyFor(u,null,'+json.dumps(parameters)+'));}catch(e){printf("%J",{error:""+e});}'
   r=subprocess.run([UCODE,'-L',str(ROOT/'tests/support/*.uc'),'-L',str(ROOT/'root/etc/sfo/scripts/*.uc'),'-L',str(ROOT/'root/usr/share/ucode/*.uc'),'-e',code],capture_output=True,text=True)
   self.assertEqual(r.returncode,0,r.stderr);return json.loads(r.stdout)
  def test_presets_share_native_model_and_ignore_custom_override(self):
@@ -18,18 +18,19 @@ class PolicyTests(unittest.TestCase):
     self.assertEqual(p['route']['final'],final);self.assertEqual(p['dns']['final'],dnsfinal)
     self.assertTrue(p['dns']['reverse_mapping'])
     remote=[r for r in p['route']['rule_set'] if r['type']=='remote']
-    self.assertEqual(len(remote),0 if profile=='global' else 1)
-    for r in remote:self.assertEqual(r['format'],'binary');self.assertEqual(r['http_client'],'rule-download');self.assertTrue(r['initial_path'].endswith('.srs'))
+    expected_remote=0 if profile=='global' else 1 if profile=='gfwlist' else 2
+    self.assertEqual(len(remote),expected_remote)
+    for r in remote:
+     self.assertEqual(r['format'],'binary');self.assertEqual(r['http_client'],'rule-download')
+     self.assertEqual(r['update_interval'],'1d');self.assertTrue(r['initial_path'].endswith('.srs'))
     if remote:self.assertEqual(p['http_clients'][0]['detour'],'main-out')
     local=[r for r in p['route']['rule_set'] if r['type']=='local']
-    self.assertEqual(bool(local),profile in ['bypass_mainland_china','proxy_mainland_china'])
-    self.assertEqual(result['needsIP'],bool(local))
+    self.assertEqual(local,[])
  def test_custom_policy_preserves_native_nested_fields(self):
   p=self.policy('custom')['policy'];p['route']['rules']=[{'type':'logical','mode':'or','rules':[{'domain_suffix':['example.test'],'invert':False},{'ip_cidr':['192.0.2.0/24']}],'action':'reject'}]
   p['dns'].update(disable_cache=False,rules=[])
   result=self.policy('custom',p)
   self.assertFalse(result['readonly']);self.assertEqual(result['policy'],p)
-  self.assertFalse(result['needsIP']);self.assertTrue(self.policy('custom',p,{'control':{'bypass_cn_traffic':'1'}})['needsIP'])
  def test_router_owned_sections_and_bad_shapes_are_rejected(self):
   baseline=self.policy('custom')['policy']
   for key in ['inbounds','outbounds','endpoints','experimental','log','services']:

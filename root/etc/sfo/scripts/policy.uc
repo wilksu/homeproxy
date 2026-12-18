@@ -76,7 +76,10 @@ export function policyFor(uci, selected, parameters, record) {
 			policy.dns.rules = [{ rule_set: tag, action: 'route', server: outbound === 'main-out' ? 'proxy-dns' : 'default-dns' }];
 			policy.http_clients = [{ tag: 'rule-download', detour: 'main-out' }];
 			if (!gfw) {
-				push(policy.route.rule_set, { type: 'local', tag: 'cn-ip', format: 'binary', path: SFO_DIR + '/resources/cn-ip/current/rules.srs' });
+				push(policy.route.rule_set, { type: 'remote', tag: 'cn-ip', format: 'binary',
+					url: 'https://raw.githubusercontent.com/1715173329/IPCIDR-CHINA/rule-set/cn.srs',
+					initial_path: SFO_DIR + '/resources/cn.srs',
+					http_client: 'rule-download', update_interval: '1d' });
 				push(policy.route.rules, { rule_set: 'cn-ip', action: 'route', outbound });
 			}
 		}
@@ -91,14 +94,4 @@ export function policyFor(uci, selected, parameters, record) {
 			die(entry[0] + '.' + entry[1] + ' must be an array');
 	if (type(policy.route.final)!=='string' || !length(trim(policy.route.final)) || type(policy.dns.final)!=='string' || !length(trim(policy.dns.final))) die('Native policy requires route.final and dns.final');
 	return { profile, readonly: profile !== 'custom', policy };
-};
-
-export function requiresChinaIP(uci) {
-	const id = uci.get('sfo', 'config', 'active_policy');
-	const profile = uci.get('sfo',id,'template');
-	if(id && profile === 'custom') {
-	 const p=json(uci.get('sfo',id,'native') || '{}');
-	 if(length(filter(p.route?.rule_set || [],r=>r.type === 'local' && r.path === SFO_DIR + '/resources/cn-ip/current/rules.srs')))return true;
-	}
-	return profile in ['bypass_mainland_china', 'proxy_mainland_china'] || uci.get('sfo', 'control', 'bypass_cn_traffic') === '1';
 };

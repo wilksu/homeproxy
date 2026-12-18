@@ -49,7 +49,7 @@ class ShareLinkProbe:
     source = source.replace("'/etc/sfo/scripts/client_rpc.uc'", json.dumps(str(ROOT/'root/etc/sfo/scripts/client_rpc.uc')))
     source=source.removeprefix('#!/usr/bin/ucode\n');prefix=''
     source=source.replace("return { 'luci.sfo': methods };",'')
-    code=source+"\nbuiltinFeatures=()=>("+json.dumps(features)+");\nprint(sprintf('%J',methods.share_links_parse.call({args:{content:readfile("+json.dumps(str(path/'input'))+")}})));"
+    code=source+"\nbuiltinFeatures=()=>("+json.dumps(features)+");\nprint(sprintf('%J',methods.share_links_parse.call({args:{content:require('fs').readfile("+json.dumps(str(path/'input'))+")}})));"
    else:
     code="import {parseShareLink,parseShareLinks} from 'share_links';\nconst input=readfile("+json.dumps(str(path/'input'))+");const features="+json.dumps(features)+";print(sprintf('%J',{batch:parseShareLinks(input,features),individual:map(split(input,'\\n'),link=>parseShareLink(link,features))}));"
    script=path/'probe.uc'; script.write_text(prefix+code)

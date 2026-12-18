@@ -11,7 +11,6 @@ class InstanceSelectionTests(unittest.TestCase):
    with self.subTest(client=client,server=server,bad=bad),tempfile.TemporaryDirectory() as tmp:
     p=pathlib.Path(tmp);(p/'scripts').mkdir();(p/'run').mkdir()
     (p/'scripts/prepare.sh').write_text('#!/bin/sh\nexit 0\n');(p/'scripts/prepare.sh').chmod(0o755)
-    (p/'scripts/ensure_resources.sh').write_text('#!/bin/sh\nexit 0\n');(p/'scripts/ensure_resources.sh').chmod(0o755)
     script='''set -eu
 CONF=sfo
 SFO_DIR="$FIXTURE"

@@ -15,10 +15,6 @@ class TransactionFixture:
   for name in ['config','bin','run','data','check']:(p/name).mkdir()
   (p/'data/api.secret').write_text('0'*64)
   shutil.copytree(ROOT/'root/etc/sfo/resources',p/'data/resources')
-  seed=ROOT/'root/etc/sfo/resources/cn.srs';sha=hashlib.sha256(seed.read_bytes()).hexdigest()
-  resource=p/'data/resources/cn-ip'/sha;resource.mkdir(parents=True)
-  shutil.copy(seed,resource/'rules.srs');(resource/'addresses.json').write_text('{"ipv4":["192.0.2.0/24"],"ipv6":[]}');(resource/'version').write_text(sha)
-  (resource.parent/'current').symlink_to(sha)
   (p/'runtime').write_text(state)
   cfg=copy.deepcopy(BASE);cfg['profile_custom']['template']='custom';cfg['subscription']['subscription_url']=[URL]
   cfg[OLD]={'.type':'node','type':'socks','address':'192.0.2.8','port':'1080','label':'old','grouphash':GROUP,'node_id':OLD,'socks_version':'5'}
@@ -54,10 +50,6 @@ if os.environ.get('REDIRECT_URL') and url!=os.environ.get('REDIRECT_FINAL_URL',o
  hdr=sys.argv[sys.argv.index('-D')+1]
  pathlib.Path(hdr).write_text('HTTP/1.1 302 Found\\r\\nLocation: '+os.environ['REDIRECT_URL']+'\\r\\n\\r\\n')
  print('\\n302',end='');sys.exit(0)
-if '-o' in sys.argv:
- import shutil
- shutil.copy(p/'input.srs',sys.argv[sys.argv.index('-o')+1])
- print('\\n200',end='');sys.exit(0)
 src=(p/('feed2' if 'feed2' in url else 'feed')).read_text()
 print(src+'\\n200',end='')
 ''')

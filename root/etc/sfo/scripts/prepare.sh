@@ -6,6 +6,7 @@ mkdir -p /etc/sfo /var/run/sfo /etc/sfo/cache
 chmod 755 /var/run/sfo
 chown -R sing-box:sing-box /etc/sfo/cache
 chmod 700 /etc/sfo/cache
+[ ! -d /etc/sfo/resources ] || chmod 755 /etc/sfo/resources
 if [ ! -s /etc/sfo/api.secret ]; then
 	secret_tmp=$(mktemp /etc/sfo/api.secret.XXXXXX)
 	trap 'rm -f "$secret_tmp"' EXIT HUP INT TERM

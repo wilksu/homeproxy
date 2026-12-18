@@ -1,6 +1,7 @@
 """Real 1.14 cold starts: bundled domain rules work before remote downloads."""
 from contextlib import contextmanager
 import http.server
+import ipaddress
 import json
 import pathlib
 import re
@@ -61,14 +62,19 @@ class RuleSeedBootTests(unittest.TestCase):
                     process.terminate()
                 process.wait(timeout=3)
 
-    def request(self, cfg, domain):
+    def request(self, cfg, target):
         # All fallback and download destinations are local; no Internet access is needed.
         with socket.create_connection(('127.0.0.1', cfg['inbounds'][0]['listen_port']), 1) as sock:
             sock.settimeout(1)
             sock.sendall(b'\x05\x01\x00')
             self.assertEqual(sock.recv(2), b'\x05\x00')
-            host = domain.lstrip('.').encode()
-            sock.sendall(b'\x05\x01\x00\x03' + bytes([len(host)]) + host + b'\x00\x50')
+            try:
+                address = ipaddress.ip_address(target)
+                payload = (b'\x01' if address.version == 4 else b'\x04') + address.packed
+            except ValueError:
+                host = target.lstrip('.').encode()
+                payload = b'\x03' + bytes([len(host)]) + host
+            sock.sendall(b'\x05\x01\x00' + payload + b'\x00\x50')
             try:
                 sock.recv(50)
             except OSError:
@@ -86,19 +92,25 @@ class RuleSeedBootTests(unittest.TestCase):
             time.sleep(.025)
         self.fail('Missing core event ' + marker + ': ' + self.log(path))
 
-    def test_both_domain_snapshots_boot_and_match_with_empty_cache_and_failed_proxy(self):
-        for filename in ['geosite-gfw.srs', 'geosite-geolocation-cn.srs']:
+    def test_all_bundled_snapshots_boot_and_match_with_empty_cache_and_failed_proxy(self):
+        for filename in ['geosite-gfw.srs', 'geosite-geolocation-cn.srs', 'cn.srs']:
             with self.subTest(seed=filename), tempfile.TemporaryDirectory() as tmp:
                 directory = pathlib.Path(tmp)
                 seed = ROOT / 'root/etc/sfo/resources' / filename
                 source = directory / 'decoded.json'
                 subprocess.run([CORE, 'rule-set', 'decompile', '--output', str(source), str(seed)], check=True, capture_output=True)
-                domain = next(rule['domain'][0] if rule.get('domain') else rule['domain_suffix'][0]
-                              for rule in json.loads(source.read_text())['rules'] if rule.get('domain') or rule.get('domain_suffix'))
+                rules = json.loads(source.read_text())['rules']
+                if filename == 'cn.srs':
+                    cidr = next((c[0] if isinstance(c, list) else c) for rule in rules for c in [rule.get('ip_cidr')] if c)
+                    net = ipaddress.ip_network(cidr, strict=False)
+                    target = str(next(net.hosts(), net.network_address))
+                else:
+                    target = next(rule['domain'][0] if rule.get('domain') else rule['domain_suffix'][0]
+                                  for rule in rules if rule.get('domain') or rule.get('domain_suffix'))
                 cfg = self.config(directory, seed)
                 self.assertFalse((directory / 'cold.db').exists())
                 with self.running(directory, cfg) as (process, log):
-                    self.request(cfg, domain)
+                    self.request(cfg, target)
                     self.wait_log(log, 'rule_set=seed => reject')
                     self.wait_log(log, 'connection refused')
                     self.assertIsNone(process.poll(), 'failed update must leave the seeded core running')

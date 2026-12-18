@@ -25,7 +25,6 @@
 					"client_get",
 					"client_status",
 					"singbox_get_features",
-					"resources_get_version",
 					"connection_check"
 				]
 			},
@@ -54,8 +53,7 @@
 					"api_secret",
 					"certificate_write",
 					"log_clean",
-					"singbox_generator",
-					"resources_update"
+					"singbox_generator"
 				]
 			}
 		}

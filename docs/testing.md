@@ -64,7 +64,7 @@ CI 顺序执行单元、反向检查、集成，全部通过后构建 APK/IPK �
 
 ## 统一原生方案的回归
 
-`unit/test_policy.py` 检查四个预置的路由/DNS 语义、只读边界、DNS 参数解析和原生嵌套字段保留；`unit/test_ip_resource.py` 拒绝含域名或逻辑条件的 IP 资源，检查两种地址族来自同一源。`native-policy.test.mjs` 检查共同编辑器、隐藏配置保留和原生引用删除保护。
+`unit/test_policy.py` 检查四个预置的路由/DNS 语义、只读边界、DNS 参数解析和原生嵌套字段保留；`native-policy.test.mjs` 检查共同编辑器、隐藏配置保留和原生引用删除保护。
 
 `test_generator.py` 用实际 1.14 核心检查五种方案、不同接管后端、复杂原生 DNS 和逻辑规则、节点及依赖。`test_dns_evaluation.py` 启动两个本地解析器和核心，验证域名、取反和原生规则集的实际查询去向。资源与订阅更新的失败恢复由事务测试覆盖。
 

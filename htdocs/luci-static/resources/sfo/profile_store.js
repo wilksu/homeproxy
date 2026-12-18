@@ -9,7 +9,7 @@ function canonical(value) {
  return Object.fromEntries(Object.keys(value).sort().map(key => [key,canonical(value[key])]));
 }
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
-const accessDefaults={listen_interfaces:[],proxy_self:'1',lan_proxy_mode:'disabled',lan_proxy_ipv4_ips:[],lan_proxy_ipv6_ips:[],lan_proxy_mac_addrs:[],lan_direct_ipv4_ips:[],lan_direct_ipv6_ips:[],lan_direct_mac_addrs:[],bypass_ipv4:[],bypass_ipv6:[],bypass_cn_traffic:'0'};
+const accessDefaults={listen_interfaces:[],proxy_self:'1',lan_proxy_mode:'disabled',lan_proxy_ipv4_ips:[],lan_proxy_ipv6_ips:[],lan_proxy_mac_addrs:[],lan_direct_ipv4_ips:[],lan_direct_ipv6_ips:[],lan_direct_mac_addrs:[],bypass_ipv4:[],bypass_ipv6:[]};
 function create(snapshot, optionsFor = () => ({})) {
  let saved=clone(snapshot), core=clone(snapshot.core), access={...clone(accessDefaults),...clone(snapshot.control)}, drafts=new Map();
  function entry(id) {

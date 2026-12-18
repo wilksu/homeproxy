@@ -105,7 +105,7 @@ try {
  } else if(request.operation==='save_access'){
   if(type(request.control)!=='object')die('Access control must be an object');
   for(let key in keys(request.control))if(!(key in accessKeys))die('Unknown access control setting: '+key);
-  for(let key in accessKeys){const value=request.control[key];if(key in ['proxy_self','bypass_cn_traffic']){if(!(value in ['0','1']))die('Invalid access flag');}else if(key==='lan_proxy_mode'){if(!(value in ['disabled','listed_only','except_listed']))die('Invalid source selection');}else if(type(value)!=='array'||length(filter(value,v=>type(v)!=='string'||length(v)>128)))die('Invalid access list: '+key);
+  for(let key in accessKeys){const value=request.control[key];if(key==='proxy_self'){if(!(value in ['0','1']))die('Invalid access flag');}else if(key==='lan_proxy_mode'){if(!(value in ['disabled','listed_only','except_listed']))die('Invalid source selection');}else if(type(value)!=='array'||length(filter(value,v=>type(v)!=='string'||length(v)>128)))die('Invalid access list: '+key);
    if(type(value)==='array'){uciList(key,value);}else u.set('sfo','control',key,value);
   }
   if(!same(accessConfig(u),accessConfig(cursor(getenv('SFO_ORIGINAL_CONF_DIR'),getenv('SFO_ORIGINAL_SAVE_DIR')))))apply='firewall';

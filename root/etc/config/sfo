@@ -32,7 +32,6 @@ config sfo 'config'
 config sfo 'control'
 	option proxy_self '1'
 	option lan_proxy_mode 'disabled'
-	option bypass_cn_traffic '0'
 
 config policy_profile 'preset_global'
 	option label 'Global proxy'

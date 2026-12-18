@@ -7,7 +7,7 @@
 
 'use strict';
 
-import { access, error, lstat, popen, readfile, writefile } from 'fs';
+import { access, lstat, popen, writefile } from 'fs';
 import { runtime, apiRead, apiControl, apiSecret, dashboardLaunch, readLog } from 'sfo_runtime';
 import { installCertificate } from 'sfo_certificates';
 import { clientRequest } from '/etc/sfo/scripts/client_rpc.uc';
@@ -22,7 +22,6 @@ function hasKernelModule(kmod) {
 	return (system(sprintf('[ -e "/lib/modules/$(uname -r)"/%s ]', shellquote(kmod))) === 0);
 }
 
-const SFO_DIR = '/etc/sfo';
 const RUN_DIR = '/var/run/sfo';
 
 function builtinFeatures() {
@@ -173,25 +172,7 @@ const methods = {
 		}
 	},
 
-	singbox_get_features: { call: builtinFeatures },
-
-	resources_get_version: {
-		args: { type: 'type' },
-		call: function(req) {
-			const version = req.args?.type === 'cn_ip' ? trim(readfile(`${SFO_DIR}/resources/cn-ip/current/version`)) : null;
-			return { version: version, error: error() };
-		}
-	},
-	resources_update: {
-		args: { type: 'type' },
-		call: function(req) {
-			if (req.args?.type === 'cn_ip') {
-				const exit_code = system(`SFO_SKIP_SUBSCRIPTIONS=1 SFO_UPDATE_RESOURCES=1 SFO_FORCE_RESOURCE=1 /bin/sh ${SFO_DIR}/scripts/subscription-transaction.sh`);
-				return { status: exit_code };
-			} else
-				return { status: 255, error: 'illegal type' };
-		}
-	}
+	singbox_get_features: { call: builtinFeatures }
 };
 
 return { 'luci.sfo': methods };

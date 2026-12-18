@@ -37,14 +37,6 @@ trap 'exit 1' HUP INT TERM
 mkdir "$work/config" "$work/save" "$work/original" "$work/original-save"
 cat > "$work/request.json"
 [ "$(wc -c < "$work/request.json")" -le 1048576 ] || { echo '{"error":"Client request is too large"}' > "$work/error.json"; exit 1; }
-# Bootstrap the bundled resource before acquiring service/commit locks.
-if [ ! -s /etc/sfo/resources/cn-ip/current/rules.srs ]; then
- need_seed=$(ucode -L "$scripts/*.uc" -e 'import{readfile}from"fs";import{cursor}from"uci";import{connect}from"ubus";import{needsChinaResource}from"config_state";const r=json(readfile(ARGV[0])),running=connect().call("service","list",{name:"sfo"})?.sfo?.instances?.["sing-box-c"]?.running;print((running || r.operation==="set_enabled" && r.enabled===true) && needsChinaResource(cursor(),r)?"1":"0");' "$work/request.json")
- if [ "$need_seed" = 1 ]; then
-  seed_status=0;"$scripts/update_resources.sh" cn_ip --seed || seed_status=$?
-  [ "$seed_status" = 0 ] || [ "$seed_status" = 3 ] || exit 1
- fi
-fi
 sfo_lock_service || exit 1
 sfo_lock_commit || exit 1
 cp /etc/config/sfo "$work/original/sfo"

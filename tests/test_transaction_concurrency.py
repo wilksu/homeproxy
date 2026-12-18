@@ -62,9 +62,9 @@ class TransactionConcurrencyTests(unittest.TestCase):
   with TransactionFixture() as f:
    pending=f.start_subscription(BLOCK_FETCH='1');f.wait_file('fetch-started');os.killpg(pending.pid,signal.SIGKILL);pending.communicate()
    self.assertTrue((f.path/'run/fetch.lock').exists());result=f.subscription();self.assertEqual(result.returncode,0,result.stdout+result.stderr)
- def test_stopped_or_inactive_saves_do_not_wait_for_missing_resource_bootstrap(self):
+ def test_inactive_profile_saves_do_not_wait_for_concurrent_fetch(self):
   with TransactionFixture() as f:
-   (f.path/'data/resources/cn-ip/current').unlink();pending=f.start_subscription(BLOCK_FETCH='1')
+   pending=f.start_subscription(BLOCK_FETCH='1')
    try:
     f.wait_file('fetch-started');cfg=f.config();p={k:v for k,v in cfg['profile_custom'].items() if not k.startswith('.')};p.update(id='profile_offline',label='Offline draft',main_node='gone')
     started=time.monotonic();result=f.client(f.request('save_profile',profile=p));self.assertEqual(result.returncode,0,result.stdout+result.stderr);self.assertLess(time.monotonic()-started,2)

@@ -7,7 +7,7 @@ export const coreDefaults = {
  proxy_mode: 'redirect_tproxy', ipv6_support: '1', bind_interface: '', log_level: 'warn',
  tcpip_stack: 'system', udp_mapping: 'endpoint_independent', udp_filtering: 'endpoint_independent', udp_timeout: '', udp_nat_max: ''
 };
-export const accessKeys = ['listen_interfaces','proxy_self','lan_proxy_mode','lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6','bypass_cn_traffic'];
+export const accessKeys = ['listen_interfaces','proxy_self','lan_proxy_mode','lan_proxy_ipv4_ips','lan_proxy_ipv6_ips','lan_proxy_mac_addrs','lan_direct_ipv4_ips','lan_direct_ipv6_ips','lan_direct_mac_addrs','bypass_ipv4','bypass_ipv6'];
 function parse(value, fallback) { if (!value) return fallback; try { return json(value); } catch(e) { die('Invalid profile JSON: ' + e); } }
 function object(value) { return type(value) === 'object'; }
 export function canonical(value) {

@@ -20,7 +20,6 @@ LOG_PATH="$RUN_DIR/sfo.log"
 case "${action:-}" in
  start|stop|restart|reload|boot|shutdown|restart_core|apply_access)
   if [ "${SFO_SERVICE_LOCKED:-0}" != 1 ]; then
-   case "$action" in start|restart|reload|boot|restart_core) "$SFO_DIR/scripts/ensure_resources.sh" || exit 1;; esac
    mkdir -p "$RUN_DIR"
    exec flock -w 5 "$RUN_DIR/service.lock" env SFO_SERVICE_LOCKED=1 /etc/rc.common "$initscript" "$action" "$@"
   fi;;
@@ -79,7 +78,6 @@ prepare_configs_inner() {
 	node=nil
 	if [ "$enabled" = 1 ] && [ "${SFO_START_CLIENT:-1}" != 0 ]; then
 		node=policy
-		"$SFO_DIR/scripts/ensure_resources.sh" || return 1
 	fi
 	config_get_bool enabled server enabled 0
 	# Apply restoration masks before generating or checking dormant instances.
@@ -326,7 +324,6 @@ restart_core() (
  local candidate attempts
  candidate=$(mktemp -d "$RUN_DIR/core.XXXXXX") || return 1
  trap 'rm -rf "$candidate"' EXIT
- "$SFO_DIR/scripts/ensure_resources.sh" || return 1
  SFO_OUTPUT_DIR="$candidate" ucode "$SFO_DIR/scripts/generate_client.uc" &&
  ucode "$SFO_DIR/scripts/validate.uc" "$candidate/sing-box-c.json" || return 1
  load_sfo_config
@@ -453,12 +450,20 @@ start_service() {
 		esac
 
 		# Auto update
-		local auto_update_time
+		local auto_update auto_update_time cron_present=0
+		config_get_bool auto_update "subscription" "auto_update" "0"
 		config_get auto_update_time "subscription" "auto_update_time" "2"
-		sed -i "/#${CONF}_autosetup/d" "/etc/crontabs/root" 2>"/dev/null"
-		echo -e "0 $auto_update_time * * * $SFO_DIR/scripts/update_crond.sh #${CONF}_autosetup" >> "/etc/crontabs/root"
-		created_cron=1
-		/etc/init.d/cron restart
+		if grep -q "#${CONF}_autosetup" "/etc/crontabs/root" 2>"/dev/null"; then
+			cron_present=1
+			sed -i "/#${CONF}_autosetup/d" "/etc/crontabs/root" 2>"/dev/null"
+		fi
+		if [ "$auto_update" = 1 ]; then
+			echo -e "0 $auto_update_time * * * $SFO_DIR/scripts/update_crond.sh #${CONF}_autosetup" >> "/etc/crontabs/root"
+			created_cron=1
+			/etc/init.d/cron restart
+		elif [ "$cron_present" = 1 ]; then
+			/etc/init.d/cron restart
+		fi
 
 		# DNSMasq rules
 		local dns_port
@@ -650,7 +655,6 @@ check_client() {
  local candidate result
  candidate=$(mktemp -d "$RUN_DIR/profile-check.XXXXXX") || return 1
  result=0
- "$SFO_DIR/scripts/ensure_resources.sh" &&
  SFO_OUTPUT_DIR="$candidate" ucode "$SFO_DIR/scripts/generate_client.uc" &&
  ucode "$SFO_DIR/scripts/validate.uc" "$candidate/sing-box-c.json" || result=1
  rm -rf "$candidate"
@@ -659,7 +663,6 @@ check_client() {
 }
 
 check_access() {
- "$SFO_DIR/scripts/ensure_resources.sh" || return 1
  mkdir -p "$RUN_DIR"
  local candidate
  candidate=$(mktemp "$RUN_DIR/access.XXXXXX") || return 1

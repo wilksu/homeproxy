@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /* Semantic, independent revisions and target-scoped UCI pending checks. */
 import { sha256 } from 'digest';
-import { SFO_DIR } from 'sfo';
-import { canonical, coreConfig, accessConfig, coreDefaults, activeProfile, nativeFor } from 'profile_model';
+import { canonical, coreConfig, accessConfig, coreDefaults } from 'profile_model';
 
 export function section(uci,id) {
  const raw=uci.get_all('sfo',id);if(!raw)return null;
@@ -53,18 +52,4 @@ export function checkPending(uci,request,committed) {
    s===id || op==='activate_profile' && s==='config' && (key===null || key==='active_policy');
   if(conflict)die('Save or discard pending changes in '+s+' first');
  }
-};
-
-// Resource preparation happens before locks and only for an operation that can apply it.
-export function needsChinaResource(uci,request) {
- try {
-  const active=activeProfile(uci),op=request.operation;
-  if(op==='save_profile' && request.profile?.id!==active.id || op==='delete_profile' || op==='set_enabled' && request.enabled!==true)return false;
-  const target=op==='activate_profile'?(request.profile || section(uci,request.id)):op==='save_profile'?request.profile:active;
-  if(target===null)return false;
-  const policy=nativeFor(uci,target);
-  const bypass=op==='save_access'?request.control?.bypass_cn_traffic:uci.get('sfo','control','bypass_cn_traffic');
-  return bypass==='1' || target.template in ['bypass_mainland_china','proxy_mainland_china'] ||
-   !!length(filter(policy.route.rule_set || [],r=>r.type==='local' && r.path===SFO_DIR+'/resources/cn-ip/current/rules.srs'));
- } catch(e) { return false; }
 };
