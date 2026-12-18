@@ -6,6 +6,49 @@
 const paths = { routing_rule: ['route','rules'], dns_rule: ['dns','rules'], dns_server: ['dns','servers'], ruleset: ['route','rule_set'] };
 const clone = value => JSON.parse(JSON.stringify(value));
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isSimpleHttpClient = client => !!client && typeof client === 'object' && !Array.isArray(client) && Object.keys(client).every(key => key === 'tag' || key === 'detour');
+function downloadOutbound(policy, row) {
+ if (!row || row.type !== 'remote') return '';
+ if (row.http_client) {
+  const client = (policy?.http_clients || []).find(item => item.tag === row.http_client);
+  if (!client) return 'client:' + row.http_client;
+  return isSimpleHttpClient(client) ? (client.detour || '') : ('client:' + client.tag);
+ }
+ return row.download_detour || '';
+}
+function pruneSimpleHttpClient(policy, tag) {
+ if (!tag || !Array.isArray(policy.http_clients)) return;
+ const index = policy.http_clients.findIndex(client => client.tag === tag);
+ if (index < 0 || !isSimpleHttpClient(policy.http_clients[index])) return;
+ const used = [...(policy.route?.rule_set || []), ...(policy.dns?.servers || [])].some(entry => entry?.http_client === tag);
+ if (used) return;
+ policy.http_clients.splice(index, 1);
+ if (!policy.http_clients.length) delete policy.http_clients;
+}
+function applyDownloadOutbound(policy, row, choice, oldClientTag) {
+ if (row.type !== 'remote' || !choice) {
+  delete row.http_client;
+  delete row.download_detour;
+ } else if (choice.startsWith('client:')) {
+  row.http_client = choice.slice(7);
+  delete row.download_detour;
+ } else {
+  delete row.download_detour;
+  policy.http_clients = Array.isArray(policy.http_clients) ? policy.http_clients : [];
+  let client = policy.http_clients.find(item => isSimpleHttpClient(item) && item.detour === choice);
+  if (!client) {
+   const taken = new Set(policy.http_clients.map(item => item.tag));
+   const base = 'http-' + choice;
+   let tag = base, suffix = 2;
+   while (taken.has(tag)) tag = base + '-' + suffix++;
+   client = { tag, detour: choice };
+   policy.http_clients.push(client);
+  }
+  row.http_client = client.tag;
+ }
+ if (oldClientTag && oldClientTag !== row.http_client) pruneSimpleHttpClient(policy, oldClientTag);
+}
+ const { readResolver, buildResolverPatch } = policyUI;
 function get(object, path) { return path.reduce((value, key) => value?.[key], object); }
 function write(object, path, value, remove) {
  if (!path.length || path.some(key => ['__proto__','prototype','constructor'].includes(key))) throw new Error(_('Invalid field path.'));
@@ -184,18 +227,31 @@ function create(source, options = {}) {
   markSaved() { savedSource = this.serialize(); saved = clone(value); importUndo = null; },
   reset() { value = clone(saved); revision++; importUndo = null; },
   row(kind, index) { const row = get(value, paths[kind])?.[index]; if (!row) throw new Error(_('The row no longer exists.')); return clone(row); },
-  add(kind, entry) { commit(policy => list(policy, kind).push(clone(entry))); },
-  edit(kind, index, operations) {
+  add(kind, entry, extra) {
    commit(policy => {
-    const old = list(policy, kind)[index];
+    const rows = list(policy, kind);
+    rows.push(clone(entry));
+    if (kind === 'ruleset' && ((extra && Object.hasOwn(extra, 'downloadOutbound')) || rows.at(-1).type !== 'remote'))
+     applyDownloadOutbound(policy, rows.at(-1), extra?.downloadOutbound ?? '', null);
+   });
+  },
+  edit(kind, index, operations, extra) {
+   commit(policy => {
+    const rows = list(policy, kind), old = rows[index];
     if (!old) throw new Error(_('The row no longer exists.'));
+    const oldClientTag = old.http_client;
     setRow(policy, kind, index, patch(old, operations));
+    if (kind === 'ruleset' && ((extra && Object.hasOwn(extra, 'downloadOutbound')) || rows[index].type !== 'remote')) {
+     const nextChoice = extra && Object.hasOwn(extra, 'downloadOutbound') ? extra.downloadOutbound : downloadOutbound(policy, rows[index]);
+     applyDownloadOutbound(policy, rows[index], nextChoice, oldClientTag);
+    }
    });
   },
   remove(kind, index) {
    commit(policy => {
     const rows = list(policy, kind), row = rows[index];
     if (!row) throw new Error(_('The row no longer exists.'));
+    const oldClientTag = kind === 'ruleset' ? row.http_client : null;
     if (kind === 'dns_server' || kind === 'ruleset') {
      const refs = references(policy, kind).filter(ref => ref.value === row.tag && !(ref.path[0] === paths[kind][0] && ref.path[1] === paths[kind][1] && ref.path[2] === index));
      if (refs.length) throw new Error(_('Cannot delete an item that is still referenced') + ': ' + refs.map(ref => ref.path.join('.')).join(', '));
@@ -203,6 +259,7 @@ function create(source, options = {}) {
      rename(policy, kind, row.tag, row.tag + '-deleted', options, [...paths[kind], index]);
     }
     rows.splice(index, 1);
+    if (oldClientTag) pruneSimpleHttpClient(policy, oldClientTag);
    });
   },
   move(kind, index, direction) {
@@ -214,4 +271,4 @@ function create(source, options = {}) {
   settings(operations) { commit(policy => { for (const operation of operations) write(policy, operation.path, operation.value, operation.remove); }); }
  };
 }
-return baseclass.extend({ clone, get, patch, references, validate, create });
+return baseclass.extend({ clone, get, patch, references, validate, isSimpleHttpClient, downloadOutbound, readResolver, buildResolverPatch, create });

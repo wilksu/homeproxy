@@ -35,6 +35,62 @@ test('view actions retain complete native objects and never offer mutable contro
  }
  assert.equal(viewed[0][1], policy.route.rules[0]);
  assert.deepEqual(tables.project('ruleset', policy).rows[0].native, policy.route.rule_set[0], 'no synthetic fields leak into native details');
+ assert.equal(tables.project('ruleset', policy).rows[0].cells[3], 'Selected proxy · main-out · download');
  tables.details(policy);
  assert.equal(JSON.stringify(policy), before, 'projection and dialogs must not mutate native data');
+ const copy = structuredClone(policy);
+ copy.route.rule_set.push({ type: 'remote', tag: 'set-b', format: 'binary', url: 'https://example.test/b.srs' });
+ copy.route.rule_set.push({ type: 'local', tag: 'set-c', format: 'binary', path: '/etc/sfo/c.srs' });
+ const projected = tables.project('ruleset', copy);
+ assert.equal(projected.rows[1].cells[3], 'Default');
+ assert.equal(projected.rows[2].cells[3], '—');
+});
+test('DNS Settings tab renders inline LuCI controls and rule tables expose inline fallback selectors', () => {
+ const policy = {
+  route: { rules: [], rule_set: [], final: 'direct-out', default_domain_resolver: 'dns-a' },
+  dns: {
+   servers: [{ type: 'udp', tag: 'dns-a', server: '223.5.5.5' }, { type: 'tls', tag: 'dns-b', server: '1.1.1.1' }],
+   rules: [], final: 'dns-a', reverse_mapping: true, optimistic: { enabled: false, timeout: '12h' }
+  }
+ };
+ const patches = [], errors = new Map();
+ const actions = {
+  setFieldError: (k, msg) => msg ? errors.set(k, msg) : errors.delete(k),
+  patchSettings: (ops, opts) => { patches.push({ ops, opts }); return true; }
+ };
+ const dnsView = tables.render('dns', policy, {}, () => {}, actions);
+ assert.equal(dnsView.all().some(node => node.tag === 'table'), false, 'DNS Settings must not render as a table');
+ const controlByLabel = label => dnsView.all().find(node => node.attributes['aria-label'] === label);
+
+ const strategy = controlByLabel('DNS strategy');
+ strategy.value = 'ipv4_only'; strategy.attributes.change();
+ assert.deepEqual(patches.at(-1).ops, [{ path: ['dns', 'strategy'], value: 'ipv4_only' }]);
+
+ const nodeStrategy = controlByLabel('Node domain strategy');
+ assert.equal(nodeStrategy.attributes.disabled, undefined);
+ nodeStrategy.value = 'ipv4_only'; nodeStrategy.attributes.change();
+ assert.deepEqual(patches.at(-1).ops, [{ path: ['route', 'default_domain_resolver'], value: { server: 'dns-a', strategy: 'ipv4_only' } }]);
+
+ const optimistic = controlByLabel('Optimistic DNS cache');
+ optimistic.checked = true; optimistic.attributes.change();
+ assert.deepEqual(patches.at(-1).ops, [{ path: ['dns', 'optimistic'], value: { enabled: true, timeout: '12h' } }]);
+
+ const timeout = controlByLabel('DNS timeout');
+ timeout.value = '5'; timeout.attributes.input();
+ assert.match(errors.get('timeout') || '', /duration with unit/);
+ timeout.value = '5s'; timeout.attributes.input();
+ assert.equal(errors.has('timeout'), false);
+ assert.deepEqual(patches.at(-1), { ops: [{ path: ['dns', 'timeout'], value: '5s' }], opts: { rerender: false } });
+
+ const routeView = tables.render('routing_rule', policy, { n1: 'Proxy 1' }, () => {}, actions);
+ const routeFallback = routeView.all().find(node => node.attributes['aria-label'] === 'Default outbound');
+ assert.equal(routeFallback.tag, 'select');
+ routeFallback.value = 'cfg-n1-out'; routeFallback.attributes.change();
+ assert.deepEqual(patches.at(-1).ops, [{ path: ['route', 'final'], value: 'cfg-n1-out' }]);
+
+ const dnsRuleView = tables.render('dns_rule', policy, {}, () => {}, actions);
+ const dnsFallback = dnsRuleView.all().find(node => node.attributes['aria-label'] === 'Default DNS server');
+ assert.equal(dnsFallback.tag, 'select');
+ dnsFallback.value = 'dns-b'; dnsFallback.attributes.change();
+ assert.deepEqual(patches.at(-1).ops, [{ path: ['dns', 'final'], value: 'dns-b' }]);
 });

@@ -75,9 +75,9 @@ test('host hints provide names for both address families and MACs without restri
  }
  assert.equal(map.access.find('lan_proxy_ipv4_ips').datatype, 'or(ip4addr,cidr4)');
  assert.equal(map.access.find('lan_proxy_ipv6_ips').datatype, 'or(ip6addr,cidr6)');
- assert.equal(map.find('dns_server'),null);
- assert.equal(map.find('china_dns_server'),null);
- assert.ok(map.find('_dns_hint'));
+ assert.ok(map.find('dns_server'));
+ assert.ok(map.find('china_dns_server'));
+ assert.equal(map.find('_dns_hint'), null);
  assert.notEqual(map.core.find('udp_mapping').vallist[0], 'endpoint_independent');
 });
 
@@ -118,14 +118,14 @@ test('deleting the viewed inactive profile returns to the active profile and rel
  const deleteButton=root.all().find(node=>node.tag==='button'&&node.children.some(c=>c.text==='Delete'));deleteButton.attributes.click();
  const confirm=modal.at(-1).children.find(node=>node.tag==='button'&&node.children.some(c=>c.text==='Delete'));await confirm.attributes.click();
  assert.equal(deleted,true);assert.equal(root.inert,false);assert.equal(picker.disabled,false);
- assert.equal(root.all().some(node=>node.tag==='h3'&&node.children.some(c=>c.text==='active')),true);
+ assert.equal(picker.value,'profile_active');
 });
 
 
 test('presets allow bindings and runtime fields but expose no native rule editor',async()=>{
  const {map}=await workspace();
  assert.equal(map.readonly,false);
- for(const key of ['main_node','sniff'])assert.equal(map.find(key).readonly,false,key);
+ for(const key of ['main_node','dns_server','china_dns_server','sniff'])assert.equal(map.find(key).readonly,false,key);
  assert.equal(map.find('label').readonly,true);
  assert.equal(map.access.readonly,false);
  const buttons=map.rendered.all().filter(n=>n.tag==='button');
@@ -138,7 +138,7 @@ test('presets allow bindings and runtime fields but expose no native rule editor
  assert.equal(root.all().find(n=>n.textContent==='Save current profile').disabled,false);
 });
 
-test('preset DNS modals change only one draft address, Cancel is inert, and reset preserves runtime and node bindings',async()=>{
+test('preset DNS edits directly in Basic Settings and resets in draft without modals',async()=>{
  let modal,saved=[];
  const core={proxy_mode:'redirect',log_level:'error'},p={id:'preset_global',label:'Global proxy',template:'global',main_node:'node1',dns_server:'8.8.8.8',china_dns_server:'119.29.29.29',sniff:'0',native:null};
  const catalog={profiles:[p],core,active:p.id,revision:'v1',control:{proxy_self:'0'},running:{client:false},enabled:false};
@@ -147,13 +147,12 @@ test('preset DNS modals change only one draft address, Cancel is inert, and rese
   update:async request=>{saved.push(request);return {...catalog,profiles:[request.profile],revision:'v2'};},uiOverrides:{showModal(_title,nodes){modal=nodes;}}});
  const map=await renderClientForm(view,'sfo');await Promise.resolve();
  const buttons=(nodes,label)=>nodes.flatMap(n=>[n,...n.all()]).filter(n=>n.tag==='button'&&(n.textContent===label||n.children.some(c=>c.text===label)));
- const edits=buttons([map.rendered],'Edit');assert.equal(edits.length,2,'only the two DNS rows have editable policy controls');
- await edits[1].attributes.click({currentTarget:edits[1]});
- let dns=Recorder.instances.findLast(n=>n.values?.dns);dns.values.dns.address='1.0.0.1';buttons(modal,'Cancel')[0].attributes.click();assert.equal(saved.length,0);
- await edits[1].attributes.click({currentTarget:edits[1]});dns=Recorder.instances.findLast(n=>n.values?.dns);dns.values.dns.address='1.0.0.1';await buttons(modal,'Confirm')[0].attributes.click();assert.equal(saved.length,0);
+ const edits=buttons([map.rendered],'Edit');assert.equal(edits.length,0,'preset DNS servers tab stays read-only');
+ map.find('dns_server').formvalue=()=> '1.0.0.1';
  await buttons([map.rendered],'Save current profile')[0].attributes.click();
+ assert.equal(modal,undefined);
  assert.equal(saved[0].profile.dns_server,'1.0.0.1');assert.equal(saved[0].profile.china_dns_server,p.china_dns_server);assert.equal(saved[0].profile.native,null);assert.equal(saved[0].profile.sniff,'0');assert.equal('core' in saved[0].profile,false);
- buttons([map.rendered],'Reset DNS addresses')[0].attributes.click();buttons(modal,'Reset draft')[0].attributes.click();assert.equal(saved.length,1);
+ await buttons([map.rendered],'Reset DNS addresses')[0].attributes.click();assert.equal(modal,undefined);assert.equal(saved.length,1);
  await buttons([map.rendered],'Save current profile')[0].attributes.click();
  assert.equal(saved[1].profile.dns_server,'https://1.1.1.1/dns-query');assert.equal(saved[1].profile.china_dns_server,'223.5.5.5');assert.equal(saved[1].profile.sniff,'0');assert.equal(saved[1].profile.main_node,'node1');
 });
@@ -199,8 +198,9 @@ test('New starts with defaults and an empty starting point; Copy keeps the compl
 
 
 test('profiles open first beneath the status and workspace tabs; router traffic stays in Interface Control',async()=>{
- const {map}=await workspace(),blocks=map.rendered.children.filter(n=>['header','section'].includes(n.tag));
- assert.deepEqual(blocks.map(n=>n.attributes.class),['sfo-status-bar','sfo-profile-workspace','sfo-access-workspace','sfo-core-workspace']);
+ const {map}=await workspace(),blocks=map.rendered.children.filter(n=>n.attributes?.id==='status_bar'||n.tag==='section');
+ assert.equal(map.rendered.all().some(n=>n.tag==='header'||n.tag==='footer'),false,'avoid global theme <header>/<footer> tag styling collisions');
+ assert.deepEqual(blocks.map(n=>n.attributes.class),['cbi-section sfo-status-bar','cbi-section sfo-profile-workspace','cbi-section sfo-access-workspace','cbi-section sfo-core-workspace']);
  assert.deepEqual(blocks.slice(1).map(n=>n.hidden),[false,true,true]);
  assert.ok(blocks[0].children.some(n=>n.attributes.class==='sfo-runtime-profile'),'running profile shares the status flex row');
  const flag=map.access.find('proxy_self');assert.equal(flag.tabName,'interface');assert.equal(flag.deps,undefined);assert.equal(flag.rmempty,false);
@@ -230,16 +230,37 @@ test('independent core save preserves profile and access edits and sends only gl
  let prevented=false;events.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,true);
 });
 
-test('switch guard can cancel navigation and preserves unsaved profile drafts on confirmation',async()=>{
+test('switching profiles preserves unsaved drafts directly without confirm prompts',async()=>{
  const catalog=creationCatalog();catalog.profiles.push({...structuredClone(catalog.profiles[0]),id:'profile_other',label:'Other'});
- const uci=uciFixture([]),{sfo}=loadSfo({uci});let allow=false,guards=0;
- const view=loadClientView({uci,sfo,features:{},catalog,confirm:message=>{guards++;assert.match(message,/unsaved changes/);return allow;}});
+ const uci=uciFixture([]),{sfo}=loadSfo({uci});let guards=0;
+ const view=loadClientView({uci,sfo,features:{},catalog,confirm:()=>{guards++;return false;}});
  const map=await renderClientForm(view,'sfo'),root=map.rendered;
  map.find('sniff').formvalue=()=> '1';map.root.listeners.input[0]({target:{closest:()=>null}});
  const picker=root.all().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Profile to view or edit');
- picker.value='profile_other';await picker.attributes.change();assert.equal(picker.value,'profile_active');assert.equal(guards,1);
- allow=true;picker.value='profile_other';await picker.attributes.change();assert.equal(guards,2);
+ picker.value='profile_other';await picker.attributes.change();assert.equal(guards,0);assert.equal(picker.value,'profile_other');
  picker.value='profile_active';await picker.attributes.change();
  assert.equal(Recorder.instances.filter(n=>n.sfoRole==='profile').at(-1).values.profile.sniff,'1');
  assert.equal(root.all().find(n=>n.textContent==='Save current profile').disabled,false);
+});
+
+test('inline status bar switcher and Use this profile activate directly without modals',async()=>{
+ let catalog=creationCatalog();catalog.profiles.push({...structuredClone(catalog.profiles[0]),id:'profile_other',label:'Other'});
+ const uci=uciFixture([]),{sfo}=loadSfo({uci}),requests=[];
+ const view=loadClientView({uci,sfo,features:{},catalog,update:async request=>{
+  requests.push(request);catalog={...catalog,active:request.profile.id,revision:'v'+requests.length};return catalog;
+ },uiOverrides:{showModal(){throw new Error('Unexpected confirmation modal');}}});
+ const map=await renderClientForm(view,'sfo'),root=map.rendered;
+ const activePicker=root.all().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Switch profile');
+ const applyActive=root.all().find(n=>n.tag==='button'&&n.attributes.class?.includes('sfo-runtime-apply'));
+ assert.equal(activePicker.value,'profile_active');assert.equal(applyActive.hidden,true);
+ activePicker.value='profile_other';activePicker.attributes.change();
+ assert.equal(applyActive.hidden,false);assert.equal(applyActive.disabled,false);
+ await applyActive.attributes.click();
+ assert.equal(requests.length,1);assert.equal(requests[0].operation,'activate_profile');assert.equal(requests[0].profile.id,'profile_other');
+ assert.equal(activePicker.value,'profile_other');assert.equal(applyActive.hidden,true);
+ const picker=root.all().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Profile to view or edit');
+ picker.value='profile_active';await picker.attributes.change();
+ const useProfile=root.all().find(n=>n.tag==='button'&&n.textContent==='Use this profile');
+ await useProfile.attributes.click();
+ assert.equal(requests.length,2);assert.equal(requests[1].profile.id,'profile_active');assert.equal(activePicker.value,'profile_active');
 });

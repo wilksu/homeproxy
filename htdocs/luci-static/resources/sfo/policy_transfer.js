@@ -50,8 +50,8 @@ function openExport(policy, name, origin) {
  ui.showModal(_('Export native policy'), [E('div',{class:'sfo-native-editor'},[
   E('p',{},_('Contains route, dns and optional http_clients only. Nodes, interception and runtime settings are not included.')),
   E('p',{},_('On another device, bind outbound tags and provide any referenced local resource files.')),textarea]),
-  E('div',{class:'right sfo-policy-tools'},[E('button',{type:'button',class:'btn',click:()=>{ui.hideModal();origin?.focus();}},_('Close')),
-   E('a',{class:'btn cbi-button-action',download:(name.replace(/[^\p{L}\p{N}_.-]/gu,'_')||'policy')+'.json',href:'data:application/json;charset=utf-8,'+encodeURIComponent(source)},_('Download JSON'))])], 'sfo-policy-modal');
+  E('div',{class:'right sfo-policy-tools'},[E('button',{type:'button',class:'btn cbi-button',click:()=>{ui.hideModal();origin?.focus();}},_('Close')),
+   E('a',{class:'btn cbi-button cbi-button-action',download:(name.replace(/[^\p{L}\p{N}_.-]/gu,'_')||'policy')+'.json',href:'data:application/json;charset=utf-8,'+encodeURIComponent(source)},_('Download JSON'))])], 'sfo-policy-modal');
 }
 function openImport({labels, defaults, existingNames, isCurrent, onImport, origin}) {
  let closed=false, candidate=null, reading=false, epoch=0;
@@ -73,7 +73,7 @@ function openImport({labels, defaults, existingNames, isCurrent, onImport, origi
   catch(failure){if(!closed&&epoch===current)error.textContent=failure.message;}
   finally{if(!closed&&epoch===current){reading=false;review.disabled=false;}}
  }});
- const review=E('button',{type:'button',class:'btn',click:()=>{
+ const review=E('button',{type:'button',class:'btn cbi-button',click:()=>{
   if(closed||reading||!isCurrent())return;
   invalidate();
   try {
@@ -93,7 +93,7 @@ function openImport({labels, defaults, existingNames, isCurrent, onImport, origi
    confirm.disabled=false;
   } catch(failure){candidate=null;error.textContent=failure.message;}
  }},_('Check and bind outbounds'));
- const confirm=E('button',{type:'button',class:'btn cbi-button-action',disabled:'',click:async()=>{
+ const confirm=E('button',{type:'button',class:'btn cbi-button cbi-button-action',disabled:'',click:async()=>{
   if(closed||!isCurrent()||!candidate)return;
   confirm.disabled=true;
   try {
@@ -108,6 +108,6 @@ function openImport({labels, defaults, existingNames, isCurrent, onImport, origi
  ui.showModal(_('Import native policy'),[E('div',{class:'sfo-native-editor sfo-policy-import'},[
   E('p',{},_('Import a native fragment containing route, dns and optional http_clients. Complete sing-box configurations must be reduced to these sections first.')),
   E('label',{},[_('Profile name'),name]),file,source,review,E('label',{},[_('Proxy node or group'),main]),rows,summary,error]),
-  E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:cancel},_('Cancel')),confirm])], 'sfo-policy-modal');
+  E('div',{class:'right'},[E('button',{type:'button',class:'btn cbi-button',click:cancel},_('Cancel')),confirm])], 'sfo-policy-modal');
 }
 return baseclass.extend({newID,references,parse,bind,resources,openExport,openImport});

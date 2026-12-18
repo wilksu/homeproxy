@@ -128,14 +128,14 @@ return baseclass.extend({
 		const logs = m.section(form.NamedSection, instance === 'server' ? 'server' : 'config', 'sfo');
 		o = logs.option(form.ListValue, 'log_level', instance === 'server' ? _('Server log level') : _('Client log level'),
 			_('Info records core startup and connection activity. Warn records warnings and errors.'));
-		for (const level of ['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'panic'])
+		for (const level of ['trace', 'debug', 'info', 'warn', 'error', 'fatal'])
 			o.value(level, level);
 		o.default = 'warn';
 		o.rmempty = false;
 		const content = await m.render();
 		ui.showModal(_('Observability settings'), [content, E('div', { class: 'right' }, [
-			E('button', { class: 'btn', click: () => { if (created) uci.remove('sfo', 'observability'); ui.hideModal(); } }, _('Cancel')), ' ',
-			E('button', { class: 'btn cbi-button-positive', click: ui.createHandlerFn(this, async () => {
+			E('button', { class: 'btn cbi-button', click: () => { if (created) uci.remove('sfo', 'observability'); ui.hideModal(); } }, _('Cancel')), ' ',
+			E('button', { class: 'btn cbi-button cbi-button-positive', click: ui.createHandlerFn(this, async () => {
 				await m.save();
 				uci.set('sfo', 'observability', 'enabled', '1');
 				await uci.save(); ui.hideModal(); await ui.changes.apply(true);

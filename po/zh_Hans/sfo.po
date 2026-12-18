@@ -5769,3 +5769,31 @@ msgstr "留空使用默认超时 300 秒。"
 #: htdocs/luci-static/resources/view/sfo/client.js
 msgid "Leave empty or enter 0 for unlimited sessions."
 msgstr "留空或填 0 表示不限制会话数。"
+
+#: htdocs/luci-static/resources/sfo/policy_editor.js
+msgid "Download outbound"
+msgstr "下载出站"
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Default DNS addresses restored in draft. Save current profile to apply."
+msgstr "已在草稿中恢复默认 DNS 地址，请保存当前方案以生效。"
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Node domain strategy"
+msgstr "节点域名解析策略"
+
+#: htdocs/luci-static/resources/sfo/policy_editor.js
+msgid "Domain resolver strategy"
+msgstr "域名解析器策略"
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Enter a non-negative integer."
+msgstr "请输入非负整数。"
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Use a duration with unit, such as 5s or 500ms."
+msgstr "请填写带单位的时长，例如 5s 或 500ms。"
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Enter a valid IP address or CIDR prefix."
+msgstr "请输入有效的 IP 地址或 CIDR 前缀。"

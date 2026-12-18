@@ -55,9 +55,9 @@ function renderStatus(isRunning, version) {
 	let spanTemp = '<em><span style="color:%s"><strong>%s (sing-box v%s) %s</strong></span></em>';
 	let renderHTML;
 	if (isRunning)
-		renderHTML = spanTemp.format('green', _('SFO Server'), version, _('RUNNING'));
+		renderHTML = spanTemp.format('var(--success-color-high, var(--success, #2e9e5b))', _('SFO Server'), version, _('RUNNING'));
 	else
-		renderHTML = spanTemp.format('red', _('SFO Server'), version, _('NOT RUNNING'));
+		renderHTML = spanTemp.format('var(--error-color-high, var(--danger, #e05252))', _('SFO Server'), version, _('NOT RUNNING'));
 
 	return renderHTML;
 }

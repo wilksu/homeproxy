@@ -92,3 +92,51 @@ test('JSONMap modals render empty rule-set choices, cancel without edits and con
  fields.find(f=>f.title==='Outbound').formvalue=()=> 'direct-out';fields.find(f=>f.title==='Domain').formvalue=()=> ['modal.test'];
  await button('Confirm').attributes.click();assert.equal(hidden,2);assert.equal(m.dirty(),true);assert.deepEqual(m.read().route.rules,[{action:'route',outbound:'direct-out',domain:['modal.test']}]);
 });
+test('ruleset download outbound manages simple 1.14 http_clients and preserves custom clients', async () => {
+ const empty = { route: { final: 'direct-out', rules: [], rule_set: [] }, dns: { final: 'd', servers: [{ type: 'local', tag: 'd' }], rules: [] } };
+ const m = model(empty);
+ m.add('ruleset', { type: 'remote', tag: 'set-1', format: 'binary', url: 'https://example.test/1.srs' }, { downloadOutbound: 'main-out' });
+ m.add('ruleset', { type: 'remote', tag: 'set-2', format: 'binary', url: 'https://example.test/2.srs' }, { downloadOutbound: 'main-out' });
+ let p = m.read();
+ assert.deepEqual(p.http_clients, [{ tag: 'http-main-out', detour: 'main-out' }]);
+ assert.equal(p.route.rule_set[0].http_client, 'http-main-out');
+ assert.equal(p.route.rule_set[1].http_client, 'http-main-out');
+ assert.equal('download_detour' in p.route.rule_set[0], false);
+
+ // Moving set-1 keeps http-main-out while set-2 still uses it; switching both prunes unused simple clients.
+ m.edit('ruleset', 0, [], { downloadOutbound: 'direct-out' });
+ p = m.read();
+ assert.equal(p.http_clients.length, 2);
+ m.edit('ruleset', 1, [{ path: ['type'], value: 'local' }, { path: ['url'], remove: true }, { path: ['path'], value: '/etc/sfo/a.srs' }]);
+ p = m.read();
+ assert.equal(p.route.rule_set[1].http_client, undefined);
+ assert.deepEqual(p.http_clients, [{ tag: 'http-direct-out', detour: 'direct-out' }]);
+ m.remove('ruleset', 0);
+ assert.equal(m.read().http_clients, undefined);
+
+ // Custom http_clients (extra fields) are never pruned and are preserved when left unchanged.
+ const adv = model();
+ assert.equal(draft.downloadOutbound(adv.read(), adv.read().route.rule_set[0]), 'client:download');
+ adv.edit('ruleset', 0, [{ path: ['url'], value: 'https://example.test/new.srs' }]);
+ assert.deepEqual(adv.read().http_clients, baseline().http_clients);
+ adv.edit('ruleset', 0, [], { downloadOutbound: 'direct-out' });
+ assert.equal(adv.read().http_clients.length, 2);
+ assert.equal(adv.read().http_clients[0].tag, 'download');
+});
+test('resolver strategy patches preserve 1.14 scalar and object forms across DNS server and settings', () => {
+ assert.deepEqual(draft.buildResolverPatch(['domain_resolver'], 'a', 'a', ''), []);
+ assert.deepEqual(draft.buildResolverPatch(['domain_resolver'], 'a', 'a', 'ipv4_only'), [{ path: ['domain_resolver'], value: { server: 'a', strategy: 'ipv4_only' } }]);
+ assert.deepEqual(draft.buildResolverPatch(['domain_resolver'], { server: 'a', strategy: 'ipv4_only' }, 'a', ''), [{ path: ['domain_resolver'], value: 'a' }]);
+ assert.deepEqual(draft.buildResolverPatch(['domain_resolver'], { server: 'a', strategy: 'ipv4_only', rewrite_ttl: 60 }, 'a', ''), [{ path: ['domain_resolver'], value: { server: 'a', rewrite_ttl: 60 } }]);
+ assert.deepEqual(draft.buildResolverPatch(['domain_resolver'], { server: 'a', strategy: 'ipv4_only' }, '', 'ipv4_only'), [{ path: ['domain_resolver'], remove: true }]);
+
+ const native = baseline();
+ const serverFields = editor.descriptors('dns_server', native.dns.servers[1], native, {});
+ assert.ok(serverFields.some(f => f.virtual === 'resolverServer'));
+ assert.ok(serverFields.some(f => f.virtual === 'resolverStrategy'));
+ const ruleFields = editor.descriptors('dns_rule', native.dns.rules[0], native, {});
+ assert.ok(ruleFields.some(f => f.path?.join('.') === 'strategy'));
+ const settingsFields = editor.descriptors('dns_settings', native, native, {});
+ assert.equal(settingsFields.some(f => f.path?.join('.') === 'dns.independent_cache'), false, 'deprecated 1.14 field removed from editor');
+ assert.ok(settingsFields.some(f => f.path?.join('.') === 'dns.optimistic'));
+});

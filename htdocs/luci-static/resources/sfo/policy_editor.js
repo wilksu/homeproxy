@@ -21,7 +21,7 @@ function descriptors(kind, original, policy, labels) {
   add('route.default_domain_resolver' + (resolver && typeof resolver === 'object' ? '.server' : ''), _('Node domain resolver'), 'choice', { choices: dns });
   add('dns.strategy', _('DNS strategy'), 'choice', { choices: choices(['prefer_ipv4','prefer_ipv6','ipv4_only','ipv6_only']) });
   bool('dns.reverse_mapping', _('DNS reverse mapping')); bool('dns.disable_cache', _('Disable DNS cache'));
-  bool('dns.disable_expire', _('Disable cache expiry')); bool('dns.independent_cache', _('Independent DNS cache'));
+  bool('dns.disable_expire', _('Disable cache expiry')); bool('dns.optimistic', _('Optimistic DNS cache'));
   add('dns.cache_capacity', _('DNS cache capacity'), 'number', { datatype: 'uinteger' });
   add('dns.timeout', _('DNS timeout')); add('dns.client_subnet', _('EDNS Client subnet'), 'string', { datatype: 'or(cidr,ipaddr)' });
  } else if (kind === 'route_settings') {
@@ -31,6 +31,7 @@ function descriptors(kind, original, policy, labels) {
   add('action', _('Action'), 'choice', { choices: [['route',_('Route')],['reject',_('Reject')]], defaultValue: 'route', required: true });
   add(isDNS ? 'server' : 'outbound', isDNS ? _('DNS server') : _('Outbound'), 'choice', { choices: isDNS ? dns : outbounds,
    description: _('Required for routing actions. Leave empty for reject actions.') });
+  if (isDNS) add('strategy', _('DNS strategy'), 'choice', { choices: choices(['prefer_ipv4','prefer_ipv6','ipv4_only','ipv6_only']) });
   bool('invert', _('Invert match'));
   if (original.type === 'logical') {
    add('mode', _('Mode'), 'choice', { choices: [['and',_('All of')],['or',_('Any of')]], required: true });
@@ -50,16 +51,21 @@ function descriptors(kind, original, policy, labels) {
   add('type', _('Type'), 'choice', { choices: [['udp','UDP'],['tcp','TCP'],['tls','TLS'],['https','HTTPS'],['local',_('Local')],['fakeip','FakeIP']], required: true });
   add('server', _('Server address')); add('server_port', _('Port'), 'number', { datatype: 'port' });
   add('path', _('Path')); add('detour', _('Outbound'), 'choice', { choices: outbounds });
-  const resolver = original.domain_resolver;
-  add('domain_resolver' + (resolver && typeof resolver === 'object' ? '.server' : ''), _('Domain resolver'), 'choice', { choices: dns });
+  fields.push({ path: null, virtual: 'resolverServer', title: _('Domain resolver'), type: 'choice', choices: dns });
+  fields.push({ path: null, virtual: 'resolverStrategy', title: _('Domain resolver strategy'), type: 'choice', choices: choices(['prefer_ipv4','prefer_ipv6','ipv4_only','ipv6_only']) });
   bool('tls.enabled', _('Enable TLS')); add('tls.server_name', _('TLS server name')); bool('tls.insecure', _('Allow insecure'));
   add('inet4_range', _('IPv4 range'), 'string', { datatype: 'cidr4' }); add('inet6_range', _('IPv6 range'), 'string', { datatype: 'cidr6' });
  } else if (kind === 'ruleset') {
   add('tag', _('Tag'), 'string', { required: true });
   add('type', _('Type'), 'choice', { choices: [['remote',_('Remote')],['local',_('Local')]], required: true });
   add('format', _('Format'), 'choice', { choices: [['binary',_('Binary file')],['source',_('Source file')]] });
-  add('url', _('Source URL')); add('path', _('Path')); add('update_interval', _('Update interval'));
-  add('http_client', _('HTTP client'), 'choice', { choices: choices((policy.http_clients || []).map(client => client.tag)) });
+  add('url', _('Source URL'), 'string', { depends: ['f1', 'remote'] });
+  add('path', _('Path'), 'string', { depends: ['f1', 'local'] });
+  add('update_interval', _('Update interval'), 'string', { depends: ['f1', 'remote'] });
+  const advancedClients = (policy.http_clients || [])
+   .filter(client => !policyDraft.isSimpleHttpClient(client))
+   .map(client => ['client:' + client.tag, _('HTTP client') + ': ' + client.tag + (client.detour ? ' (' + policyTables.outboundName(client.detour, labels) + ')' : '')]);
+  fields.push({ path: null, virtual: 'downloadOutbound', title: _('Download outbound'), type: 'choice', depends: ['f1', 'remote'], choices: [...outbounds, ...advancedClients] });
  }
  return fields;
 }
@@ -78,10 +84,17 @@ function decode(field, value, native) {
  return { value: field.type === 'boolean' ? value === '1' : field.type === 'number' ? Number(value) : String(value) };
 }
 function changes(fields, values, initial, original) {
- return fields.flatMap((field, index) => {
+ const ops = fields.flatMap((field, index) => {
+  if (!field.path) return [];
   if (JSON.stringify(values[index]) === JSON.stringify(initial[index])) return [];
   return [{ path: field.path, ...decode(field, values[index], policyDraft.get(original, field.path)) }];
  });
+ const rsIndex = fields.findIndex(field => field.virtual === 'resolverServer');
+ const stIndex = fields.findIndex(field => field.virtual === 'resolverStrategy');
+ if (rsIndex >= 0 && (values[rsIndex] !== initial[rsIndex] || (stIndex >= 0 && values[stIndex] !== initial[stIndex]))) {
+  ops.push(...policyDraft.buildResolverPatch(['domain_resolver'], original.domain_resolver, values[rsIndex] || '', stIndex >= 0 ? (values[stIndex] || '') : ''));
+ }
+ return ops;
 }
 function defaultRow(kind) {
  return kind === 'dns_server' ? { type: 'udp' } : kind === 'ruleset' ? { type: 'remote', format: 'binary' } : { action: 'route' };
@@ -93,7 +106,16 @@ function open(context) {
  const policy = model.read(), revision = model.revision();
  const original = settings ? policy : index == null ? defaultRow(kind) : model.row(kind, index);
  const fields = descriptors(kind, original, policy, labels), data = {};
- fields.forEach((field, i) => { data['f' + i] = encode(field, policyDraft.get(original, field.path)); });
+ fields.forEach((field, i) => {
+  const rawValue = field.virtual === 'downloadOutbound'
+   ? policyDraft.downloadOutbound(policy, original)
+   : field.virtual === 'resolverServer'
+   ? policyDraft.readResolver(original.domain_resolver).server
+   : field.virtual === 'resolverStrategy'
+   ? policyDraft.readResolver(original.domain_resolver).strategy
+   : policyDraft.get(original, field.path);
+  data['f' + i] = encode(field, rawValue);
+ });
  // JSONMap may add section metadata: it receives a flat adapter, never native objects.
  const map = new form.JSONMap({ edit: data });
  const section = map.section(form.NamedSection, 'edit', 'edit'); section.addremove = false;
@@ -101,6 +123,7 @@ function open(context) {
   const widget = field.type === 'list' || field.type === 'number-list' ? form.DynamicList : field.type === 'multi' ? (field.choices?.length ? form.MultiValue : form.DynamicList) : field.type === 'choice' || field.type === 'boolean' ? sfo.CBILazyListValue : form.Value;
   const option = section.option(widget, 'f' + i, field.title, field.description);
   option.rmempty = !field.required; option.retain = true;
+  if (field.depends && typeof option.depends === 'function') option.depends(...field.depends);
   if (field.datatype) option.datatype = field.datatype;
   if (field.type === 'boolean') { option.value('', _('Core default')); option.value('1', _('Yes')); option.value('0', _('No')); }
   else if (field.choices) {
@@ -120,15 +143,19 @@ function open(context) {
   const initial = fields.map(field => policyDraft.clone(field.option.formvalue('edit')));
   const error = E('p', { class: 'sfo-editor-error', role: 'alert' });
   const close = () => { ui.hideModal(); origin?.focus(); };
-  const confirm = E('button', { type: 'button', class: 'btn cbi-button-action', click: async () => {
+  const confirm = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', click: async () => {
    error.textContent = ''; confirm.disabled = true;
    try {
     if (!isCustom() || revision !== model.revision()) throw new Error(_('The policy changed. Reopen this editor.'));
     map.checkDepends(); await map.parse();
-    const operations = changes(fields, fields.map(field => field.option.formvalue('edit')), initial, original);
+    const values = fields.map(field => field.option.formvalue('edit'));
+    const operations = changes(fields, values, initial, original);
+    const dlIndex = kind === 'ruleset' ? fields.findIndex(field => field.virtual === 'downloadOutbound') : -1;
+    const dlChanged = dlIndex >= 0 && (index == null || values[dlIndex] !== initial[dlIndex]);
+    const extra = dlChanged ? { downloadOutbound: values[dlIndex] || '' } : undefined;
     if (settings) model.settings(operations);
-    else if (index == null) model.add(kind, policyDraft.patch(original, operations));
-    else model.edit(kind, index, operations);
+    else if (index == null) model.add(kind, policyDraft.patch(original, operations), extra);
+    else model.edit(kind, index, operations, extra);
     onCommit(); close();
    } catch (failure) { error.textContent = failure.message; }
    finally { confirm.disabled = false; }
@@ -136,7 +163,7 @@ function open(context) {
   ui.showModal((index == null && !settings ? _('Add') + ' · ' : _('Edit') + ' · ') + titles[kind], [
    E('div', { class: 'sfo-policy-editor' }, [E('p', {}, _('Confirm updates this draft only. Use Save current profile to persist changes.')),
     ...(original.type === 'logical' || (original.type && !['default','udp','tcp','tls','https','local','fakeip','remote'].includes(original.type)) ? [E('p', {}, _('Advanced conditions and fields are preserved.'))] : []),
-    node, error, ...(!settings ? [E('button', { type: 'button', class: 'btn', click: async () => {
+    node, error, ...(!settings ? [E('button', { type: 'button', class: 'btn cbi-button', click: async () => {
      try {
       if (!isCustom() || revision !== model.revision()) throw new Error(_('The policy changed. Reopen this editor.'));
       const operations = changes(fields, fields.map(field => field.option.formvalue('edit')), initial, original);
@@ -147,7 +174,7 @@ function open(context) {
      } catch (failure) { error.textContent = failure.message; }
     } }, _('Edit native content'))] : []),
     E('details', {}, [E('summary', {}, _('Original native fields')), policyTables.details(original, labels)])]),
-   E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: close }, _('Cancel')), confirm])
+   E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn cbi-button', click: close }, _('Cancel')), confirm])
   ], 'sfo-policy-modal');
  });
 }
@@ -174,7 +201,7 @@ function openJSON(context) {
    status.dataset.state = 'invalid'; confirm.disabled = true;
   }
  };
- const confirm = E('button', { type: 'button', class: 'btn cbi-button-action', click: () => {
+ const confirm = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', click: () => {
   try {
    if (closed || !isCurrent()) throw new Error(_('The policy changed. Reopen this editor.'));
    commit(parse()); close();
@@ -185,7 +212,7 @@ function openJSON(context) {
   status.dataset.state = 'checking'; status.textContent = _('Checking JSON…');
   timer = setTimeout(inspect, 250);
  });
- const format = E('button', { type: 'button', class: 'btn', click: () => {
+ const format = E('button', { type: 'button', class: 'btn cbi-button', click: () => {
   try { textarea.value = JSON.stringify(JSON.parse(textarea.value), null, 2); inspect(); }
   catch (error) { status.dataset.state = 'invalid'; status.textContent = error.message; confirm.disabled = true; }
  } }, _('Format JSON'));
@@ -193,7 +220,7 @@ function openJSON(context) {
   E('p', {}, readonly ? _('This policy is read only.') : _('Confirm updates this draft only. Use Save current profile to persist changes.')),
   E('label', { for: 'sfo-native-content', class: 'sfo-native-label' }, _('Native JSON')), textarea,
   ...(readonly ? [] : [status, E('div', { class: 'sfo-policy-tools' }, format)])
- ]), E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: close }, readonly ? _('Close') : _('Cancel')), ...(readonly ? [] : [confirm])])], 'sfo-policy-modal');
+ ]), E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn cbi-button', click: close }, readonly ? _('Close') : _('Cancel')), ...(readonly ? [] : [confirm])])], 'sfo-policy-modal');
  inspect();
 }
 return baseclass.extend({ descriptors, encode, decode, changes, defaultRow, open, openJSON });

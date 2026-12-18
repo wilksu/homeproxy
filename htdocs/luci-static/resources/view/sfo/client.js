@@ -84,8 +84,8 @@ return view.extend({
    while(queue.length){const id=queue.pop();if(used.has(id))continue;used.add(id);const node=uci.get('sfo',id);if(node){queue.push(...(node.group_nodes||[]));if(node.node_detour)queue.push(node.node_detour);}}
    return [...used].map(id=>uci.get('sfo',id)).filter(node=>node?.node_domain_resolver).map(node=>({name:node.label||node['.name'],resolver:node.node_domain_resolver}));
   }}));
-  let selected=data[3].active,busy=false,statusSnapshot=data[3],profileEditor,accessEditor,coreEditor,renderEpoch=0;
-  const root=E('div',{id:'sfo-client'}),coreHost=E('div'),accessHost=E('div'),profileHost=E('div'),profileMessage=E('p',{class:'sfo-workspace-message',role:'status','aria-live':'polite'}),accessMessage=E('p',{class:'sfo-workspace-message',role:'status','aria-live':'polite'});
+  let selected=data[3].active,switchTarget=data[3].active,busy=false,statusSnapshot=data[3],profileEditor,accessEditor,coreEditor,renderEpoch=0;
+  const root=E('div',{id:'sfo-client',class:'cbi-map'}),coreHost=E('div'),accessHost=E('div'),profileHost=E('div'),profileMessage=E('p',{class:'sfo-workspace-message',role:'status','aria-live':'polite'}),accessMessage=E('p',{class:'sfo-workspace-message',role:'status','aria-live':'polite'});
   const profileWarning=E('p',{class:'sfo-missing-node',role:'alert'});
   const coreMessage=E('p',{class:'sfo-workspace-message',role:'status','aria-live':'polite'});
   const coreDirty=E('span',{class:'sfo-dirty',role:'status'}),accessDirty=E('span',{class:'sfo-dirty',role:'status'}),profileDirty=E('span',{class:'sfo-dirty',role:'status'});
@@ -95,11 +95,11 @@ return view.extend({
    for(const entry of workspaceTabs){const active=entry.id===id;entry.panel.hidden=!active;entry.tab.setAttribute('aria-selected',String(active));entry.tab.setAttribute('tabindex',active?'0':'-1');entry.item.classList.toggle('cbi-tab',active);entry.item.classList.toggle('cbi-tab-disabled',!active);if(active&&focus)entry.tab.focus();}
    sync();
   }
-  const runtimeState=E('strong',{id:'service_status',role:'status','aria-live':'polite'}),runtimeName=E('strong',{class:'sfo-running-profile'});
+  const runtimeState=E('strong',{id:'service_status',role:'status','aria-live':'polite'});
   let powerPending = null;
   const powerMessage = E('span', { class: 'sfo-power-message', role: 'status', 'aria-live': 'polite' });
   const enabled = E('button', {
-   type: 'button', class: 'btn sfo-power-toggle', role: 'switch',
+   type: 'button', class: 'btn cbi-button sfo-power-toggle', role: 'switch',
    'aria-label': _('Client power'), 'aria-checked': 'false',
    click: async () => {
     if (busy || readonly) return;
@@ -112,18 +112,31 @@ return view.extend({
     finally { powerPending = null; status(); }
    }
   });
-  const switchButton=E('button',{type:'button',class:'btn',click:()=>{
-   if(readonly||busy)return;profileEditor.capture();
-   const options=E('select',{class:'cbi-input-select','aria-label':_('Switch profile')},store.profiles().map(p=>E('option',{value:p.id},policyName(p)+(p.id===statusSnapshot.active?' · '+_('Current'):''))));
-   options.value=statusSnapshot.active;
-   ui.showModal(_('Switch profile'),[E('label',{},[_('Profile'),options]),E('p',{},statusSnapshot.running?.client?_('The selected profile and its unsaved changes will be saved and activated. The core restarts only when required.'):_('Save and select the profile for the next start. The client remains stopped.')),E('div',{class:'right'},[
-    E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{const id=options.value;if(busy||readonly)return;ui.hideModal();try{if(await showProfile(id)!==false)await saveProfile(true);}catch(error){profileMessage.textContent=error.message;}}},_('Confirm'))])],'sfo-policy-modal');
-  }},_('Switch profile'));
-  const coreButton=E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{try{await coreEditor.parse();await run({operation:'save_core',core:store.core()},null,false,true);coreMessage.textContent=_('Core environment saved.');}catch(error){coreMessage.textContent=error.message;}}},_('Save core environment'));
-  const accessButton=E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{try{await accessEditor.parse();await run({operation:'save_access',control:store.access()},null,true);accessMessage.textContent=_('Access control applied. The core was not restarted.');}catch(error){accessMessage.textContent=error.message;}}},_('Save access control'));
+  const activePicker=E('select',{class:'cbi-input-select sfo-runtime-select','aria-label':_('Switch profile'),change:()=>{switchTarget=activePicker.value;syncActiveSwitcher();}});
+  const applyActive=E('button',{type:'button',class:'btn cbi-button cbi-button-action sfo-runtime-apply',click:async()=>{
+   const id=activePicker.value;
+   if(busy||readonly||!id||id===statusSnapshot.active)return;
+   powerMessage.textContent='';
+   try{await showProfile(id);await saveProfile(true);}catch(error){powerMessage.textContent=error.message;profileMessage.textContent=error.message;}
+  }},_('Apply'));
+  function syncActiveSwitcher() {
+   if(!store.profiles().some(p=>p.id===switchTarget))switchTarget=statusSnapshot.active;
+   activePicker.replaceChildren(...store.profiles().map(p=>E('option',{value:p.id,selected:p.id===switchTarget?'':null},policyName(p)+(p.id===statusSnapshot.active?' · '+_('Current'):''))));
+   activePicker.value=switchTarget;
+   activePicker.disabled=readonly||busy;
+   const pending=switchTarget!==statusSnapshot.active;
+   applyActive.hidden=readonly||!pending;
+   applyActive.disabled=readonly||busy||!pending;
+  }
+  const coreButton=E('button',{type:'button',class:'btn cbi-button cbi-button-action',click:async()=>{try{await coreEditor.parse();await run({operation:'save_core',core:store.core()},null,false,true);coreMessage.textContent=_('Core environment saved.');}catch(error){coreMessage.textContent=error.message;}}},_('Save core environment'));
+  const accessButton=E('button',{type:'button',class:'btn cbi-button cbi-button-action',click:async()=>{try{await accessEditor.parse();await run({operation:'save_access',control:store.access()},null,true);accessMessage.textContent=_('Access control applied. The core was not restarted.');}catch(error){accessMessage.textContent=error.message;}}},_('Save access control'));
   const picker=E('select',{class:'cbi-input-select','aria-label':_('Profile to view or edit'),change:()=>showProfile(picker.value)});
-  const save=E('button',{type:'button',class:'btn cbi-button-action',click:()=>saveProfile(false)}),activate=E('button',{type:'button',class:'btn',click:()=>confirmActivate()});
-  const create=E('button',{type:'button',class:'btn',click:()=>createProfile(false)},_('New profile')),copy=E('button',{type:'button',class:'btn',click:()=>createProfile(true)},_('Duplicate')),remove=E('button',{type:'button',class:'btn cbi-button-negative',click:()=>deleteProfile()},_('Delete'));
+  const save=E('button',{type:'button',class:'btn cbi-button cbi-button-action',click:()=>saveProfile(false)}),activate=E('button',{type:'button',class:'btn cbi-button',click:()=>saveProfile(true)});
+  const create=E('button',{type:'button',class:'btn cbi-button',click:()=>createProfile(false)},_('New profile')),copy=E('button',{type:'button',class:'btn cbi-button',click:()=>createProfile(true)},_('Duplicate')),remove=E('button',{type:'button',class:'btn cbi-button cbi-button-negative',click:()=>deleteProfile()},_('Delete'));
+  const importBtn=E('button',{type:'button',class:'btn cbi-button',click:event=>importProfile(event.currentTarget)},_('Import policy'));
+  const exportBtn=E('button',{type:'button',class:'btn cbi-button',click:event=>profileEditor?.exportPolicy(event.currentTarget)},_('Export policy'));
+  const jsonBtn=E('button',{type:'button',class:'btn cbi-button',click:event=>profileEditor?.openJSON(event.currentTarget)},_('View / edit native JSON'));
+  const resetDnsBtn=E('button',{type:'button',class:'btn cbi-button',click:()=>profileEditor?.resetDNS()},_('Reset DNS addresses'));
   const policyName=p=>p.template!=='custom'?profileNames[p.template]:p.id==='profile_custom'&&p.label==='Custom policy'?_('Custom policy'):p.label;
   const field=(section,tab,widget,key,title,description)=>{const option=tab?section.taboption(tab,widget,key,title,description):section.option(widget,key,title,description);option.retain=true;if(widget===form.DummyValue)option.parse=()=>Promise.resolve();return option;};
   function acceptNodeLabels(value) {
@@ -138,8 +151,7 @@ return view.extend({
    runtimeState.textContent=running?_('Running'):_('Stopped');runtimeState.dataset.state=running?'running':'stopped';
    enabled.textContent=powerPending!==null?(powerPending?_('Starting…'):_('Stopping…')):(running?_('Stop client'):_('Start client'));
    enabled.setAttribute('aria-checked',String(running));enabled.setAttribute('aria-busy',String(powerPending!==null));enabled.dataset.state=running?'running':'stopped';enabled.disabled=readonly||busy||powerPending!==null;
-   if(running){const actual=statusSnapshot.runtime;const known=store.snapshot().profiles.find(p=>p.id===actual?.id);runtimeName.textContent=actual?(known?.template!=='custom'&&known?policyName(known):actual.label):_('Running profile unavailable');}
-   else runtimeName.textContent=policyName(store.snapshot().profiles.find(p=>p.id===statusSnapshot.active)||store.snapshot().profiles[0]);
+   syncActiveSwitcher();
   }
   function sync() {
    if(!store.profiles().some(p=>p.id===selected))selected=statusSnapshot.active||store.profiles()[0].id;
@@ -150,17 +162,22 @@ return view.extend({
    profileEditor?.map.root?.querySelector('[data-name="main_node"]')?.classList.toggle('sfo-missing-node',!!(p.main_node&&p.main_node!=='nil'&&!Object.hasOwn(labels,p.main_node)));
    save.textContent=_('Save current profile');save.disabled=busy||readonly||!dirty;save.hidden=false;
    activate.textContent=statusSnapshot.running?.client?_('Use this profile'):_('Select for next start');activate.disabled=busy||readonly||active||(p.template!=='custom'&&(!p.main_node||p.main_node==='nil'));remove.hidden=p.template!=='custom';
+   importBtn.hidden=readonly;importBtn.disabled=busy||readonly;exportBtn.disabled=busy;
+   jsonBtn.textContent=p.template==='custom'&&!readonly?_('View / edit native JSON'):_('View native policy');jsonBtn.disabled=busy;
+   resetDnsBtn.hidden=p.template==='custom'||readonly;resetDnsBtn.disabled=busy||readonly;
    copy.disabled=create.disabled=busy||readonly;remove.disabled=busy||readonly||active||p.template!=='custom';accessButton.disabled=busy||readonly||!store.accessDirty();picker.disabled=busy;
    coreButton.disabled=busy||readonly||!store.coreDirty();
    for(const [indicator,changed] of [[coreDirty,store.coreDirty()],[accessDirty,store.accessDirty()],[profileDirty,dirty]]){indicator.textContent=changed?_('Unsaved changes'):_('Saved');indicator.dataset.dirty=String(changed);}
    for(const entry of workspaceTabs)entry.badge.hidden=!(entry.id==='core'?store.coreDirty():entry.id==='access'?store.accessDirty():store.profiles().some(p=>store.dirty(p.id)));
    picker.replaceChildren(...[false,true].map(custom=>E('optgroup',{label:custom?_('My profiles'):_('Built-in profiles')},store.profiles().filter(p=>(p.template==='custom')===custom).map(p=>E('option',{value:p.id,selected:p.id===selected?'':null},policyName(p)+(p.id===statusSnapshot.active?' · '+_('Current'):'')+(store.dirty(p.id)?' · '+_('Unsaved changes'):''))))));
-   switchButton.disabled=readonly||busy;root.classList.toggle('sfo-saving',busy);root.inert=busy;status();
+   picker.value=selected;
+   root.classList.toggle('sfo-saving',busy);root.inert=busy;status();
   }
   async function run(request,id,accessSaved=false,coreSaved=false) {
    if(busy||readonly)return;
+   const previousActive=statusSnapshot.active;
    busy=true;sync();
-   try{const result=await updateClient({...request,revisions:store.revisionsFor(request)});if(result.error)throw new Error(result.error);store.accept(result,id,accessSaved,coreSaved);statusSnapshot=result;if(acceptNodeLabels(result.node_labels))profileEditor?.refresh();return result;}
+   try{const result=await updateClient({...request,revisions:store.revisionsFor(request)});if(result.error)throw new Error(result.error);store.accept(result,id,accessSaved,coreSaved);statusSnapshot=result;if(statusSnapshot.active!==previousActive||switchTarget===previousActive)switchTarget=statusSnapshot.active;if(acceptNodeLabels(result.node_labels))profileEditor?.refresh();return result;}
    finally{busy=false;root.inert=false;sync();}
   }
   async function saveProfile(activateAfter) {
@@ -170,13 +187,8 @@ return view.extend({
     await run({operation:activateAfter?'activate_profile':'save_profile',profile:record},record.id);
     profileEditor.refresh();
     profileMessage.textContent=activateAfter?_('Profile selected.'):wasRunning&&wasActive&&changed?_('Profile saved and activated.'):_('Profile saved. The running service was not restarted.');
-   }catch(error){profileMessage.textContent=error.message;}
-  }
-  function confirmActivate() {
-   if(readonly||busy)return;
-   profileEditor.capture();const id=selected,p=store.entry(id).record;
-   ui.showModal(_('Use this profile'),[E('p',{},statusSnapshot.running?.client?_('Save this profile and activate its policy and protocol sniffing?'):_('Save and select this profile for the next start? The core will remain stopped.')),
-    E('p',{},_('Unsaved core environment and access control changes are kept in their own tabs.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:()=>{if(selected!==id)return;ui.hideModal();saveProfile(true);}},_('Confirm'))])]);
+    powerMessage.textContent='';
+   }catch(error){profileMessage.textContent=error.message;if(activateAfter)powerMessage.textContent=error.message;}
   }
 
   async function createProfile(duplicate) {
@@ -245,7 +257,7 @@ return view.extend({
     ...(duplicate ? [summary] : []), node, hint, error
    ]);
    const cancel = () => { closed = true; ui.hideModal(); };
-   const submit = E('button', { type: 'button', class: 'btn cbi-button-action', click: async () => {
+   const submit = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', click: async () => {
     if (creating || closed || selected !== origin) return;
     creating = true; submit.disabled = true; error.textContent = '';
     try {
@@ -273,7 +285,7 @@ return view.extend({
     finally { creating = false; submit.disabled = false; }
    } }, duplicate ? _('Create copy') : _('Create and edit'));
    if (selected !== origin || busy) return;
-   ui.showModal(duplicate ? _('Duplicate profile') : _('New profile'), [content, E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn', click: cancel }, _('Cancel')), submit])], 'sfo-policy-modal');
+   ui.showModal(duplicate ? _('Duplicate profile') : _('New profile'), [content, E('div', { class: 'right' }, [E('button', { type: 'button', class: 'btn cbi-button', click: cancel }, _('Cancel')), submit])], 'sfo-policy-modal');
   }
   function importProfile(origin) {
    if(readonly||busy)return;profileEditor.capture();const id=selected;
@@ -282,11 +294,10 @@ return view.extend({
   }
   function deleteProfile() {
    if(readonly||busy)return;const id=selected,p=store.entry(id).record;if(p.template!=='custom'||id===statusSnapshot.active)return;
-   ui.showModal(_('Delete profile?'),[E('p',{},p.label),E('p',{},_('The current profile and access control will remain unchanged.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-negative',click:async()=>{ui.hideModal();try{if(store.snapshot().profiles.some(p=>p.id===id))await run({operation:'delete_profile',id},id);else store.removeLocal(id);await showProfile(statusSnapshot.active);}catch(error){profileMessage.textContent=error.message;}}},_('Delete'))])]);
+   ui.showModal(_('Delete profile?'),[E('p',{},p.label),E('p',{},_('The current profile and access control will remain unchanged.')),E('div',{class:'right'},[E('button',{type:'button',class:'btn cbi-button',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button cbi-button-negative',click:async()=>{ui.hideModal();try{if(store.snapshot().profiles.some(p=>p.id===id))await run({operation:'delete_profile',id},id);else store.removeLocal(id);await showProfile(statusSnapshot.active);}catch(error){profileMessage.textContent=error.message;}}},_('Delete'))])]);
   }
-  async function showProfile(id) {
-   profileEditor?.capture();
-   if(id!==selected && store.dirty(selected) && !confirm(_('This profile has unsaved changes. Keep its draft and switch profiles?'))){picker.value=selected;return false;}
+  async function showProfile(id,skipCapture=false) {
+   if(!skipCapture)profileEditor?.capture();
    profileEditor?.dispose();selected=id;const epoch=++renderEpoch;const draft=store.entry(id),p=draft.record,custom=p.template==='custom';
    const adapter={profile:{label:p.label,main_node:p.main_node,dns_server:p.dns_server,china_dns_server:p.china_dns_server,sniff:p.sniff}};
    const m=new form.JSONMap(adapter);m.config='sfo_profile';m.readonly=readonly;m.sfoRole='profile';
@@ -296,60 +307,58 @@ return view.extend({
    const basic=(widget,key,title,description)=>{const o=field(s,'basic',widget,key,title,description);o.readonly=readonly;if(o.readonly){const renderFrame=o.renderFrame;o.renderFrame=function(...args){const frame=renderFrame.apply(this,args);frame.classList.add('sfo-readonly-field');frame.setAttribute('aria-disabled','true');for(const control of frame.querySelectorAll('input, select, textarea, button'))control.disabled=true;for(const control of frame.querySelectorAll('[tabindex]'))control.setAttribute('tabindex','-1');return frame;};}fields.push(o);return o;};
    let o=basic(custom?form.Value:form.DummyValue,'label',_('Profile name'));o.rmempty=false;o.readonly=!custom||readonly;if(!custom)o.cfgvalue=()=>policyName(p);
    o=basic(sfo.CBILazyListValue,'main_node',_('Proxy node or group'));o.value('nil',_('Not selected'));o.lazyChoices=labels;for(const [key,label] of Object.entries(labels))o.value(key,label);if(p.main_node&&p.main_node!=='nil'&&!Object.hasOwn(labels,p.main_node))o.value(p.main_node,p.main_node+' · '+_('Node is missing — rebind required'));o.rmempty=false;
-   o=basic(form.DummyValue,'_dns_hint',_('DNS Settings'));o.cfgvalue=()=>E('div',{},[_('Configure DNS in the DNS Servers tab.'),E('button',{type:'button',class:'btn cbi-button-link',click:()=>m.root.querySelector('[data-tab="dns_server"] > a')?.click()},_('Go to DNS Servers'))]);
+   if(!custom){
+    o=basic(form.Value,'dns_server',_('Proxy DNS address'),_('Preset parameter. The resolver connects through main-out. Custom policies define their own DNS servers.'));
+    for(const [value,label] of proxyDNSChoices)o.value(value,label);
+    o.rmempty=false;
+    o=basic(form.Value,'china_dns_server',_('Direct DNS address'));
+    for(const [value,label] of directDNSChoices)o.value(value,label);
+    o.rmempty=false;
+   }
    o=basic(form.Flag,'sniff',_('Protocol sniffing'));o.rmempty=false;
-   let snapshot=null,previewKey=null,timer,disposed=false;const panels=new Map();
+   let snapshot=null,previewKey=null,timer,disposed=false;const panels=new Map(),fieldErrors=new Map();
    const capture=()=>{if(!m.root)return;for(const option of fields){if(option.option.startsWith('_'))continue;const value=option.formvalue('profile');if(value==null)continue;if(option.option==='label'){if(custom)p.label=value;}else p[option.option]=value;}if(draft.model)p.native=draft.model.serialize();};
    const isCurrent=()=>!disposed&&selected===id;
    const editable=()=>custom&&!readonly&&!busy&&isCurrent()&&!!draft.model;
-   const openDetails=(title,native,origin)=>ui.showModal(title,[policyTables.details(native,labels),E('div',{class:'right'},E('button',{type:'button',class:'btn',click:()=>{ui.hideModal();origin?.focus();}},_('Close')))],'sfo-policy-modal');
-   const edited=()=>{capture();snapshot=draft.model.read();renderPanels();sync();};
+   const openDetails=(title,native,origin)=>ui.showModal(title,[policyTables.details(native,labels),E('div',{class:'right'},E('button',{type:'button',class:'btn cbi-button',click:()=>{ui.hideModal();origin?.focus();}},_('Close')))],'sfo-policy-modal');
+   const edited=()=>{fieldErrors.clear();capture();snapshot=draft.model.read();renderPanels();sync();};
    const edit=(kind,index,origin)=>policyEditor.open({kind,index,model:draft.model,labels,onCommit:edited,isCustom:editable,origin}).catch(error=>{profileMessage.textContent=error.message;});
    const actions={edit:(tab,index,origin)=>edit(tab==='dns'?'dns_settings':tab,index,origin),settings:(kind,origin)=>edit(kind,null,origin),
+    setFieldError:(key,message)=>{if(message)fieldErrors.set(key,message);else fieldErrors.delete(key);},
+    patchSettings:(operations,options)=>{
+     try{
+      if(!editable())return false;
+      if(operations.length)draft.model.settings(operations);
+      capture();snapshot=draft.model.read();profileMessage.textContent='';
+      if(options?.rerender!==false){fieldErrors.clear();renderPanels();}
+      else{for(const [t,panel] of panels)if(t!=='dns')panel.replaceChildren(policyTables.render(t,snapshot,labels,openDetails,editable()?actions:null));}
+      sync();return true;
+     }catch(error){profileMessage.textContent=error.message;return false;}
+    },
     move:(tab,index,direction)=>{try{draft.model.move(tab,index,direction);edited();}catch(error){profileMessage.textContent=error.message;}},
-    remove:(tab,index)=>{const revision=draft.model.revision();const error=E('p',{class:'sfo-editor-error',role:'alert'});ui.showModal(_('Delete policy item?'),[E('p',{},_('This changes the draft only. Referenced items cannot be deleted.')),error,E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-negative',click:()=>{try{if(!editable()||revision!==draft.model.revision())throw new Error(_('The policy changed. Reopen this editor.'));draft.model.remove(tab,index);edited();ui.hideModal();}catch(failure){error.textContent=failure.message;}}},_('Delete'))])]);}
+    remove:(tab,index)=>{try{if(!editable())return;draft.model.remove(tab,index);edited();}catch(error){profileMessage.textContent=error.message;}}
    };
-   async function editPresetDNS(index,origin) {
-    if(readonly||busy||!isCurrent())return;
-    const key=index===0?'china_dns_server':'dns_server',old=p[key],formModel=new form.JSONMap({dns:{address:old}});
-    const section=formModel.section(form.NamedSection,'dns','dns'),option=section.option(form.Value,'address',_('DNS server address'));
-    for(const [value,label] of index===0?directDNSChoices:proxyDNSChoices)option.value(value,label);
-    option.rmempty=false;
-    const node=await formModel.render(),error=E('p',{class:'sfo-editor-error',role:'alert'});let closed=false,pending=false;
-    if(!isCurrent())return;
-    const close=()=>{closed=true;ui.hideModal();origin?.focus();};
-    ui.showModal(index===0?_('Edit direct DNS'):_('Edit proxy DNS'),[node,E('p',{},_('Only the DNS address can be changed. Its tag and outbound are fixed.')),error,E('div',{class:'right'},[
-     E('button',{type:'button',class:'btn',click:close},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:async()=>{
-      if(pending||closed||!isCurrent())return;pending=true;
-      try {await formModel.parse();const address=option.formvalue('dns')?.trim();if(!address)throw new Error(_('A server address is required.'));
-       const parameters={dns_server:p.dns_server,china_dns_server:p.china_dns_server,[key]:address};
-       const result=await getPolicies(p.template,parameters);if(result.error||!result.policy)throw new Error(result.error||_('Unable to load policy. Reload the page.'));
-       if(closed||!isCurrent())return;if(p[key]!==old)throw new Error(_('The policy changed. Reopen this editor.'));
-       p[key]=address;preview.invalidate();previewKey=JSON.stringify([p.dns_server,p.china_dns_server]);snapshot=result.policy;renderPanels();sync();close();
-      } catch(failure){if(!closed)error.textContent=failure.message;}finally{pending=false;}
-     }},_('Confirm'))])],'sfo-policy-modal');
-   }
    function renderPanels(error){for(const [tab,panel] of panels){panel.replaceChildren();if(error){panel.appendChild(E('p',{role:'alert'},error.message));continue;}if(!snapshot){panel.appendChild(E('p',{},_('Loading policy preview…')));continue;}
-    const controls=editable()?actions:!custom&&!readonly&&tab==='dns_server'?{add:false,edit:(_tab,index,origin)=>editPresetDNS(index,origin)}:null;
+    const controls=editable()?actions:null;
     panel.appendChild(policyTables.render(tab,snapshot,labels,openDetails,controls));
    }}
    async function withNative(callback){try{capture();let native;if(custom){if(draft.error)throw draft.error;native=draft.model.read();}else{const result=await getPolicies(p.template,{dns_server:p.dns_server,china_dns_server:p.china_dns_server});if(result.error||!result.policy)throw new Error(result.error||_('Unable to load policy. Reload the page.'));native=result.policy;}if(isCurrent())callback(native);}catch(error){profileMessage.textContent=error.message;}}
-   const tools=E('div',{class:'sfo-policy-tools'},[
-    ...(!custom&&!readonly?[E('button',{type:'button',class:'btn',click:()=>{
-     ui.showModal(_('Reset DNS addresses?'),[E('p',{},_('Restore only the proxy and direct DNS addresses. Nodes, runtime settings and access control stay unchanged.')),E('div',{class:'right'},[
-      E('button',{type:'button',class:'btn',click:ui.hideModal},_('Cancel')),E('button',{type:'button',class:'btn cbi-button-action',click:()=>{if(!isCurrent())return;p.dns_server='https://1.1.1.1/dns-query';p.china_dns_server='223.5.5.5';preview.invalidate();previewKey=null;ensurePreview();sync();ui.hideModal();}},_('Reset draft'))])],'sfo-policy-modal');
-    }},_('Reset DNS addresses'))]:[]),
-    E('button',{type:'button',class:'btn',click:event=>withNative(native=>policyTransfer.openExport(native,policyName(p),event.currentTarget))},_('Export policy')),
-    E('button',{type:'button',class:'btn',click:event=>withNative(native=>policyEditor.openJSON({title:custom?_('Edit native policy'):_('View native policy'),source:JSON.stringify(native,null,2),readonly:!custom||readonly,origin:event.currentTarget,isCurrent:editable,check:value=>draft.model.check(value),commit:value=>{draft.model.replace(value);edited();}}))},custom?_('View / edit native JSON'):_('View native policy'))
-   ]);
    const preview=policyUI.latestPreview(getPolicies,value=>{if(!isCurrent())return;snapshot=value;renderPanels();},error=>{if(isCurrent())renderPanels(error);});
    function ensurePreview(){if(!isCurrent())return;capture();if(custom){snapshot=draft.model?.read();renderPanels(draft.error);return;}const key=JSON.stringify([p.dns_server,p.china_dns_server]);if(key===previewKey)return;previewKey=key;preview.load(p.template,{dns_server:p.dns_server,china_dns_server:p.china_dns_server});}
    for(const tab of ['routing_rule','dns','dns_server','dns_rule','ruleset']){o=fullWidth(field(s,tab,form.DummyValue,'_policy_'+tab,''));o.cfgvalue=()=>{const panel=E('div',{class:'sfo-policy-panel-body'});panels.set(tab,panel);return panel;};}
    const node=await m.render();if(epoch!==renderEpoch)return;
-   profileEditor={map:m,capture,parse:async()=>{m.checkDepends();await m.parse();capture();if(draft.error)throw draft.error;if(draft.model?.dirty())draft.model.validate();},refresh:()=>{snapshot=custom?draft.model?.read():snapshot;renderPanels();sync();},dispose:()=>{disposed=true;clearTimeout(timer);preview.invalidate();}};
+   profileEditor={
+    map:m,capture,
+    exportPolicy:origin=>withNative(native=>policyTransfer.openExport(native,policyName(p),origin)),
+    openJSON:origin=>withNative(native=>policyEditor.openJSON({title:custom?_('Edit native policy'):_('View native policy'),source:JSON.stringify(native,null,2),readonly:!custom||readonly,origin,isCurrent:editable,check:value=>draft.model.check(value),commit:value=>{draft.model.replace(value);edited();}})),
+    resetDNS:async()=>{if(custom||readonly||!isCurrent())return;capture();p.dns_server='https://1.1.1.1/dns-query';p.china_dns_server='223.5.5.5';await showProfile(id,true);profileMessage.textContent=_('Default DNS addresses restored in draft. Save current profile to apply.');},
+    parse:async()=>{m.checkDepends();await m.parse();capture();if(fieldErrors.size)throw new Error([...fieldErrors.values()][0]);if(draft.error)throw draft.error;if(draft.model?.dirty())draft.model.validate();},
+    refresh:()=>{fieldErrors.clear();snapshot=custom?draft.model?.read():snapshot;renderPanels();sync();},
+    dispose:()=>{disposed=true;clearTimeout(timer);preview.invalidate();}
+   };
    node.addEventListener('cbi-tab-active',()=>ensurePreview(),true);
    for(const event of ['input','widget-change'])node.addEventListener(event,e=>{capture();sync();if(e.target.closest('[data-name="dns_server"], [data-name="china_dns_server"]')){preview.invalidate();previewKey=null;clearTimeout(timer);timer=setTimeout(ensurePreview,300);}});
-   profileHost.replaceChildren(E('div',{class:'sfo-profile-heading'},[E('h3',{},policyName(p)),E('span',{},custom?_('Custom policy'):_('Rules are fixed. You can change the proxy node, the two DNS addresses and protocol sniffing.'))]),tools,node);
+   profileHost.replaceChildren(...(!custom?[E('div',{class:'cbi-section-descr'},_('Rules are fixed. You can change the proxy node, the two DNS addresses and protocol sniffing.'))]:[]),node);
    ensurePreview();sync();
   }
   async function buildCore() {
@@ -381,23 +390,22 @@ return view.extend({
    o=add('sources',form.ListValue,'lan_proxy_mode',_('Source device selection'));for(const [key,title] of [['disabled',_('All source devices')],['listed_only',_('Only listed source devices')],['except_listed',_('Exclude listed source devices')]])o.value(key,title);o.rmempty=false;
    for(const [prefix,mode] of [['lan_proxy','listed_only'],['lan_direct','except_listed']])for(const [family,datatype] of [['ipv4','or(ip4addr,cidr4)'],['ipv6','or(ip6addr,cidr6)'],['mac','macaddr']]){const key=prefix+(family==='mac'?'_mac_addrs':'_'+family+'_ips');o=add('sources',form.DynamicList,key,family==='mac'?_('Source MAC addresses'):_('Source addresses')+' · '+(family==='ipv4'?'IPv4':'IPv6'));o.datatype=datatype;o.depends('sfo_access.control.lan_proxy_mode',mode);for(const [value,label] of hints[family])o.value(value,label);}
    for(const family of ['ipv4','ipv6']){o=add('destinations',form.DynamicList,'bypass_'+family,_('Destination bypass')+' · '+(family==='ipv4'?'IPv4':'IPv6'));o.datatype=family==='ipv4'?'or(ip4addr,cidr4)':'or(ip6addr,cidr6)';}
-   o=add('destinations',form.Flag,'bypass_cn_traffic',_('Bypass China IP ranges before core routing'));o.rmempty=false;o.description=_('Domain proxy and reject rules cannot override these firewall exclusions.');
    const capture=()=>{const next=store.access();for(const option of fields){const value=option.formvalue('control');if(value!=null)next[option.option]=value;}store.setAccess(next);};
    const node=await m.render();accessEditor={map:m,capture,parse:async()=>{m.checkDepends();await m.parse();capture();}};
    for(const event of ['input','widget-change'])node.addEventListener(event,()=>{capture();sync();});accessHost.replaceChildren(node);
   }
-  root.appendChild(E('link',{rel:'stylesheet',href:L.resource('view/sfo/client.css')+(L.env.resource_version?'?v='+encodeURIComponent(L.env.resource_version):'')}));
-  root.appendChild(E('header', {id:'status_bar',class:'sfo-status-bar'}, [
+  root.appendChild(E('link',{rel:'stylesheet',href:L.resource('view/sfo/client.css')+'?v='+(L.env.resource_version?encodeURIComponent(L.env.resource_version)+'-':'')+'sfo-20261218-r2'}));
+  root.appendChild(E('div', {id:'status_bar',class:'cbi-section sfo-status-bar',role:'region','aria-label':_('SFO client')}, [
    E('strong', {class:'sfo-runtime-title'}, _('SFO client')), enabled, runtimeState,
-   E('div', {class:'sfo-runtime-profile'}, [_('Current profile')+': ', runtimeName]), switchButton,
+   E('div', {class:'sfo-runtime-profile'}, [_('Current profile')+': ', activePicker, applyActive]),
    E('span', {class:'sfo-core-version'}, 'sing-box '+(features.version||'—')),
    E('a', {class:'sfo-diagnostics',href:L.url('admin/services/sfo/status')}, _('Diagnostics')), powerMessage
   ]));
-  const tablist=E('ul',{class:'cbi-tabmenu sfo-workspace-tabs',role:'tablist','aria-label':_('Client Settings')});root.appendChild(tablist);
+  const tablist=E('ul',{class:'sfo-workspace-tabs',role:'tablist','aria-label':_('Client Settings')});root.appendChild(tablist);
   const panels=[
-   ['profiles',_('Profiles'),E('section',{class:'sfo-profile-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('h3',{},_('Profiles')),profileDirty]),E('div',{class:'sfo-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'sfo-policy-tools'},[create,copy,remove,...(!readonly?[E('button',{type:'button',class:'btn',click:event=>importProfile(event.currentTarget)},_('Import policy'))]:[])])]),profileWarning,profileHost,E('footer',{class:'sfo-profile-footer'},[activate,save]),profileMessage])],
-   ['access',_('Access Control'),E('section',{class:'sfo-access-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('div',{},[E('h3',{},_('Access Control')),E('span',{class:'sfo-scope-label'},_('Global · firewall only')),accessDirty]),accessButton]),accessHost,E('p',{class:'sfo-policy-hint'},_('Applies independently without restarting the core. The scope stays the same when switching profiles.')),accessMessage])],
-   ['core',_('Core Environment'),E('section',{class:'sfo-core-workspace'},[E('div',{class:'sfo-workspace-heading'},[E('div',{},[E('h3',{},_('Core Environment')),E('span',{class:'sfo-scope-label'},_('Global · all profiles')),coreDirty]),coreButton]),coreHost,coreMessage])]
+   ['profiles',_('Profiles'),E('section',{class:'cbi-section sfo-profile-workspace'},[E('div',{class:'sfo-profile-toolbar'},[E('label',{},[_('Profile to view or edit'),picker]),E('div',{class:'sfo-policy-tools'},[create,copy,importBtn,exportBtn,jsonBtn,resetDnsBtn,remove])]),profileWarning,profileHost,E('div',{class:'sfo-profile-footer'},[profileDirty,E('div',{class:'sfo-footer-actions'},[activate,save])]),profileMessage])],
+   ['access',_('Access Control'),E('section',{class:'cbi-section sfo-access-workspace'},[E('div',{class:'cbi-section-descr'},_('Applies independently without restarting the core. The scope stays the same when switching profiles.')),accessHost,E('div',{class:'sfo-profile-footer'},[accessDirty,E('div',{class:'sfo-footer-actions'},[accessButton])]),accessMessage])],
+   ['core',_('Core Environment'),E('section',{class:'cbi-section sfo-core-workspace'},[E('div',{class:'cbi-section-descr'},_('Global · all profiles')),coreHost,E('div',{class:'sfo-profile-footer'},[coreDirty,E('div',{class:'sfo-footer-actions'},[coreButton])]),coreMessage])]
   ];
   for(const [id,title,panel] of panels){
    const badge=E('span',{class:'sfo-tab-dirty',role:'img','aria-label':_('Unsaved changes'),title:_('Unsaved changes')},'●');badge.hidden=true;

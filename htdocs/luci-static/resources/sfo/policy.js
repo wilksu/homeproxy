@@ -39,7 +39,8 @@ const conditionLabels = {
  domain_regex: _('Domain regular expression'), ip_cidr: _('Destination IP / CIDR'), source_ip_cidr: _('Source IP / CIDR'),
  ip_is_private: _('Private destination IP'), source_ip_is_private: _('Private source IP'),
  network: _('Transport protocol'), protocol: _('Application protocol'), port: _('Destination port'), port_range: _('Destination port range'),
- source_port: _('Source port'), source_port_range: _('Source port range'), inbound: _('Inbound tag'), query_type: _('DNS query type')
+ source_port: _('Source port'), source_port_range: _('Source port range'), inbound: _('Inbound tag'), query_type: _('DNS query type'),
+ strategy: _('DNS strategy')
 };
 function describeMatch(condition, depth = 0) {
  if (depth > 12 || !condition || typeof condition !== 'object' || Array.isArray(condition)) return _('Native condition (see JSON)');
@@ -79,4 +80,19 @@ function latestPreview(fetchPolicy, accept, reject) {
  };
 }
 
-return baseclass.extend({ validate, describeMatch, latestPreview });
+function readResolver(value) {
+ if (typeof value === 'string') return { server: value, strategy: '' };
+ if (value && typeof value === 'object' && !Array.isArray(value)) return { server: value.server || '', strategy: value.strategy || '' };
+ return { server: '', strategy: '' };
+}
+function buildResolverPatch(path, current, server, strategy) {
+ const cleanServer = (server || '').trim(), cleanStrategy = cleanServer ? (strategy || '').trim() : '';
+ if (!cleanServer) return current === undefined ? [] : [{ path, remove: true }];
+ const extra = current && typeof current === 'object' && !Array.isArray(current)
+  ? Object.fromEntries(Object.entries(current).filter(([key]) => key !== 'server' && key !== 'strategy'))
+  : {};
+ const hasExtra = Object.keys(extra).length > 0;
+ const next = cleanStrategy ? { ...extra, server: cleanServer, strategy: cleanStrategy } : hasExtra ? { ...extra, server: cleanServer } : cleanServer;
+ return JSON.stringify(current) === JSON.stringify(next) ? [] : [{ path, value: next }];
+}
+return baseclass.extend({ validate, describeMatch, latestPreview, readResolver, buildResolverPatch });

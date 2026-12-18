@@ -10,24 +10,14 @@
 'require fs';
 'require poll';
 'require rpc';
-'require uci';
 'require ui';
 'require view';
 
-/* Thanks to luci-app-aria2 */
-const css = '				\
-#log_textarea {				\
-	padding: 10px;			\
-	text-align: left;		\
-}					\
-#log_textarea pre {			\
-	padding: .5rem;			\
-	word-break: break-all;		\
-	margin: 0;			\
-}					\
-.description {				\
-	background-color: #33ccff;	\
-}';
+const css = `
+.sfo-log-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .25rem .75rem .5rem; }
+#log_textarea { padding: 0 .75rem .75rem; text-align: left; }
+#log_textarea pre { padding: .75rem; word-break: break-all; white-space: pre-wrap; margin: 0; max-height: 30rem; overflow: auto; border-radius: 4px; border: 1px solid var(--border-color-medium, var(--border-color, color-mix(in srgb, currentColor 20%, transparent))); background: var(--background-color-medium, var(--surface-panel, color-mix(in srgb, currentColor 5%, transparent))); }
+`;
 
 const sfo_dir = '/var/run/sfo';
 
@@ -39,81 +29,30 @@ function getConnStat(o, site) {
 		expect: { '': {} }
 	});
 
-	o.default = E('div', { 'style': 'cbi-value-field' }, [
+	const state = E('strong', { style: 'color: var(--text-color-medium, var(--muted-text, inherit)); opacity: .8' }, _('unchecked'));
+	o.default = E('div', {}, [
 		E('button', {
-			'class': 'btn cbi-button cbi-button-action',
-			'click': ui.createHandlerFn(this, () => {
+			type: 'button',
+			class: 'btn cbi-button cbi-button-action',
+			click: ui.createHandlerFn(this, () => {
 				return L.resolveDefault(callConnStat(site), {}).then((ret) => {
-                                        let ele = o.default.firstElementChild.nextElementSibling;
+					state.style.opacity = '1';
 					if (ret.result) {
-						ele.style.setProperty('color', 'green');
-                                                ele.innerHTML = _('passed');
+						state.style.color = 'var(--success-color-high, var(--success, #2e9e5b))';
+						state.textContent = _('passed');
 					} else {
-						ele.style.setProperty('color', 'red');
-                                                ele.innerHTML = _('failed');
+						state.style.color = 'var(--error-color-high, var(--danger, #e05252))';
+						state.textContent = _('failed');
 					}
 				});
 			})
 		}, [ _('Check') ]),
 		' ',
-		E('strong', { 'style': 'color:gray' }, _('unchecked')),
+		state
 	]);
 }
 
-function getResVersion(o, type) {
-	const callResVersion = rpc.declare({
-		object: 'luci.sfo',
-		method: 'resources_get_version',
-		params: ['type'],
-		expect: { '': {} }
-	});
-
-	const callResUpdate = rpc.declare({
-		object: 'luci.sfo',
-		method: 'resources_update',
-		params: ['type'],
-		expect: { '': {} }
-	});
-
-	return L.resolveDefault(callResVersion(type), {}).then((res) => {
-		let spanTemp = E('div', { 'style': 'cbi-value-field' }, [
-			E('button', {
-				'class': 'btn cbi-button cbi-button-action',
-				'click': ui.createHandlerFn(this, () => {
-					return L.resolveDefault(callResUpdate(type), {}).then((res) => {
-						switch (res.status) {
-						case 0:
-							o.description = _('Successfully updated.');
-							break;
-						case 1:
-							o.description = _('Update failed.');
-							break;
-						case 2:
-							o.description = _('Already in updating.');
-							break;
-						case 3:
-							o.description = _('Already at the latest version.');
-							break;
-						default:
-							o.description = _('Unknown error.');
-							break;
-						}
-
-						return o.map.reset();
-					});
-				})
-			}, [ _('Check update') ]),
-			' ',
-			E('strong', { 'style': (res.error ? 'color:red' : 'color:green') },
-				[ res.error ? 'not found' : res.version ]
-			),
-		]);
-
-		o.default = spanTemp;
-	});
-}
-
-function getRuntimeLog(o, name, _option_index, section_id, _in_table) {
+function getRuntimeLog(o) {
 	const filename = o.option.split('_')[1];
 
 	const callLogClean = rpc.declare({
@@ -123,87 +62,57 @@ function getRuntimeLog(o, name, _option_index, section_id, _in_table) {
 		expect: { '': {} }
 	});
 
-	const log_textarea = E('div', { 'id': 'log_textarea' },
+	const log_textarea = E('div', { id: 'log_textarea' },
 		E('img', {
-			'src': L.resource('icons/loading.svg'),
-			'alt': _('Loading'),
-			'style': 'vertical-align:middle'
+			src: L.resource('icons/loading.svg'),
+			alt: _('Loading'),
+			style: 'vertical-align:middle'
 		}, _('Collecting data...'))
 	);
 
-	let log;
 	poll.add(L.bind(() => {
 		return fs.read_direct(String.format('%s/%s.log', sfo_dir, filename), 'text')
 		.then((res) => {
-			log = E('pre', { 'wrap': 'pre' }, [
-				res.trim() || _('Log is empty.')
-			]);
-
-			dom.content(log_textarea, log);
+			dom.content(log_textarea, E('pre', {}, [ res.trim() || _('Log is empty.') ]));
 		}).catch((err) => {
-			if (err.toString().includes('NotFoundError'))
-				log = E('pre', { 'wrap': 'pre' }, [
-					_('Log file does not exist.')
-				]);
-			else
-				log = E('pre', { 'wrap': 'pre' }, [
-					_('Unknown error: %s').format(err)
-				]);
-
-			dom.content(log_textarea, log);
+			const msg = err.toString().includes('NotFoundError')
+				? _('Log file does not exist.')
+				: _('Unknown error: %s').format(err);
+			dom.content(log_textarea, E('pre', {}, [ msg ]));
 		});
 	}));
 
-	return E([
+	return E('div', {}, [
 		E('style', [ css ]),
-		E('div', {'class': 'cbi-map'}, [
-			E('h3', {'name': 'content', 'style': 'align-items: center; display: flex;'}, [
-				_('%s log').format(name),
-				E('button', {
-					'class': 'btn cbi-button cbi-button-action',
-					'style': 'margin-left: 4px;',
-					'click': ui.createHandlerFn(this, () => {
-						return L.resolveDefault(callLogClean(filename), {});
-					})
-				}, [ _('Clean log') ])
-			]),
-			E('div', {'class': 'cbi-section'}, [
-				log_textarea,
-				E('div', {'style': 'text-align:right'},
-					E('small', {}, _('Refresh every %s seconds.').format(L.env.pollinterval))
-				)
-			])
-		])
+		E('div', { class: 'sfo-log-toolbar' }, [
+			E('small', {}, _('Refresh every %s seconds.').format(L.env.pollinterval)),
+			E('button', {
+				type: 'button',
+				class: 'btn cbi-button cbi-button-action',
+				click: ui.createHandlerFn(this, () => L.resolveDefault(callLogClean(filename), {}))
+			}, [ _('Clean log') ])
+		]),
+		log_textarea
 	]);
 }
 
 return view.extend({
 	render() {
-		let m, s, o;
+		const m = new form.Map('sfo');
 
-		m = new form.Map('sfo');
-
-		s = m.section(form.NamedSection, 'config', 'sfo', _('Connection check'));
+		let s = m.section(form.NamedSection, 'config', 'sfo', _('Connection check'));
 		s.anonymous = true;
 
-		o = s.option(form.DummyValue, '_check_baidu', _('BaiDu') + ' (HTTPS/TCP)');
+		let o = s.option(form.DummyValue, '_check_baidu', _('BaiDu') + ' (HTTPS/TCP)');
 		o.cfgvalue = L.bind(getConnStat, this, o, 'baidu');
 
 		o = s.option(form.DummyValue, '_check_google', _('Google') + ' (HTTPS/TCP)');
 		o.cfgvalue = L.bind(getConnStat, this, o, 'google');
 
-		s = m.section(form.NamedSection, 'config', 'sfo', _('Resources management'));
+		s = m.section(form.NamedSection, 'config', 'sfo', _('%s log').format(_('SFO')));
 		s.anonymous = true;
-
-		o = s.option(form.DummyValue, '_cn_ip_version', _('Shared China IP resource (IPv4/IPv6)'));
-		o.cfgvalue = L.bind(getResVersion, this, o, 'cn_ip');
-		o.rawhtml = true;
-		o = s.option(form.DummyValue, '_domain_rules', _('Domain rule sets'));
-		o.default = _('Managed by sing-box. See the active native policy for sources and update intervals.');
-
-		s = m.section(form.NamedSection, 'config', 'sfo');
 		o = s.option(form.DummyValue, '_sfo_logview');
-		o.render = L.bind(getRuntimeLog, this, o, _('SFO'));
+		o.render = L.bind(getRuntimeLog, this, o);
 
 		return m.render();
 	},

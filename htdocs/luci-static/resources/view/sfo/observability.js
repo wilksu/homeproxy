@@ -59,7 +59,7 @@ return view.extend({
 		].map((title, i) => E('div', { class: 'sfo-observe-metric' }, [E('span', {}, title), metricValues[i], metricHints[i]])));
 
 		const panel = E('div', { class: 'cbi-section sfo-observe-panel', id: 'sfo-observe-panel', role: 'tabpanel' });
-		const nav = E('ul', { class: 'cbi-tabmenu sfo-observe-tabs', role: 'tablist', 'aria-label': _('Observability pages') });
+		const nav = E('ul', { class: 'sfo-observe-tabs', role: 'tablist', 'aria-label': _('Observability pages') });
 		const instances = E('select', {
 			class: 'cbi-input-select', 'aria-label': _('Instance'),
 			change: ui.createHandlerFn(this, async () => {
@@ -74,56 +74,51 @@ return view.extend({
 
 		const root = E('div', { class: 'cbi-map sfo-observe' }, [
 			E('style', {}, `
-.sfo-observe{color:inherit;font-family:inherit}
-.sfo-observe .sfo-observe-tabs,.sfo-observe .sfo-observe-tabs>li{color:inherit}
-.sfo-observe .sfo-observe-tabs button{font:inherit;color:inherit!important}
-.sfo-observe .cbi-button:not(.cbi-button-negative){font-family:inherit;color:inherit!important;background:transparent!important;border:1px solid color-mix(in srgb,currentColor 35%,transparent)!important}
-.sfo-observe .cbi-button:not(.cbi-button-negative):hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)!important}
-.sfo-observe .cbi-button:disabled{opacity:.5;cursor:default}
-.sfo-observe input,.sfo-observe select{font-family:inherit;color:inherit}
-.sfo-observe input::placeholder{color:inherit;opacity:.75}
-.sfo-observe .sfo-observe-panel pre{color:inherit}
-.sfo-observe .sfo-group-error{font-weight:600;border-left:3px solid currentColor;padding-left:.5rem}
-.sfo-observe .sfo-observe-tabs{display:flex;flex-wrap:wrap;gap:4px;background:none;margin:1rem 0 0;padding:0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
-.sfo-observe .sfo-observe-tabs>li{display:block;height:auto;max-width:none;margin:0;list-style:none;border-radius:4px 4px 0 0}
-.sfo-observe .sfo-observe-tabs button.cbi-button{border:0!important;border-radius:4px 4px 0 0;background:transparent;color:inherit;box-shadow:none;padding:.5rem .85rem;min-height:34px;margin:0}
-.sfo-observe .sfo-observe-tabs .cbi-tab{background:transparent;color:currentColor;border-bottom:3px solid currentColor;font-weight:600}
-.sfo-observe .sfo-observe-tabs .cbi-tab-disabled{background:transparent;border-bottom:3px solid transparent}
-.sfo-observe button:focus-visible,.sfo-observe input:focus-visible,.sfo-observe select:focus-visible,.sfo-observe summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.sfo-observe-panel{padding:1.25rem!important;min-height:18rem;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-top:0}
-.sfo-observe-panel h3{margin-top:0}.sfo-observe-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32rem;overflow:auto;padding:1rem;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:4px;line-height:1.6}
-.sfo-observe-toolbar{display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;margin:.75rem 0 1rem}
-.sfo-observe-field{display:flex;flex-direction:column;gap:.35rem;font-size:.9em;min-width:0}.sfo-observe-field input{width:100%;min-width:0;box-sizing:border-box}.sfo-observe-toolbar .sfo-observe-field:has(input){flex:1 1 20rem;max-width:40rem}.sfo-observe-field select{width:11rem}.sfo-observe-toolbar>.cbi-button{margin:0;min-height:30px;box-sizing:border-box}
-.sfo-observe-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;align-items:end;margin:1rem 0}.sfo-observe-filters .sfo-observe-field select{width:100%;box-sizing:border-box}.sfo-observe-actions{display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;margin:1rem 0}.sfo-observe-panel .sfo-observe-scroll th{text-align:left}.sfo-observe-panel .sfo-observe-scroll td{text-align:left;overflow-wrap:anywhere}
-.sfo-observe-status{padding:.6rem .8rem;background:color-mix(in srgb,currentColor 6%,transparent);border-left:3px solid currentColor;margin:.75rem 0}
-.sfo-observe-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:.75rem 0 1rem}
-.sfo-observe-metric{padding:.85rem 1rem;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:4px;background:transparent}
-.sfo-observe-metric strong{display:block;font-size:1.55rem;line-height:1.4;margin:.3rem 0;overflow-wrap:anywhere}.sfo-observe-muted{color:inherit;font-size:.9em}
+.sfo-observe{--sfo-obs-border:var(--border-color-medium,var(--border-color,color-mix(in srgb,currentColor 20%,transparent)));--sfo-obs-surface:var(--background-color-medium,var(--surface-panel,color-mix(in srgb,currentColor 5%,transparent)));--sfo-obs-surface-active:var(--background-color-high,var(--surface-active,color-mix(in srgb,currentColor 11%,transparent)));--sfo-obs-muted:var(--text-color-medium,var(--muted-text,color-mix(in srgb,currentColor 72%,transparent)));--sfo-obs-accent:var(--primary-color-medium,var(--primary,currentColor));color:inherit;font-family:inherit}
+.sfo-observe-header{padding:1rem!important;margin-bottom:1.1rem}
+.sfo-observe .sfo-observe-tabs{display:flex;flex-wrap:wrap;gap:.25rem;background:none;box-shadow:none;margin:0;padding:0;list-style:none;border-bottom:1px solid var(--sfo-obs-border)}
+.sfo-observe .sfo-observe-tabs>li{float:none;margin:0 0 -1px;padding:0;border:0;background:none;box-shadow:none;list-style:none}
+.sfo-observe .sfo-observe-tabs [role="tab"]{display:inline-flex;align-items:center;font:inherit;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:4px 4px 0 0;background:transparent;color:var(--sfo-obs-muted);box-shadow:none;padding:.65rem 1rem;margin:0;cursor:pointer}
+.sfo-observe .sfo-observe-tabs [role="tab"]:hover{color:inherit;background:var(--sfo-obs-surface)}
+.sfo-observe .sfo-observe-tabs [aria-selected="true"]{border-color:var(--sfo-obs-border);border-bottom:2px solid var(--sfo-obs-accent);background:var(--sfo-obs-surface-active);color:inherit;font-weight:600}
+.sfo-observe .sfo-observe-tabs [role="tab"]:focus-visible{outline:2px solid var(--sfo-obs-accent);outline-offset:-2px}
+.sfo-observe .cbi-button:disabled{opacity:.55;cursor:default}
+.sfo-observe .sfo-group-error{font-weight:600;color:var(--error-color-high,var(--danger,#e05252))}
+.sfo-observe-panel{padding:1rem!important;min-height:16rem;margin-top:0!important;border-top-left-radius:0!important}
+.sfo-observe-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32rem;overflow:auto;padding:1rem;background:var(--sfo-obs-surface);border:1px solid var(--sfo-obs-border);border-radius:4px;line-height:1.6;color:inherit}
+.sfo-observe-toolbar{display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;margin:0 0 .85rem}
+.sfo-observe-field{display:flex;flex-direction:column;gap:.35rem;font-size:.9em;min-width:0}.sfo-observe-field input{width:100%;min-width:0;box-sizing:border-box}.sfo-observe-toolbar .sfo-observe-field:has(input){flex:1 1 20rem;max-width:40rem}.sfo-observe-field select{width:11rem}.sfo-observe-toolbar>.cbi-button{margin:0}
+.sfo-observe-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.85rem;align-items:end;margin:.85rem 0}.sfo-observe-filters .sfo-observe-field select{width:100%;box-sizing:border-box}.sfo-observe-actions{display:flex;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;margin:.75rem 0}.sfo-observe-panel .sfo-observe-scroll th,.sfo-observe-panel .sfo-observe-scroll td{text-align:left;overflow-wrap:anywhere}
+.sfo-observe-status{padding:.55rem .8rem;background:var(--sfo-obs-surface);border-left:3px solid var(--sfo-obs-accent);margin:.5rem 0 .85rem;border-radius:0 4px 4px 0}
+.sfo-observe-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin:0}
+.sfo-observe-metric{padding:.8rem .95rem;border:1px solid var(--sfo-obs-border);border-radius:4px;background:var(--sfo-obs-surface)}
+.sfo-observe-metric strong{display:block;font-size:1.45rem;line-height:1.35;margin:.25rem 0;overflow-wrap:anywhere}.sfo-observe-muted{color:var(--sfo-obs-muted);font-size:.9em}
 .sfo-observe-scroll{overflow-x:auto}.sfo-observe-panel table{width:100%;min-width:620px}.sfo-observe-panel .td{overflow-wrap:anywhere;max-width:28rem;vertical-align:middle}
-.sfo-observe-empty{padding:2.5rem 1rem;text-align:center;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:4px}
-.sfo-groups .sfo-group{padding:0;margin:.75rem 0;overflow:hidden;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:4px}
-.sfo-group-summary{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.8rem 1rem;list-style:none;cursor:pointer;background:color-mix(in srgb,currentColor 6%,transparent)}
+.sfo-observe-empty{padding:2rem 1rem;text-align:center;color:var(--sfo-obs-muted);background:var(--sfo-obs-surface);border-radius:4px}
+.sfo-groups .sfo-group{padding:0;margin:.75rem 0;overflow:hidden;border:1px solid var(--sfo-obs-border);border-radius:4px}
+.sfo-group-summary{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.75rem 1rem;list-style:none;cursor:pointer;background:var(--sfo-obs-surface)}
 .sfo-group-summary::-webkit-details-marker{display:none}.sfo-group-summary::before{content:'▸';flex:none}.sfo-group[open]>.sfo-group-summary::before{content:'▾'}
-.sfo-group-title{font-weight:600;overflow-wrap:anywhere}.sfo-group-kind{font-size:.85em;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:3px;padding:.1rem .4rem}
-.sfo-group-current{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere;color:inherit}
-.sfo-group-content{padding:0 1rem 1rem}.sfo-group-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:.75rem;padding:.65rem 0;flex-wrap:wrap}.sfo-group-feedback{flex:1 1 12rem;color:inherit;overflow-wrap:anywhere}.sfo-group-toolbar button,.sfo-group-action button{margin:0;min-height:30px}
-.sfo-group-member{display:grid;grid-template-columns:minmax(0,1fr) 7rem 6rem;gap:1rem;align-items:center;min-height:42px;padding:.4rem .6rem;border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent)}
-.sfo-group-member-name{overflow-wrap:anywhere}.sfo-group-head{font-weight:600;background:color-mix(in srgb,currentColor 6%,transparent)}.sfo-group-latency{font-variant-numeric:tabular-nums;white-space:nowrap}.sfo-group-action{display:flex;justify-content:flex-end}.sfo-group-head>:last-child{text-align:right}
+.sfo-group-title{font-weight:600;overflow-wrap:anywhere}.sfo-group-kind{font-size:.85em;border:1px solid var(--sfo-obs-border);border-radius:3px;padding:.1rem .4rem}
+.sfo-group-current{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+.sfo-group-content{padding:0 1rem 1rem}.sfo-group-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:.75rem;padding:.65rem 0;flex-wrap:wrap}.sfo-group-feedback{flex:1 1 12rem;overflow-wrap:anywhere}.sfo-group-toolbar button,.sfo-group-action button{margin:0}
+.sfo-group-member{display:grid;grid-template-columns:minmax(0,1fr) 7rem 6rem;gap:1rem;align-items:center;min-height:42px;padding:.4rem .6rem;border-bottom:1px solid var(--sfo-obs-border)}
+.sfo-group-member-name{overflow-wrap:anywhere}.sfo-group-head{font-weight:600;background:var(--sfo-obs-surface)}.sfo-group-latency{font-variant-numeric:tabular-nums;white-space:nowrap}.sfo-group-action{display:flex;justify-content:flex-end}.sfo-group-head>:last-child{text-align:right}
 .sfo-group-delay{display:inline-block;border-radius:3px;padding:.1rem .35rem;font-weight:600;color:#fff}
-.sfo-group-delay-fast{background:#146b3a}.sfo-group-delay-medium{background:#775500}.sfo-group-delay-slow{background:#a02728}
-.sfo-group-selected{background:color-mix(in srgb,currentColor 6%,transparent);box-shadow:inset 3px 0 currentColor}.sfo-group-selected-label{color:currentColor;font-weight:600}
+.sfo-group-delay-fast{background:#1e824c}.sfo-group-delay-medium{background:#9a6b00}.sfo-group-delay-slow{background:#b83232}
+.sfo-group-selected{background:var(--sfo-obs-surface);box-shadow:inset 3px 0 var(--sfo-obs-accent)}.sfo-group-selected-label{font-weight:600}
+@media(max-width:800px){.sfo-observe-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sfo-observe-header,.sfo-observe-panel{padding:.75rem!important}.sfo-observe .sfo-observe-tabs [role="tab"]{padding:.55rem .75rem}}
 @media(max-width:600px){.sfo-group-summary{padding:.7rem;gap:.5rem}.sfo-group-current{flex-basis:100%;padding-left:1rem}.sfo-group-content{padding:0 .5rem .5rem}.sfo-group-member{grid-template-columns:minmax(0,1fr) 4.5rem 4.5rem;gap:.4rem;padding:.4rem}.sfo-group-action button{padding:.3rem .5rem}}
-@media(max-width:800px){.sfo-observe-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sfo-observe-panel{padding:.8rem!important}.sfo-observe .sfo-observe-tabs button{padding:.6rem .7rem}}
-@media(max-width:420px){.sfo-observe-metric{padding:.7rem}.sfo-observe-metric strong{font-size:1.3rem}.sfo-observe .sfo-observe-tabs{flex-wrap:nowrap;overflow-x:auto}.sfo-observe .sfo-observe-tabs>li{flex-shrink:0}.sfo-observe-field,.sfo-observe-field input{width:100%;min-width:0}.sfo-observe-toolbar{align-items:stretch}}
+@media(max-width:420px){.sfo-observe-metric{padding:.7rem}.sfo-observe-metric strong{font-size:1.25rem}.sfo-observe .sfo-observe-tabs{flex-wrap:nowrap;overflow-x:auto}.sfo-observe .sfo-observe-tabs>li{flex-shrink:0}.sfo-observe-field,.sfo-observe-field input{width:100%;min-width:0}.sfo-observe-toolbar{align-items:stretch}}
 `),
-			E('h2', {}, _('SFO observability')),
-			E('div', { class: 'sfo-observe-toolbar' }, [
-				E('label', { class: 'sfo-observe-field' }, [_('Instance'), instances]),
-				button(_('Settings'), async () => { const settings = await L.require('view.sfo.observe-settings'); await settings.open(runtime, instance); }),
-				button(_('Refresh'), refreshRuntime)
+			E('div', { class: 'cbi-section sfo-observe-header' }, [
+				E('div', { class: 'sfo-observe-toolbar' }, [
+					E('label', { class: 'sfo-observe-field' }, [_('Instance'), instances]),
+					button(_('Settings'), async () => { const settings = await L.require('view.sfo.observe-settings'); await settings.open(runtime, instance); }),
+					button(_('Refresh'), refreshRuntime)
+				]),
+				status,
+				metricsBar
 			]),
-			status,
-			metricsBar,
 			nav,
 			panel
 		]);
@@ -234,7 +229,7 @@ return view.extend({
 			const groupList = () => Object.values(latestProxies).filter(p => Array.isArray(p.all) && p.all.length > 0 && p.name !== 'GLOBAL');
 			const expand = button(_('Expand all'), () => { groupList().forEach(g => openGroups.set(g.name, true)); draw(); });
 			const collapse = button(_('Collapse all'), () => { groupList().forEach(g => openGroups.set(g.name, false)); draw(); });
-			panel.append(E('h3', {}, _('Outbound groups')), E('div', { class: 'sfo-observe-toolbar' }, [
+			panel.append(E('div', { class: 'sfo-observe-toolbar' }, [
 				E('label', { class: 'sfo-observe-field' }, [_('Search groups or members'), search]), expand, collapse
 			]), count, list);
 
@@ -374,7 +369,6 @@ return view.extend({
 			const nextBtn = button(_('Next'), () => { page++; draw(); });
 			const empty = E('p', { class: 'sfo-observe-empty' }, _('Waiting for connections…'));
 			panel.append(
-				E('h3', {}, _('Connections')),
 				E('div', { class: 'sfo-observe-filters' }, [
 					E('label', { class: 'sfo-observe-field' }, [_('Filter connections'), filter]),
 					E('label', { class: 'sfo-observe-field' }, [_('Connection state'), stateFilter]),
@@ -475,7 +469,6 @@ return view.extend({
 				}
 			});
 			panel.append(
-				E('h3', {}, _('Logs')),
 				E('div', { class: 'sfo-observe-filters' }, [
 					E('label', { class: 'sfo-observe-field' }, [_('Log source'), sourceSelect]),
 					E('label', { class: 'sfo-observe-field' }, [_('Filter logs'), search]),
@@ -560,7 +553,7 @@ return view.extend({
 		}
 
 		for (const [tab, text] of [['groups', _('Groups')], ['connections', _('Connections')], ['logs', _('Logs')]]) {
-			const b = button(text, () => show(tab));
+			const b = E('button', { type: 'button', click: ui.createHandlerFn(null, () => show(tab)) }, text);
 			b.dataset.tab = tab;
 			b.setAttribute('id', 'sfo-tab-' + tab);
 			b.setAttribute('role', 'tab');

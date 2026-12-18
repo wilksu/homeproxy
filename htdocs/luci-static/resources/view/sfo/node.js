@@ -85,8 +85,8 @@ function showInactiveRemovalModal(affected, remove, cancel) {
  return ui.showModal(_('Remove nodes used by inactive profiles?'),[
   E('p',{},_('These inactive profiles will keep their original node IDs and require rebinding before activation:')),
   E('ul',{},affected.map(label=>E('li',{},label))),
-  E('div',{class:'right'},[E('button',{type:'button',class:'btn',click:()=>{ui.hideModal();cancel?.();}},_('Cancel')),
-   E('button',{type:'button',class:'btn cbi-button-negative',click:()=>{ui.hideModal();return remove();}},_('Delete'))])]);
+  E('div',{class:'right'},[E('button',{type:'button',class:'btn cbi-button',click:()=>{ui.hideModal();cancel?.();}},_('Cancel')),
+   E('button',{type:'button',class:'btn cbi-button cbi-button-negative',click:()=>{ui.hideModal();return remove();}},_('Delete'))])]);
 }
 
 function confirmInactiveRemoval(sections,ids,remove,cancel) {
@@ -1220,12 +1220,12 @@ return view.extend({
 				textarea.render(),
 				E('div', { class: 'right' }, [
 					E('button', {
-						class: 'btn',
+						class: 'btn cbi-button',
 						click: ui.hideModal
 					}, [ _('Cancel') ]),
 					'',
 					E('button', {
-						class: 'btn cbi-button-action',
+						class: 'btn cbi-button cbi-button-action',
 						click: ui.createHandlerFn(this, async () => {
 							const input = textarea.getValue().trim();
 							if (input) {

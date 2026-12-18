@@ -5609,3 +5609,31 @@ msgstr ""
 #: htdocs/luci-static/resources/view/sfo/client.js
 msgid "Leave empty or enter 0 for unlimited sessions."
 msgstr ""
+
+#: htdocs/luci-static/resources/sfo/policy_editor.js
+msgid "Download outbound"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/sfo/client.js
+msgid "Default DNS addresses restored in draft. Save current profile to apply."
+msgstr ""
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Node domain strategy"
+msgstr ""
+
+#: htdocs/luci-static/resources/sfo/policy_editor.js
+msgid "Domain resolver strategy"
+msgstr ""
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Enter a non-negative integer."
+msgstr ""
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Use a duration with unit, such as 5s or 500ms."
+msgstr ""
+
+#: htdocs/luci-static/resources/sfo/policy_tables.js
+msgid "Enter a valid IP address or CIDR prefix."
+msgstr ""
