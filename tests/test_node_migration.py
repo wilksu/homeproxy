@@ -18,10 +18,20 @@ class NodeMigrationTests(unittest.TestCase):
             source = Path(work) / 'source.json'
             output = Path(work) / 'migrated.json'
             source.write_text(json.dumps(config))
+            hashes = {
+                url.split('#', 1)[0]: hashlib.md5(url.split('#', 1)[0].encode()).hexdigest()
+                for section in config.values()
+                if isinstance(section, dict) and section.get('.type') == 'subscription_source'
+                for url in [section.get('url', '')]
+            }
+            # CI ucode has no digest module; hashing is not the behavior under test.
+            (Path(work) / 'digest.uc').write_text(
+                'export function md5(value) { return ' + json.dumps(hashes) + '[value]; };'
+            )
             scripts = ROOT / 'root/etc/homeproxy/scripts'
             result = subprocess.run(
-                [UCODE, '-L', str(ROOT / 'tests/support/*.uc'), '-L', str(scripts / '*.uc'),
-                 str(scripts / 'migrate_config.uc')],
+                [UCODE, '-L', str(Path(work) / '*.uc'), '-L', str(ROOT / 'tests/support/*.uc'),
+                 '-L', str(scripts / '*.uc'), str(scripts / 'migrate_config.uc')],
                 env={**os.environ, 'HP_TEST_UCI': str(source), 'HP_TEST_UCI_SAVE': str(output)},
                 capture_output=True, text=True, timeout=10,
             )
